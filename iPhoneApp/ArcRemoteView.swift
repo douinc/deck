@@ -166,7 +166,7 @@ struct ArcRemoteView: View {
     var body: some View {
         VStack(spacing: 0) {
             StatusBarView(
-                macName: connectionManager.connectedMac?.displayName ?? "Connected",
+                macName: connectionManager.connectedMacName ?? "Connected",
                 onDisconnect: { showDisconnectConfirm = true }
             )
 
@@ -235,7 +235,7 @@ struct ArcRemoteView: View {
                 connectionManager.disconnect()
             }
         } message: {
-            Text("Your iPhone will stop controlling \(connectionManager.connectedMac?.displayName ?? "this Mac"). You can reconnect anytime.")
+            Text("Your iPhone will stop controlling \(connectionManager.connectedMacName ?? "this Mac"). You can reconnect anytime.")
         }
         .sheet(isPresented: $showSettings) {
             RemoteSettingsView(timer: timer)

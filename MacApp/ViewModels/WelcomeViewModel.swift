@@ -84,9 +84,9 @@ final class WelcomeViewModel: ObservableObject {
             .store(in: &cancellables)
 
         // Live iPhone connection status for the "Connect your iPhone" step
-        connectionManager?.$connectedDevices
+        connectionManager?.$connectedDeviceNames
             .receive(on: DispatchQueue.main)
-            .map { $0.first?.displayName }
+            .map { $0.first }
             .assign(to: &$connectedDeviceName)
 
         connectionManager?.$localNetworkDenied

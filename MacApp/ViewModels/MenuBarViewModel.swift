@@ -61,15 +61,12 @@ final class MenuBarViewModel: ObservableObject {
             .assign(to: &$statusText)
 
         // Connected devices
-        connectionManager.$connectedDevices
+        connectionManager.$connectedDeviceNames
             .receive(on: DispatchQueue.main)
-            .map { devices in
-                devices.map { $0.displayName }
-            }
             .assign(to: &$connectedDeviceNames)
 
         // Connection state
-        connectionManager.$connectedDevices
+        connectionManager.$connectedDeviceNames
             .receive(on: DispatchQueue.main)
             .map { !$0.isEmpty }
             .assign(to: &$isConnected)

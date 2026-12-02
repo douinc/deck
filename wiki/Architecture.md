@@ -1,6 +1,6 @@
 # Architecture
 
-Deck is three apps with no server. The iPhone talks to the Mac over MultipeerConnectivity, and the Apple Watch talks to the iPhone over WatchConnectivity.
+Deck is three apps with no server. The iPhone talks to the Mac over MultipeerConnectivity, falling back to Bluetooth LE when the network keeps them apart, and the Apple Watch talks to the iPhone over WatchConnectivity.
 
 ## System overview
 
@@ -79,7 +79,7 @@ sequenceDiagram
 
     iPhone->>Mac: next
     Mac->>App: Right arrow key
-    iPhone->>Mac: ptr:m:4.2,-1.0 (unreliable, up to 60 Hz)
+    iPhone->>Mac: ptr:m:4.2,-1.0 (reliable, up to 60 Hz)
     Mac->>App: Mouse moved
 ```
 
@@ -106,9 +106,39 @@ MultipeerConnectivity gives no signal when Local Network access is denied; disco
 
 The iPhone delays browsing until onboarding ends so the system prompt appears right after the page that explains it.
 
+### Bluetooth fallback
+
+Hotel, school and guest Wi‑Fi often let Bonjour find the Mac but block the connection, and some venues have no usable Wi‑Fi at all. For those cases the Mac also publishes a Bluetooth LE service and the iPhone falls back to it. It carries exactly the same wire strings as the `MCSession` data channel.
+
+| Piece | Where | Role |
+|-------|-------|------|
+| `BluetoothServiceConfig` | `Shared/BluetoothConfig.swift` | Service and characteristic UUIDs |
+| `BluetoothPeripheralTransport` | Mac | Peripheral. Advertises the service whenever the Mac is advertising over MultipeerConnectivity |
+| `BluetoothCentralTransport` | iPhone | Central. Scans, reads each Mac's name, connects on request |
+
+The service has three characteristics:
+
+| Characteristic | Direction | Use |
+|----------------|-----------|-----|
+| Command | iPhone → Mac | Write with response for commands, clicks and keepalives; write without response for pointer moves |
+| Ack | Mac → iPhone (notify) | `keepalive_ack`. Subscribing to it is what makes the iPhone count as connected on the Mac |
+| Name | read | The Mac's display name, the same string as its MultipeerConnectivity peer name |
+
+How the two transports fit together:
+
+- **One list.** A BLE advertisement only has room for a few characters of name, so the iPhone connects briefly to read the Name characteristic. Macs are then merged by name, and a Mac seen on both transports is one row.
+- **Wi‑Fi first.** Tapping a Mac sends a MultipeerConnectivity invitation if Wi‑Fi can see it. If that hasn't connected after 5 s and the Mac is in Bluetooth range, the iPhone connects over Bluetooth instead. A failed invitation also falls back to Bluetooth.
+- **No upgrade mid-session.** A Bluetooth link is kept until it drops; reconnects try Wi‑Fi first again.
+- **Permission on demand.** The iPhone scans without asking only if Bluetooth is already allowed. Otherwise it waits until Wi‑Fi discovery has found nothing for 5 s, Local Network access is denied, or an invitation fails, and only then triggers the prompt. The Mac asks at launch, because it has to advertise.
+- **Hello.** A peripheral can't see a central's name, so the iPhone's first write is `hello:<name>`, which the Mac shows in its menu as "<name> (Bluetooth)".
+- **Pointer.** BLE can't carry 60 writes a second. Moves are summed on the iPhone and written whenever `canSendWriteWithoutResponse` allows, so the cursor is a little less smooth but never lags behind.
+- **Health.** The same 3 s keepalive and 15 s watchdog apply. The Mac drops a central that has been silent for 15 s and re-adds it on its next write.
+
+The iPhone app has no Bluetooth background mode, so like the Wi‑Fi link this only works while Deck is in the foreground.
+
 ## Wire protocol
 
-Messages are UTF-8 strings sent over the `MCSession` data channel. There are two families, both defined in `Shared/RemoteCommand.swift`.
+Messages are UTF-8 strings sent over the `MCSession` data channel, or written to the Bluetooth command characteristic when the fallback is in use. There are two families, both defined in `Shared/RemoteCommand.swift`.
 
 ### Commands
 
@@ -132,7 +162,7 @@ The current remote only sends `next`, `previous` and `keepalive`. `start`, `end`
 
 | String | Meaning | Delivery |
 |--------|---------|----------|
-| `ptr:m:<dx>,<dy>` | Relative cursor motion in points, y growing downward | `.unreliable` |
+| `ptr:m:<dx>,<dy>` | Relative cursor motion in points, y growing downward | `.reliable`. With `.unreliable` the cursor froze on Personal Hotspot and client-isolated networks |
 | `ptr:click` | Left click at the cursor | `.reliable` |
 | `ptr:spot:1` / `ptr:spot:0` | Spotlight on / off | `.reliable` |
 
@@ -231,7 +261,8 @@ stateDiagram-v2
 
 | Type | Role |
 |------|------|
-| `MacConnectionManager` | Advertising, session, watchdog, Local Network probe |
+| `MacConnectionManager` | Advertising, session, watchdog, Local Network probe, Bluetooth fallback |
+| `BluetoothPeripheralTransport` | Bluetooth LE service the iPhone falls back to |
 | `KeystrokeService` | Key down and key up `CGEvent`s for a `RemoteCommand` |
 | `PointerService` | Mouse-moved and click `CGEvent`s; carries sub-point remainders; keeps the cursor on a display |
 | `SpotlightOverlay` | Click-through dimming windows on every display with a hole at the cursor |

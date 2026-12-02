@@ -31,12 +31,13 @@ targets:
       path: MacApp/Info.plist
       properties:
         CFBundleName: Deck
-        CFBundleShortVersionString: "2.0.0"
+        CFBundleShortVersionString: "2.1.0"
         LSUIElement: true
         NSBonjourServices:
           - _clickerremote._tcp
           - _clickerremote._udp
         NSLocalNetworkUsageDescription: "Deck needs local network access to connect with your iPhone for presentation control."
+        NSBluetoothAlwaysUsageDescription: "Deck uses Bluetooth so your iPhone can connect when Wi-Fi isn't available."
         NSAppleEventsUsageDescription: "Deck needs to send keystrokes to control your presentation software."
     entitlements:
       path: MacApp/DeckMac.entitlements
@@ -48,7 +49,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.dou.clicker-mac
         PRODUCT_NAME: Deck
         MACOSX_DEPLOYMENT_TARGET: "14.0"
-        MARKETING_VERSION: "2.0.0"
+        MARKETING_VERSION: "2.1.0"
         CURRENT_PROJECT_VERSION: "1"
         CODE_SIGN_STYLE: Automatic
         CODE_SIGN_ENTITLEMENTS: MacApp/DeckMac.entitlements
@@ -83,7 +84,7 @@ targets:
       path: iPhoneApp/Info.plist
       properties:
         CFBundleName: Deck
-        CFBundleShortVersionString: "2.0.0"
+        CFBundleShortVersionString: "2.1.0"
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
@@ -92,12 +93,13 @@ targets:
           - _clickerremote._udp
         NSSupportsLiveActivities: true
         NSLocalNetworkUsageDescription: "Deck needs local network access to find and connect to your Mac."
+        NSBluetoothAlwaysUsageDescription: "Deck uses Bluetooth to connect to your Mac when Wi-Fi isn't available."
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.dou.clicker-ios
         PRODUCT_NAME: Deck
         IPHONEOS_DEPLOYMENT_TARGET: "18.0"
-        MARKETING_VERSION: "2.0.0"
+        MARKETING_VERSION: "2.1.0"
         CURRENT_PROJECT_VERSION: "1"
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: HD35YQ72U4
@@ -123,7 +125,7 @@ targets:
       path: LiveActivityWidget/Info.plist
       properties:
         CFBundleDisplayName: Deck
-        CFBundleShortVersionString: "2.0.0"
+        CFBundleShortVersionString: "2.1.0"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
@@ -131,7 +133,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.dou.clicker-ios.LiveActivity
         PRODUCT_NAME: DeckLiveActivity
         IPHONEOS_DEPLOYMENT_TARGET: "18.0"
-        MARKETING_VERSION: "2.0.0"
+        MARKETING_VERSION: "2.1.0"
         CURRENT_PROJECT_VERSION: "1"
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: HD35YQ72U4
@@ -153,7 +155,7 @@ targets:
       path: WatchApp/Info.plist
       properties:
         CFBundleName: Deck
-        CFBundleShortVersionString: "2.0.0"
+        CFBundleShortVersionString: "2.1.0"
         WKApplication: true
         WKCompanionAppBundleIdentifier: com.dou.clicker-ios
         WKBackgroundModes:
@@ -169,7 +171,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.dou.clicker-ios.watchkitapp
         PRODUCT_NAME: DeckWatch
         WATCHOS_DEPLOYMENT_TARGET: "10.0"
-        MARKETING_VERSION: "2.0.0"
+        MARKETING_VERSION: "2.1.0"
         CURRENT_PROJECT_VERSION: "1"
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: HD35YQ72U4

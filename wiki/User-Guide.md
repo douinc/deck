@@ -8,7 +8,7 @@ How to set Deck up and what every control does. For problems, see [[Troubleshoot
 2. **Open Deck on the Mac.** A setup guide opens. It asks you to turn on Deck under System Settings → Privacy & Security → Accessibility. Deck reopens by itself once the switch is on.
 3. **Install Deck on your iPhone** from the [App Store](https://apps.apple.com/us/app/deck/id6758130180). The Mac setup guide shows a QR code for it. The Apple Watch app installs with it.
 4. **Open Deck on the iPhone.** After three intro pages, tap **Allow** when iOS asks to find devices on your local network.
-5. **Tap your Mac's name.** Both devices must be on the same Wi‑Fi, or the Mac on the iPhone's Personal Hotspot.
+5. **Tap your Mac's name.** Both devices should be on the same Wi‑Fi, or the Mac on the iPhone's Personal Hotspot. Where the Wi‑Fi blocks devices from each other, keep Bluetooth on for both and Deck connects over Bluetooth instead.
 6. **Start your slideshow on the Mac** and click on it once so it is in front. Deck controls whichever app is frontmost.
 
 Requirements: macOS 14, iOS 18, watchOS 10 or later. No internet connection is needed.

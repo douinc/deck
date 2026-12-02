@@ -19,13 +19,14 @@ struct ConnectionDebugView: View {
 
                 // Peer Info Section
                 Section("Peer Information") {
-                    StatusRow(label: "Connected Mac", value: connectionManager.connectedMac?.displayName ?? "None")
+                    StatusRow(label: "Connected Mac", value: connectionManager.connectedMacName ?? "None")
+                    StatusRow(label: "Transport", value: connectionManager.transport?.rawValue ?? "None")
                     StatusRow(label: "Available Macs", value: "\(connectionManager.availableMacs.count)")
 
                     if !connectionManager.availableMacs.isEmpty {
                         ForEach(connectionManager.availableMacs, id: \.displayName) { mac in
                             HStack {
-                                Text(mac.displayName)
+                                Text(mac.displayName + (mac.onWiFi ? "" : " (Bluetooth)"))
                                     .font(.caption)
                                 Spacer()
                                 Button("Connect") {
@@ -42,6 +43,7 @@ struct ConnectionDebugView: View {
                 Section("Internal State") {
                     StatusRow(label: "Session", value: connectionManager.sessionState)
                     StatusRow(label: "Browser", value: connectionManager.browserState)
+                    StatusRow(label: "Bluetooth", value: connectionManager.bluetoothState)
                     if let error = connectionManager.lastError {
                         StatusRow(label: "Last Error", value: error, color: .red)
                     }

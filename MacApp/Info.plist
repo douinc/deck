@@ -15,13 +15,15 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>2.0.0</string>
+	<string>2.1.0</string>
 	<key>CFBundleVersion</key>
 	<string>1</string>
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSAppleEventsUsageDescription</key>
 	<string>Deck needs to send keystrokes to control your presentation software.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Deck uses Bluetooth so your iPhone can connect when Wi-Fi isn't available.</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_clickerremote._tcp</string>
