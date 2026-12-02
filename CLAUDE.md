@@ -3,9 +3,9 @@
 ## Project Overview
 
 This is a SwiftUI-based presentation remote system with three apps:
-- Mac App (`Deck` v2.0.0): Menu bar app that receives commands and sends keystrokes to presentation software
-- iPhone App (`Deck` v2.0.0): Remote control with vertical slide navigation and presentation timer
-- Apple Watch App (`DeckWatch` v2.0.0): Companion watch app with gesture-based slide control using double tap motion for next slide
+- Mac App (`Deck` v2.1.0): Menu bar app that receives commands and sends keystrokes to presentation software
+- iPhone App (`Deck` v2.1.0): Remote control with vertical slide navigation and presentation timer
+- Apple Watch App (`DeckWatch` v2.1.0): Companion watch app with gesture-based slide control using double tap motion for next slide
 
 ## Tech Stack
 
@@ -64,7 +64,7 @@ The notarized DMG is created at `./build/Deck-{version}.dmg`.
 Create GitHub release and update Homebrew tap:
 ```bash
 # Create the release (the asset MUST be named Deck-{version}.dmg to match the cask URL)
-gh release create v2.0.0 ./build/Deck-2.0.0.dmg --title 'Deck v2.0.0' --notes 'Release notes'
+gh release create v2.1.0 ./build/Deck-2.1.0.dmg --title 'Deck v2.1.0' --notes 'Release notes'
 
 # Refresh the deck cask in the shared douinc tap (auto-calculates SHA256)
 just update-tap
@@ -110,6 +110,13 @@ brew trust douinc/tap
 - Mac acts as advertiser, iPhone acts as browser
 - Commands are sent as JSON-encoded `RemoteCommand` enum values
 - Shared config in `Shared/RemoteCommand.swift`
+
+### Bluetooth LE fallback (Mac↔iPhone)
+- For networks where MultipeerConnectivity can't connect (client-isolated Wi-Fi, no Wi-Fi)
+- Mac is the peripheral (`MacApp/Services/BluetoothPeripheralTransport.swift`), iPhone is the central (`iPhoneApp/BluetoothCentralTransport.swift`); UUIDs in `Shared/BluetoothConfig.swift`
+- Carries the same wire strings as the MCSession data channel
+- Wi-Fi is always tried first; the iPhone switches to Bluetooth if the invitation hasn't connected after 5s or fails
+- Requires `NSBluetoothAlwaysUsageDescription` in both targets (`project.yml`)
 
 ### WatchConnectivity (iPhone↔Watch)
 - iPhone relays Watch commands to Mac via MultipeerConnectivity

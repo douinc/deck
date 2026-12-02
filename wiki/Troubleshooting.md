@@ -13,14 +13,14 @@ Work through these in order:
 1. **Deck is open on the Mac.** Look for the Deck icon in the menu bar and click it. It should say "Waiting for your iPhone…". If it says "Deck is paused", choose **Resume Deck**.
 2. **Local Network on the iPhone.** Settings → Deck → Local Network must be on. When it is off, the app shows "Deck can't look for your Mac" with an **Open Settings** button.
 3. **Local Network on the Mac (macOS 15 or later).** System Settings → Privacy & Security → Local Network → turn on Deck. When it is off, the Mac's menu shows "Your iPhone can't find this Mac" with a Fix item.
-4. **Same network.** Both devices must be on the same Wi‑Fi. Hotel, school, office and guest networks often isolate devices from each other. Turn on Personal Hotspot on the iPhone and join it from the Mac.
+4. **Same network, or Bluetooth.** Deck connects over Wi‑Fi when both devices are on the same network. Hotel, school, office and guest networks often isolate devices from each other. In that case turn on Bluetooth on both devices and allow Deck to use it when asked: the Mac then appears as "Tap to connect over Bluetooth". Personal Hotspot on the iPhone, joined from the Mac, also works.
 5. **VPN off.** A VPN on either device can hide them from each other.
 6. **Firewall.** If the macOS firewall is set to block all incoming connections, allow Deck or turn that option off.
 7. **Restart both apps.** On the Mac: Deck icon → Quit Deck, then open it again.
 
 ### "Couldn't connect" after tapping the Mac
 
-The Mac was found but did not answer the invitation within 15 seconds.
+The Mac was found but did not answer the invitation within 15 seconds, and it was not reachable over Bluetooth either.
 
 1. Look at the Mac. If it is asking to let Deck find devices on your network, click **Allow**.
 2. On the Mac: System Settings → Privacy & Security → Local Network → turn on Deck.
@@ -32,7 +32,7 @@ Deck notices a dead link within about 15 seconds and reconnects to the same Mac 
 
 - **The Mac went to sleep.** Deck restarts its advertiser on wake; the iPhone reconnects when it sees the Mac again.
 - **The iPhone was locked or Deck left the foreground.** iOS suspends the app and the session ends. Open Deck again. The screen stays awake by itself while the remote is showing.
-- **Weak or crowded Wi‑Fi.** Use the iPhone's Personal Hotspot.
+- **Weak or crowded Wi‑Fi.** Keep Bluetooth on for both devices so Deck can reconnect over it, or use the iPhone's Personal Hotspot.
 - **VPN.** Turn it off on both devices.
 
 ### Sending diagnostics

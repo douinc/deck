@@ -138,7 +138,7 @@ Read the [Privacy Policy](https://deck.dou.so/PRIVACY_POLICY.html) and the [Term
 | Problem | What to check |
 |---|---|
 | iPhone can't find the Mac | Deck is open on the Mac (icon in the menu bar) and not paused. Both devices are on the same Wi‑Fi. Local Network is on for Deck on the iPhone (Settings → Deck) and on the Mac (System Settings → Privacy & Security → Local Network, macOS 15 or later). |
-| Hotel, school or office Wi‑Fi | These networks often block devices from seeing each other. Turn on Personal Hotspot on your iPhone and join it from your Mac. |
+| Hotel, school or office Wi‑Fi | These networks often block devices from seeing each other. Turn on Bluetooth on both devices and Deck connects without Wi‑Fi, or turn on Personal Hotspot on your iPhone and join it from your Mac. |
 | Using a VPN | Turn it off on both devices while presenting. |
 | Connected, but slides don't change | Click the Deck icon in the Mac menu bar. If it shows a warning, click the Fix item and allow Deck under Accessibility. Then click your slideshow once so it is in front. |
 | Watch says Disconnected | The watch works through your iPhone. Open Deck on the iPhone and connect to your Mac first. |

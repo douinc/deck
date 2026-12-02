@@ -3,20 +3,39 @@ import MultipeerConnectivity
 import WatchConnectivity
 import Combine
 
+/// A Mac the iPhone can currently see, over Wi-Fi (MultipeerConnectivity),
+/// Bluetooth, or both. One row per Mac name regardless of transport.
+struct DiscoveredMac: Identifiable, Equatable {
+    let displayName: String
+    let onWiFi: Bool
+    let onBluetooth: Bool
+    var id: String { displayName }
+}
+
+/// Which link carries commands to the Mac.
+enum LinkTransport: String {
+    case wifi = "Wi-Fi"
+    case bluetooth = "Bluetooth"
+}
+
 // MARK: - iPhone Connection Manager
 class iPhoneConnectionManager: NSObject, ObservableObject {
 
     // MARK: - Published Properties
     @Published var isConnected = false
     @Published var isSearching = false
-    @Published var availableMacs: [MCPeerID] = []
-    @Published var connectedMac: MCPeerID?
+    @Published private(set) var availableMacs: [DiscoveredMac] = []
+    @Published private(set) var connectedMacName: String?
+    /// The link in use while connected. Wi-Fi is always tried first; Bluetooth
+    /// is the fallback for networks that keep the two devices apart.
+    @Published private(set) var transport: LinkTransport?
     @Published var statusMessage = "Not connected"
 
     // MARK: - Debug Properties
     @Published var debugLogs: [DebugLogEntry] = []
     @Published var sessionState: String = "None"
     @Published var browserState: String = "None"
+    @Published private(set) var bluetoothState: String = "Not started"
     @Published var lastError: String?
 
     // MARK: - Discovery Diagnostics
@@ -58,6 +77,26 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
     private let myPeerID: MCPeerID
     private var session: MCSession?
     private var browser: MCNearbyServiceBrowser?
+    private var wifiPeers: [MCPeerID] = [] {
+        didSet { refreshAvailableMacs() }
+    }
+    private var connectedPeer: MCPeerID?
+
+    // MARK: - Bluetooth Fallback
+    // Second transport for networks where MultipeerConnectivity can't connect
+    // (client-isolated hotel/school Wi-Fi, Local Network denied, no Wi-Fi).
+    // To avoid a permission prompt most people never need, scanning only
+    // starts unprompted once Bluetooth has been allowed; otherwise it waits
+    // until Wi-Fi discovery is clearly not working.
+    private let bluetooth = BluetoothCentralTransport(deviceName: UIDevice.current.name)
+    private var bluetoothMacNames: [String] = [] {
+        didSet { refreshAvailableMacs() }
+    }
+    /// The transport of the connection attempt in flight, if any.
+    private var pendingTransport: LinkTransport?
+    private let bluetoothFallbackDelay: TimeInterval = 5.0
+    /// Head start Wi-Fi gets when reconnecting, before Bluetooth steps in.
+    private let bluetoothReconnectGrace: TimeInterval = 2.0
 
     // MARK: - Reconnection & Keepalive
     private var lastConnectedMacName: String?
@@ -76,6 +115,11 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
     // MultipeerConnectivity bounce the connection).
     private var isInviting = false
     private var inviteGuardTimer: Timer?
+    // Client-isolated networks let the invitation hang for its full 15s before
+    // failing. If the Mac is also in Bluetooth range, don't make the user wait:
+    // after this head start, connect over Bluetooth instead.
+    private var wifiHeadStartTimer: Timer?
+    private let wifiHeadStart: TimeInterval = 5.0
 
     // MARK: - Connection Health Watchdog
     // Detects a half-open link where MCSession still says `.connected` but the
@@ -130,12 +174,15 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
 
         Session State: \(sessionState)
         Browser State: \(browserState)
+        Bluetooth State: \(bluetoothState)
         Is Connected: \(isConnected)
         Is Searching: \(isSearching)
 
-        Connected Mac: \(connectedMac?.displayName ?? "None")
+        Connected Mac: \(connectedMacName ?? "None")
+        Transport: \(transport?.rawValue ?? "None")
         Last Connected: \(lastConnectedMacName ?? "None")
-        Available Macs: \(availableMacs.map { $0.displayName }.joined(separator: ", "))
+        Macs on Wi-Fi: \(wifiPeers.map { $0.displayName }.joined(separator: ", "))
+        Macs on Bluetooth: \(bluetoothMacNames.joined(separator: ", "))
 
         Session Peers: \(session?.connectedPeers.map { $0.displayName }.joined(separator: ", ") ?? "None")
 
@@ -152,6 +199,7 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
         setupWatchConnectivity()
         feedbackGenerator.prepare()
         setupLocalNetworkMonitor()
+        setupBluetooth()
         if UserDefaults.standard.bool(forKey: Self.onboardingCompletedKey) {
             beginDiscovery()
         }
@@ -165,6 +213,7 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
         discoveryEnabled = true
         searchStartedAt = Date()
         startBrowsing()
+        startBluetoothScan(allowPrompt: false)
         startDiscoveryTimer()
     }
 
@@ -176,6 +225,7 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
         if let name, let mac = availableMacs.first(where: { $0.displayName == name }) {
             connectTo(mac)
         } else {
+            startBluetoothScan(allowPrompt: true)
             restartBrowser(reason: "user retry")
         }
     }
@@ -197,9 +247,103 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
                 if denied {
                     self.debugLog("Local Network access is denied — cannot discover Macs", level: .error)
                     self.lastError = "Local Network access denied"
+                    // Wi-Fi discovery can't work now; Bluetooth still can.
+                    self.startBluetoothScan(allowPrompt: true)
                 }
             }
             .store(in: &cancellables)
+    }
+
+    // MARK: - Bluetooth Fallback
+
+    private func setupBluetooth() {
+        bluetooth.onStateChanged = { [weak self] state in
+            guard let self = self, self.bluetoothState != state else { return }
+            self.bluetoothState = state
+            self.debugLog("BLUETOOTH: \(state)", level: .network)
+        }
+        bluetooth.onMacsChanged = { [weak self] names in
+            guard let self = self else { return }
+            self.debugLog("BLUETOOTH: Macs in range: \(names.isEmpty ? "none" : names.joined(separator: ", "))", level: .network)
+            self.bluetoothMacNames = names
+            // The Mac that just refused a Wi-Fi connection is reachable over
+            // Bluetooth after all: connect without making the user tap again.
+            if let failed = self.failedMacName, names.contains(failed),
+               !self.isConnected, !self.isInviting {
+                self.connectOverBluetooth(failed)
+                return
+            }
+            self.reconnectOverBluetoothIfNeeded()
+        }
+        bluetooth.onConnected = { [weak self] name in
+            guard let self = self else { return }
+            // Wi-Fi won the race while this was connecting: keep Wi-Fi.
+            if self.isConnected && self.transport == .wifi {
+                self.bluetooth.disconnect(notify: false)
+                return
+            }
+            self.debugLog("BLUETOOTH: Connected to \(name)", level: .success)
+            self.handleLinkUp(name: name, transport: .bluetooth, peer: nil)
+        }
+        bluetooth.onConnectionEnded = { [weak self] name, wasConnected in
+            guard let self = self else { return }
+            let wasPending = self.pendingTransport == .bluetooth
+            guard wasPending || self.transport == .bluetooth else { return }
+            self.debugLog("BLUETOOTH: \(wasConnected ? "Lost connection to" : "Couldn't connect to") \(name)", level: .warning)
+
+            self.isInviting = false
+            self.pendingTransport = nil
+            if wasPending && !self.isConnected {
+                self.connectingMacName = nil
+                // First-time connection failed: surface it with guidance.
+                if self.lastConnectedMacName == nil {
+                    self.failedMacName = name
+                }
+            }
+            if self.transport == .bluetooth || self.lastConnectedMacName == name {
+                self.handleLinkLost()
+            }
+        }
+        bluetooth.onAlive = { [weak self] in
+            self?.lastReceivedTime = Date()
+        }
+    }
+
+    /// Starts scanning for Macs over Bluetooth while we're looking for one.
+    /// - Parameter allowPrompt: false to scan only if Bluetooth is already
+    ///   allowed, so the permission alert appears only when it's needed.
+    private func startBluetoothScan(allowPrompt: Bool) {
+        guard discoveryEnabled, !isConnected else { return }
+        guard allowPrompt || BluetoothCentralTransport.isAuthorized else { return }
+        bluetooth.startScanning()
+    }
+
+    /// One row per Mac: those reachable over Wi-Fi first (in discovery order),
+    /// then any that only Bluetooth can see.
+    private func refreshAvailableMacs() {
+        var macs = wifiPeers.map { peer in
+            DiscoveredMac(displayName: peer.displayName, onWiFi: true,
+                          onBluetooth: bluetoothMacNames.contains(peer.displayName))
+        }
+        for name in bluetoothMacNames where !macs.contains(where: { $0.displayName == name }) {
+            macs.append(DiscoveredMac(displayName: name, onWiFi: false, onBluetooth: true))
+        }
+        if macs != availableMacs {
+            availableMacs = macs
+        }
+    }
+
+    /// The Mac we were connected to showed up over Bluetooth while we're
+    /// disconnected. Give Wi-Fi a moment to find it first, then reconnect
+    /// over whichever transport can see it.
+    private func reconnectOverBluetoothIfNeeded() {
+        guard !isConnected, let name = lastConnectedMacName, bluetoothMacNames.contains(name) else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + bluetoothReconnectGrace) { [weak self] in
+            guard let self = self, !self.isConnected, !self.isInviting,
+                  self.lastConnectedMacName == name else { return }
+            self.debugLog("Found previous Mac '\(name)' over Bluetooth, auto-reconnecting...", level: .network)
+            self.connect(toMacNamed: name)
+        }
     }
 
     // MARK: - Discovery Refresh
@@ -223,6 +367,10 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
         }
 
         let now = Date()
+        // Wi-Fi hasn't found anything: bring in Bluetooth (may ask permission).
+        if now.timeIntervalSince(searchStartedAt) > bluetoothFallbackDelay {
+            startBluetoothScan(allowPrompt: true)
+        }
         if !isSearchTakingLong && now.timeIntervalSince(searchStartedAt) > searchTakingLongThreshold {
             isSearchTakingLong = true
             debugLog("No Mac found after \(Int(searchTakingLongThreshold))s of searching", level: .warning)
@@ -238,7 +386,7 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
     private func restartBrowser(reason: String) {
         debugLog("Restarting browser (\(reason))", level: .network)
         stopBrowsing()
-        availableMacs.removeAll()
+        wifiPeers.removeAll()
         startBrowsing()
     }
 
@@ -246,8 +394,16 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
     /// on first launch: the Local Network permission alert makes the scene
     /// inactive, and dismissing it makes it active again.
     func handleAppBecameActive() {
+        // A Bluetooth link usually survives a short trip to the background,
+        // but no keepalives ran meanwhile. Probe it instead of letting the
+        // watchdog declare it stale the instant we're back.
+        if isConnected && transport == .bluetooth {
+            lastReceivedTime = Date()
+            sendKeepalive()
+        }
         guard discoveryEnabled, !isConnected, !isInviting else { return }
         restartBrowser(reason: "app became active")
+        startBluetoothScan(allowPrompt: false)
     }
 
     private func setupWatchConnectivity() {
@@ -354,12 +510,22 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
         let elapsed = Date().timeIntervalSince(lastReceivedTime)
         if elapsed > staleTimeout {
             debugLog("Watchdog: no reply for \(Int(elapsed))s, forcing reconnect", level: .warning)
-            // Disconnecting fires `.notConnected`, which schedules a reconnect.
-            session?.disconnect()
+            if transport == .bluetooth {
+                // Reported through `onConnectionEnded`, which schedules a reconnect.
+                bluetooth.disconnect(notify: true)
+            } else {
+                // Disconnecting fires `.notConnected`, which schedules a reconnect.
+                session?.disconnect()
+            }
         }
     }
 
     private func sendKeepalive() {
+        if transport == .bluetooth {
+            // Liveness comes from the Mac's write response / ack (`onAlive`).
+            bluetooth.send(RemoteCommand.keepalive.rawValue)
+            return
+        }
         guard let session = session, !session.connectedPeers.isEmpty else { return }
         guard let data = RemoteCommand.keepalive.rawValue.data(using: .utf8) else { return }
 
@@ -404,17 +570,55 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
 
         // Try to reconnect to the last known Mac
         if let macName = lastConnectedMacName,
-           let mac = availableMacs.first(where: { $0.displayName == macName }) {
+           availableMacs.contains(where: { $0.displayName == macName }) {
             print("🔄 Attempting to reconnect to \(macName)")
             statusMessage = "Reconnecting to \(macName)..."
-            connectTo(mac)
+            connect(toMacNamed: macName)
         } else {
             print("🔄 Waiting for Mac to reappear...")
             statusMessage = "Reconnecting..."
         }
     }
     
-    func connectTo(_ peer: MCPeerID) {
+    /// Connects to a Mac from `availableMacs`.
+    func connectTo(_ mac: DiscoveredMac) {
+        failedMacName = nil
+        connect(toMacNamed: mac.displayName)
+    }
+
+    /// Wi-Fi first: it's faster and smoother for the pointer. Bluetooth is used
+    /// when only it can see the Mac (or, later, if the Wi-Fi invitation fails).
+    private func connect(toMacNamed name: String) {
+        guard !isConnected, !isInviting else { return }
+        if let peer = wifiPeers.first(where: { $0.displayName == name }) {
+            invite(peer)
+        } else if bluetoothMacNames.contains(name) {
+            connectOverBluetooth(name)
+        }
+    }
+
+    private func connectOverBluetooth(_ name: String) {
+        guard !isConnected, !isInviting else { return }
+        guard bluetooth.connect(toMacNamed: name) else {
+            debugLog("Cannot connect over Bluetooth: '\(name)' is not in range", level: .error)
+            return
+        }
+        // The transport runs its own timeout and reports through
+        // `onConnectionEnded`, so no guard timer is needed here.
+        isInviting = true
+        pendingTransport = .bluetooth
+        inviteGuardTimer?.invalidate()
+        inviteGuardTimer = nil
+        wifiHeadStartTimer?.invalidate()
+        wifiHeadStartTimer = nil
+        failedMacName = nil
+        connectingMacName = name
+        debugLog("Connecting to \(name) over Bluetooth", level: .network)
+        statusMessage = "Connecting to \(name)..."
+        sessionState = "Connecting to \(name) over Bluetooth..."
+    }
+
+    private func invite(_ peer: MCPeerID) {
         guard let browser = browser else {
             debugLog("Cannot connect: browser is nil", level: .error)
             lastError = "Browser not initialized"
@@ -434,17 +638,33 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
         }
 
         isInviting = true
+        pendingTransport = .wifi
         inviteGuardTimer?.invalidate()
         // Backstop just past the invite timeout, in case the invitation fails
         // silently without a `.notConnected` callback to clear the flag.
         inviteGuardTimer = Timer.scheduledTimer(withTimeInterval: 16.0, repeats: false) { [weak self] _ in
-            guard let self = self else { return }
+            guard let self = self, self.pendingTransport == .wifi else { return }
             self.isInviting = false
-            // The invite died without a callback: tell the user instead of
-            // leaving them on "Connecting…" forever.
+            self.pendingTransport = nil
+            // The invite died without a callback: fall back to Bluetooth, or
+            // tell the user instead of leaving them on "Connecting…" forever.
             if !self.isConnected, let name = self.connectingMacName {
                 self.connectingMacName = nil
-                self.failedMacName = name
+                self.wifiConnectFailed(name)
+            }
+        }
+
+        let name = peer.displayName
+        wifiHeadStartTimer?.invalidate()
+        wifiHeadStartTimer = Timer.scheduledTimer(withTimeInterval: wifiHeadStart, repeats: false) { [weak self] _ in
+            guard let self = self, self.pendingTransport == .wifi, !self.isConnected,
+                  self.connectingMacName == name, self.bluetoothMacNames.contains(name) else { return }
+            self.debugLog("Wi-Fi is slow to connect to \(name), switching to Bluetooth", level: .warning)
+            self.isInviting = false
+            self.connectOverBluetooth(name)
+            if self.pendingTransport != .bluetooth {
+                // Bluetooth couldn't start; keep waiting on the invitation.
+                self.isInviting = true
             }
         }
 
@@ -456,6 +676,79 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
         sessionState = "Inviting \(peer.displayName)..."
     }
     
+    /// A Wi-Fi invitation to `name` failed before any link was established.
+    /// Client-isolated networks let Bonjour find the Mac but block the
+    /// connection itself, so try Bluetooth before giving up.
+    private func wifiConnectFailed(_ name: String) {
+        if bluetoothMacNames.contains(name) {
+            debugLog("Wi-Fi connection to \(name) failed, falling back to Bluetooth", level: .warning)
+            connectOverBluetooth(name)
+            if pendingTransport == .bluetooth { return }
+        }
+        // First-time connection failed: surface it with guidance.
+        // (Auto-reconnects to a known Mac keep retrying quietly.)
+        if lastConnectedMacName == nil {
+            failedMacName = name
+        }
+        // Make sure Bluetooth is looking too, so "Try Again" has a second route.
+        startBluetoothScan(allowPrompt: true)
+    }
+
+    /// Common setup once either transport has a working link to the Mac.
+    private func handleLinkUp(name: String, transport: LinkTransport, peer: MCPeerID?) {
+        // True when Wi-Fi takes over from a Bluetooth link that was already up.
+        let wasConnected = isConnected
+        sessionState = "Connected to \(name) (\(transport.rawValue))"
+        connectedPeer = peer
+        connectedMacName = name
+        self.transport = transport
+        isConnected = true
+        lastConnectedMacName = name
+        statusMessage = transport == .bluetooth ? "Connected to \(name) over Bluetooth" : "Connected to \(name)"
+        reconnectTimer?.invalidate()
+        reconnectTimer = nil
+        reconnectAttempts = 0
+        isInviting = false
+        pendingTransport = nil
+        inviteGuardTimer?.invalidate()
+        inviteGuardTimer = nil
+        wifiHeadStartTimer?.invalidate()
+        wifiHeadStartTimer = nil
+        connectingMacName = nil
+        failedMacName = nil
+        startKeepalive()
+        startWatchdog()
+        updateWatchWithConnectionStatus()
+        isSearching = false
+        lastError = nil
+        bluetooth.stopScanning()
+        if !wasConnected {
+            LiveActivityManager.shared.startActivity(macName: name)
+        }
+    }
+
+    /// Common teardown after a link (or a reconnect attempt) ends on its own.
+    private func handleLinkLost() {
+        connectedPeer = nil
+        connectedMacName = nil
+        transport = nil
+        isConnected = false
+        stopKeepalive()
+        stopWatchdog()
+        updateWatchWithConnectionStatus()
+        LiveActivityManager.shared.endActivity()
+        startBluetoothScan(allowPrompt: false)
+        // A Bluetooth fallback attempt may already be in flight; let it finish.
+        guard pendingTransport == nil else { return }
+        if lastConnectedMacName != nil {
+            statusMessage = "Connection lost, reconnecting..."
+            debugLog("Scheduling reconnect attempt...", level: .info)
+            scheduleReconnect()
+        } else {
+            statusMessage = "Disconnected"
+        }
+    }
+
     func disconnect() {
         // Clear last connected Mac to prevent auto-reconnect
         lastConnectedMacName = nil
@@ -464,53 +757,74 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
         reconnectAttempts = 0
         inviteGuardTimer?.invalidate()
         inviteGuardTimer = nil
+        wifiHeadStartTimer?.invalidate()
+        wifiHeadStartTimer = nil
         isInviting = false
+        pendingTransport = nil
         connectingMacName = nil
         stopKeepalive()
         stopWatchdog()
         session?.disconnect()
-        connectedMac = nil
+        bluetooth.disconnect(notify: false)
+        connectedPeer = nil
+        connectedMacName = nil
+        transport = nil
         isConnected = false
         statusMessage = "Disconnected"
         LiveActivityManager.shared.endActivity()
         startBrowsing()
+        startBluetoothScan(allowPrompt: false)
     }
     
     // MARK: - Send Commands
-    func sendCommand(_ command: RemoteCommand) {
-        guard let session = session, !session.connectedPeers.isEmpty else {
-            print("⚠️ Not connected to any Mac")
-            return
+
+    /// Sends one wire string reliably over whichever transport is connected.
+    @discardableResult
+    private func transmit(_ wireString: String) -> Bool {
+        if transport == .bluetooth {
+            return bluetooth.send(wireString)
         }
-        
-        guard let data = command.rawValue.data(using: .utf8) else { return }
-        
+        guard let session = session, !session.connectedPeers.isEmpty,
+              let data = wireString.data(using: .utf8) else { return false }
         do {
             try session.send(data, toPeers: session.connectedPeers, with: .reliable)
+            return true
+        } catch {
+            print("❌ Failed to send \(wireString): \(error.localizedDescription)")
+            return false
+        }
+    }
+
+    func sendCommand(_ command: RemoteCommand) {
+        if transmit(command.rawValue) {
             feedbackGenerator.impactOccurred()
             print("📤 Sent command: \(command.rawValue)")
-        } catch {
-            print("❌ Failed to send command: \(error.localizedDescription)")
+        } else {
+            print("⚠️ Not connected to any Mac")
         }
     }
     
-    /// Sends a pointer message. Moves are high-frequency deltas, so they go
-    /// unreliable (a dropped packet just loses a fraction of cursor travel);
-    /// clicks must arrive.
+    /// Sends a pointer message. Everything goes reliable, including the
+    /// high-frequency moves: with `.unreliable` the cursor stayed frozen on
+    /// Personal Hotspot and client-isolated (public/guest) networks while
+    /// clicks and slide commands, which were sent reliably, still worked.
+    /// Moves are ~15 bytes at up to 60 Hz, so the reliable channel copes fine.
+    ///
+    /// Bluetooth can't carry 60 packets a second, so there the moves are
+    /// summed and sent as fast as the link accepts them.
     func sendPointer(_ message: PointerMessage) {
-        guard let session = session, !session.connectedPeers.isEmpty else { return }
-        guard let data = message.wireString.data(using: .utf8) else { return }
-
-        let mode: MCSessionSendDataMode
-        if case .move = message { mode = .unreliable } else { mode = .reliable }
-        try? session.send(data, toPeers: session.connectedPeers, with: mode)
+        if transport == .bluetooth, case .move(let dx, let dy) = message {
+            bluetooth.sendMove(dx: dx, dy: dy)
+            return
+        }
+        transmit(message.wireString)
     }
 
     /// Left click at the Mac's cursor, with the same haptic as a slide command
     func click() {
-        guard let session = session, !session.connectedPeers.isEmpty else { return }
-        sendPointer(.click)
-        feedbackGenerator.impactOccurred()
+        if transmit(PointerMessage.click.wireString) {
+            feedbackGenerator.impactOccurred()
+        }
     }
 
     // Convenience methods
@@ -531,25 +845,12 @@ extension iPhoneConnectionManager: MCSessionDelegate {
             switch state {
             case .connected:
                 self.debugLog("SESSION STATE: Connected to \(peerID.displayName)", level: .success)
-                self.sessionState = "Connected to \(peerID.displayName)"
-                self.connectedMac = peerID
-                self.isConnected = true
-                self.lastConnectedMacName = peerID.displayName
-                self.statusMessage = "Connected to \(peerID.displayName)"
-                self.reconnectTimer?.invalidate()
-                self.reconnectTimer = nil
-                self.reconnectAttempts = 0
-                self.isInviting = false
-                self.inviteGuardTimer?.invalidate()
-                self.inviteGuardTimer = nil
-                self.connectingMacName = nil
-                self.failedMacName = nil
-                self.startKeepalive()
-                self.startWatchdog()
-                self.updateWatchWithConnectionStatus()
-                self.isSearching = false
-                self.lastError = nil
-                LiveActivityManager.shared.startActivity(macName: peerID.displayName)
+                // Wi-Fi is the better link: drop any Bluetooth connection or
+                // attempt that was standing in for it.
+                if self.transport == .bluetooth || self.pendingTransport == .bluetooth {
+                    self.bluetooth.disconnect(notify: false)
+                }
+                self.handleLinkUp(name: peerID.displayName, transport: .wifi, peer: peerID)
 
             case .connecting:
                 self.debugLog("SESSION STATE: Connecting to \(peerID.displayName)", level: .network)
@@ -558,33 +859,26 @@ extension iPhoneConnectionManager: MCSessionDelegate {
 
             case .notConnected:
                 self.debugLog("SESSION STATE: Not connected (was: \(peerID.displayName))", level: .warning)
+                // A late callback from the Wi-Fi session must not disturb a
+                // Bluetooth link, or a Bluetooth attempt that's in flight.
+                guard self.transport != .bluetooth, self.pendingTransport != .bluetooth else { return }
+
                 self.sessionState = "Not connected"
-                let wasInvitingThisMac = self.connectingMacName == peerID.displayName
+                let name = peerID.displayName
+                let wasInvitingThisMac = self.connectingMacName == name
+                let lostLink = self.connectedPeer == peerID || self.lastConnectedMacName == name
                 self.isInviting = false
+                self.pendingTransport = nil
                 self.inviteGuardTimer?.invalidate()
                 self.inviteGuardTimer = nil
+                self.wifiHeadStartTimer?.invalidate()
+                self.wifiHeadStartTimer = nil
                 if wasInvitingThisMac && !self.isConnected {
                     self.connectingMacName = nil
-                    // First-time connection failed: surface it with guidance.
-                    // (Auto-reconnects to a known Mac keep retrying quietly.)
-                    if self.lastConnectedMacName == nil {
-                        self.failedMacName = peerID.displayName
-                    }
+                    self.wifiConnectFailed(name)
                 }
-                if self.connectedMac == peerID || self.lastConnectedMacName == peerID.displayName {
-                    self.connectedMac = nil
-                    self.isConnected = false
-                    self.stopKeepalive()
-                    self.stopWatchdog()
-                    self.updateWatchWithConnectionStatus()
-                    LiveActivityManager.shared.endActivity()
-                    if self.lastConnectedMacName != nil {
-                        self.statusMessage = "Connection lost, reconnecting..."
-                        self.debugLog("Scheduling reconnect attempt...", level: .info)
-                        self.scheduleReconnect()
-                    } else {
-                        self.statusMessage = "Disconnected"
-                    }
+                if lostLink {
+                    self.handleLinkLost()
                 }
 
             @unknown default:
@@ -616,13 +910,13 @@ extension iPhoneConnectionManager: MCNearbyServiceBrowserDelegate {
         DispatchQueue.main.async {
             // Ignore late callbacks from a browser we've since replaced.
             guard browser === self.browser else { return }
-            if let index = self.availableMacs.firstIndex(where: { $0.displayName == peerID.displayName }) {
+            if let index = self.wifiPeers.firstIndex(where: { $0.displayName == peerID.displayName }) {
                 // Same Mac re-advertised (e.g. after relaunch). Keep only the
                 // newest peer so the list never shows a stale duplicate that
                 // would time out when tapped.
-                self.availableMacs[index] = peerID
+                self.wifiPeers[index] = peerID
             } else {
-                self.availableMacs.append(peerID)
+                self.wifiPeers.append(peerID)
                 self.debugLog("Added '\(peerID.displayName)' to available Macs (total: \(self.availableMacs.count))", level: .info)
             }
             // Auto-reconnect to last known Mac if we're disconnected
@@ -630,7 +924,7 @@ extension iPhoneConnectionManager: MCNearbyServiceBrowserDelegate {
                let lastMacName = self.lastConnectedMacName,
                peerID.displayName == lastMacName {
                 self.debugLog("Found previous Mac '\(lastMacName)', auto-reconnecting...", level: .network)
-                self.connectTo(peerID)
+                self.invite(peerID)
             }
         }
     }
@@ -639,7 +933,7 @@ extension iPhoneConnectionManager: MCNearbyServiceBrowserDelegate {
         debugLog("BROWSER: Lost peer '\(peerID.displayName)'", level: .warning)
         DispatchQueue.main.async {
             guard browser === self.browser else { return }
-            self.availableMacs.removeAll { $0 == peerID }
+            self.wifiPeers.removeAll { $0 == peerID }
         }
     }
 

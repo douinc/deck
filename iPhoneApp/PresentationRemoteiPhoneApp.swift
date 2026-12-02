@@ -166,10 +166,11 @@ struct ConnectionView: View {
     }
 
     private var phase: Phase {
-        if connectionManager.localNetworkDenied { return .denied }
         if let name = connectionManager.connectingMacName { return .connecting(name) }
         if let name = connectionManager.failedMacName { return .failed(name) }
+        // Bluetooth can still find the Mac when Local Network access is off.
         if !connectionManager.availableMacs.isEmpty { return .found }
+        if connectionManager.localNetworkDenied { return .denied }
         return .searching
     }
 
@@ -297,7 +298,7 @@ struct ConnectionView: View {
         case .found:
             VStack(spacing: 12) {
                 ForEach(Array(connectionManager.availableMacs.enumerated()), id: \.element.displayName) { index, mac in
-                    MacRow(name: mac.displayName, isSuggested: index == 0) {
+                    MacRow(name: mac.displayName, viaBluetooth: !mac.onWiFi, isSuggested: index == 0) {
                         connectionManager.connectTo(mac)
                     }
                 }
@@ -334,7 +335,7 @@ struct ConnectionView: View {
         .init(icon: "macbook", title: "Deck is open on your Mac",
               detail: "Look for the Deck icon at the top-right of your Mac's screen. If it's not there, open Deck from Applications."),
         .init(icon: "wifi", title: "Same Wi-Fi on both",
-              detail: "Your iPhone and Mac must be on the same Wi-Fi. Hotel or guest Wi-Fi can block devices — try your iPhone's Personal Hotspot instead."),
+              detail: "Put your iPhone and Mac on the same Wi-Fi. Hotel or guest Wi-Fi can block devices — turn on Bluetooth on both and Deck connects without Wi-Fi."),
         .init(icon: "lock.shield", title: "Turn off VPN",
               detail: "A VPN on either device can hide them from each other."),
         .init(icon: "arrow.down.circle", title: "Don't have Deck on your Mac?",
@@ -356,6 +357,8 @@ struct ConnectionView: View {
 /// One tappable Mac. The first one gets a gentle pulse so it's obvious what to tap.
 private struct MacRow: View {
     let name: String
+    /// True when only Bluetooth can reach this Mac (no shared Wi-Fi).
+    var viaBluetooth = false
     let isSuggested: Bool
     let action: () -> Void
     @State private var pulse = false
@@ -369,7 +372,7 @@ private struct MacRow: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(name)
                         .font(.body.weight(.semibold))
-                    Text("Tap to connect")
+                    Text(viaBluetooth ? "Tap to connect over Bluetooth" : "Tap to connect")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -526,7 +529,7 @@ struct HelpSheet: View {
 
                 Section {
                     HelpTip(icon: "wifi.exclamationmark", title: "On hotel, school or office Wi-Fi?",
-                            detail: "These networks often block devices from seeing each other. Turn on Personal Hotspot on your iPhone and join it from your Mac.")
+                            detail: "These networks often block devices from seeing each other. Turn on Bluetooth on both your iPhone and Mac and Deck connects without Wi-Fi. Or turn on Personal Hotspot on your iPhone and join it from your Mac.")
                     HelpTip(icon: "lock.shield", title: "Using a VPN?",
                             detail: "Turn it off on both devices while presenting.")
                     HelpTip(icon: "hand.raised", title: "Slides don't change?",

@@ -8,7 +8,16 @@ class MacConnectionManager: NSObject, ObservableObject {
     
     // MARK: - Published Properties
     @Published var isAdvertising = false
-    @Published var connectedDevices: [MCPeerID] = []
+    @Published var connectedDevices: [MCPeerID] = [] {
+        didSet { refreshConnectedDeviceNames() }
+    }
+    /// iPhones connected over the Bluetooth LE fallback transport.
+    @Published private(set) var bluetoothDeviceNames: [String] = [] {
+        didSet { refreshConnectedDeviceNames() }
+    }
+    /// Every connected iPhone, whichever transport it came in on. Bluetooth
+    /// ones are tagged so it's obvious which link is in use.
+    @Published private(set) var connectedDeviceNames: [String] = []
     @Published var lastCommand: RemoteCommand?
     @Published var statusMessage = "Not running"
 
@@ -16,6 +25,7 @@ class MacConnectionManager: NSObject, ObservableObject {
     @Published var debugLogs: [DebugLogEntry] = []
     @Published var sessionState: String = "None"
     @Published var advertiserState: String = "None"
+    @Published private(set) var bluetoothState: String = "None"
     @Published var lastError: String?
 
     // MARK: - Local Network Privacy (macOS 15+)
@@ -44,6 +54,11 @@ class MacConnectionManager: NSObject, ObservableObject {
     private let myPeerID: MCPeerID
     private var session: MCSession?
     private var advertiser: MCNearbyServiceAdvertiser?
+
+    // MARK: - Bluetooth Fallback
+    // Second transport for networks where MultipeerConnectivity can't connect
+    // (client-isolated Wi-Fi, or no Wi-Fi). Runs alongside the advertiser.
+    private let bluetooth: BluetoothPeripheralTransport
 
     /// Set when the user explicitly chooses "Stop Listening". While set we never
     /// restart advertising on our own (reconnects, wake from sleep, retries).
@@ -87,9 +102,11 @@ class MacConnectionManager: NSObject, ObservableObject {
 
         Session State: \(sessionState)
         Advertiser State: \(advertiserState)
+        Bluetooth State: \(bluetoothState)
         Is Advertising: \(isAdvertising)
 
         Connected Devices: \(connectedDevices.map { $0.displayName }.joined(separator: ", "))
+        Bluetooth Devices: \(bluetoothDeviceNames.joined(separator: ", "))
         Session Peers: \(session?.connectedPeers.map { $0.displayName }.joined(separator: ", ") ?? "None")
 
         Last Error: \(lastError ?? "None")
@@ -99,9 +116,12 @@ class MacConnectionManager: NSObject, ObservableObject {
     // MARK: - Initialization
     override init() {
         self.myPeerID = RemoteServiceConfig.persistentPeerID(displayName: Host.current().localizedName ?? "Mac")
+        // Same name on both transports, so the iPhone lists this Mac once.
+        self.bluetooth = BluetoothPeripheralTransport(displayName: myPeerID.displayName)
         super.init()
         debugLog("Initializing with peer ID: \(myPeerID.displayName)", level: .info)
         setupSession()
+        setupBluetooth()
         setupLocalNetworkMonitor()
         observeSystemWake()
     }
@@ -123,6 +143,36 @@ class MacConnectionManager: NSObject, ObservableObject {
                 }
             }
             .store(in: &cancellables)
+    }
+
+    private func setupBluetooth() {
+        bluetooth.onStateChanged = { [weak self] state in
+            guard let self = self, self.bluetoothState != state else { return }
+            self.bluetoothState = state
+            self.debugLog("BLUETOOTH: \(state)", level: .network)
+        }
+        bluetooth.onDevicesChanged = { [weak self] names in
+            guard let self = self else { return }
+            self.debugLog("BLUETOOTH: connected devices: \(names.isEmpty ? "none" : names.joined(separator: ", "))",
+                          level: names.isEmpty ? .warning : .success)
+            self.bluetoothDeviceNames = names
+            if let name = names.first, self.connectedDevices.isEmpty {
+                self.statusMessage = "Connected to \(name) over Bluetooth"
+                self.lastError = nil
+            } else if names.isEmpty, self.connectedDevices.isEmpty, self.isAdvertising {
+                self.statusMessage = "Waiting for iPhone to reconnect..."
+            }
+        }
+        bluetooth.onMessage = { [weak self] wireString, deviceName, reply in
+            self?.handleIncoming(wireString, from: deviceName, keepaliveReply: reply)
+        }
+    }
+
+    private func refreshConnectedDeviceNames() {
+        let names = connectedDevices.map { $0.displayName } + bluetoothDeviceNames.map { "\($0) (Bluetooth)" }
+        if names != connectedDeviceNames {
+            connectedDeviceNames = names
+        }
     }
 
     /// Bonjour advertisements frequently go stale across sleep/wake and network
@@ -178,10 +228,14 @@ class MacConnectionManager: NSObject, ObservableObject {
 
         isAdvertising = true
         advertiserState = "Advertising: \(RemoteServiceConfig.serviceType)"
-        if connectedDevices.isEmpty {
+        if connectedDeviceNames.isEmpty {
             statusMessage = "Waiting for iPhone to connect..."
         }
         debugLog("Advertiser started successfully", level: .success)
+
+        // Also be reachable over Bluetooth (triggers the Bluetooth permission
+        // prompt the first time).
+        bluetooth.start()
 
         // Re-probe Local Network access (this also triggers the macOS 15+
         // permission prompt on first launch, while the user is at the Mac).
@@ -198,6 +252,7 @@ class MacConnectionManager: NSObject, ObservableObject {
         advertiser?.delegate = nil
         advertiser?.stopAdvertisingPeer()
         advertiser = nil
+        bluetooth.stop()
         isAdvertising = false
         advertiserState = "Stopped"
         statusMessage = "Stopped"
@@ -279,13 +334,17 @@ extension MacConnectionManager: MCSessionDelegate {
                     // Recreate the session so the next invitation lands on a
                     // clean session instead of this half-dead one.
                     self.recreateSession()
-                    self.statusMessage = "Waiting for iPhone to reconnect..."
+                    if let name = self.bluetoothDeviceNames.first {
+                        self.statusMessage = "Connected to \(name) over Bluetooth"
+                    } else {
+                        self.statusMessage = "Waiting for iPhone to reconnect..."
+                    }
                     if self.advertiser == nil && !self.userStoppedAdvertising {
                         self.debugLog("Re-starting advertiser for reconnection", level: .network)
                         self.startAdvertising()
                     }
                 } else {
-                    self.statusMessage = "Connected to \(self.connectedDevices.count) device(s)"
+                    self.statusMessage = "Connected to \(self.connectedDeviceNames.count) device(s)"
                 }
 
             @unknown default:
@@ -300,11 +359,23 @@ extension MacConnectionManager: MCSessionDelegate {
             return
         }
 
+        // Any inbound packet proves the link is alive — feed the watchdog.
+        DispatchQueue.main.async {
+            self.lastReceivedTime = Date()
+        }
+
+        handleIncoming(commandString, from: peerID.displayName) { [weak self] in
+            self?.sendKeepaliveAck()
+        }
+    }
+
+    /// Decodes and dispatches one wire string. Shared by both transports
+    /// (MCSession data and Bluetooth writes); safe to call from any thread.
+    private func handleIncoming(_ commandString: String, from deviceName: String, keepaliveReply: @escaping () -> Void) {
         // Pointer messages arrive at up to 60Hz while the pointer button is
         // held, so they skip the per-command logging below.
         if let pointer = PointerMessage(wireString: commandString) {
             DispatchQueue.main.async {
-                self.lastReceivedTime = Date()
                 self.onPointerReceived?(pointer)
             }
             return
@@ -315,26 +386,21 @@ extension MacConnectionManager: MCSessionDelegate {
             return
         }
 
-        // Any inbound packet proves the link is alive — feed the watchdog.
-        DispatchQueue.main.async {
-            self.lastReceivedTime = Date()
-        }
-
         // Keepalives are link-health probes, not user actions: reply and stop.
         if command == .keepalive {
-            sendKeepaliveAck()
+            keepaliveReply()
             return
         }
         if command == .keepaliveAck { return }
 
-        print("📥 Received command: \(command.rawValue) from \(peerID.displayName)")
+        print("📥 Received command: \(command.rawValue) from \(deviceName)")
 
         DispatchQueue.main.async {
             self.lastCommand = command
             self.onCommandReceived?(command)
         }
     }
-    
+
     // Required delegate methods (not used but must be implemented)
     func session(_ session: MCSession, didReceive stream: InputStream, withName streamName: String, fromPeer peerID: MCPeerID) {}
     func session(_ session: MCSession, didStartReceivingResourceWithName resourceName: String, fromPeer peerID: MCPeerID, with progress: Progress) {}

@@ -29,11 +29,11 @@ struct MacDebugView: View {
                         DebugRow(label: "Advertising", value: connectionManager.isAdvertising ? "Yes" : "No",
                                  color: connectionManager.isAdvertising ? .green : .red)
                         DebugRow(label: "Status", value: connectionManager.statusMessage)
-                        DebugRow(label: "Connected Devices", value: "\(connectionManager.connectedDevices.count)")
+                        DebugRow(label: "Connected Devices", value: "\(connectionManager.connectedDeviceNames.count)")
 
-                        if !connectionManager.connectedDevices.isEmpty {
-                            ForEach(connectionManager.connectedDevices, id: \.displayName) { device in
-                                Text("  • \(device.displayName)")
+                        if !connectionManager.connectedDeviceNames.isEmpty {
+                            ForEach(connectionManager.connectedDeviceNames, id: \.self) { device in
+                                Text("  • \(device)")
                                     .font(.caption)
                                     .foregroundColor(.secondary)
                             }
@@ -47,6 +47,7 @@ struct MacDebugView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         DebugRow(label: "Session", value: connectionManager.sessionState)
                         DebugRow(label: "Advertiser", value: connectionManager.advertiserState)
+                        DebugRow(label: "Bluetooth", value: connectionManager.bluetoothState)
                         if let error = connectionManager.lastError {
                             DebugRow(label: "Last Error", value: error, color: .red)
                         }
