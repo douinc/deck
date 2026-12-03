@@ -82,7 +82,7 @@ Turn on **Spotlight** in the iPhone's settings under Pointer. It is off by defau
 ### Nothing appears on the Mac
 
 - Typing needs the same Accessibility permission as slide control. See above.
-- The keyboard needs a Mac app newer than 2.1.0. An older Mac app ignores typed text while slides and the pointer still work.
+- The keyboard and the scroll button need Deck 2.2 or later on the Mac. An older Mac app ignores typed text and scrolling while slides and the pointer still work. Update with `brew upgrade --cask deck` or download the latest DMG.
 - Click the text field first: tap the pointer button with the cursor over it.
 
 ### The wrong characters appear

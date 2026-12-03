@@ -75,7 +75,7 @@ The pointer needs Deck 2.0 or later on the Mac.
 
 ### Scroll
 
-Put the Mac's cursor over what you want to scroll. Then hold the scroll button and slide your thumb: the content follows it, up, down or sideways. A quick slide scrolls further than a slow one. Scrolling needs a Mac app newer than 2.1.0.
+Put the Mac's cursor over what you want to scroll. Then hold the scroll button and slide your thumb: the content follows it, up, down or sideways. A quick slide scrolls further than a slow one. Scrolling needs Deck 2.2 or later on the Mac.
 
 ### Keyboard
 
@@ -91,7 +91,7 @@ While the keyboard is open, the Mac switches to its Latin input source (ABC, U.S
 
 Typed text is not guaranteed to be encrypted on its way to the Mac. Don't type passwords or other secrets on a network you don't trust.
 
-The keyboard needs a Mac app newer than 2.1.0.
+The keyboard needs Deck 2.2 or later on the Mac.
 
 ### Arranging buttons
 
