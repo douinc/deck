@@ -33,6 +33,7 @@ enum RemoteCommand: String, Codable {
 enum PointerMessage: Equatable {
     case move(dx: Double, dy: Double)   // Relative cursor motion in points (y grows downward)
     case click                          // Left click at the current cursor position
+    case scroll(dx: Double, dy: Double) // Move the content under the cursor by this many points (y grows downward)
     case spotlight(Bool)                // Dim the Mac's screen around the cursor; re-sent as a heartbeat while on
 
     private static let prefix = "ptr:"
@@ -43,6 +44,8 @@ enum PointerMessage: Equatable {
             return String(format: "\(Self.prefix)m:%.1f,%.1f", dx, dy)
         case .click:
             return "\(Self.prefix)click"
+        case .scroll(let dx, let dy):
+            return String(format: "\(Self.prefix)sc:%.1f,%.1f", dx, dy)
         case .spotlight(let on):
             return "\(Self.prefix)spot:\(on ? 1 : 0)"
         }
@@ -59,10 +62,11 @@ enum PointerMessage: Equatable {
             self = .spotlight(body == "spot:1")
             return
         }
-        guard body.hasPrefix("m:") else { return nil }
-        let parts = body.dropFirst(2).split(separator: ",")
+        let isScroll = body.hasPrefix("sc:")
+        guard isScroll || body.hasPrefix("m:") else { return nil }
+        let parts = body.dropFirst(isScroll ? 3 : 2).split(separator: ",")
         guard parts.count == 2, let dx = Double(parts[0]), let dy = Double(parts[1]) else { return nil }
-        self = .move(dx: dx, dy: dy)
+        self = isScroll ? .scroll(dx: dx, dy: dy) : .move(dx: dx, dy: dy)
     }
 }
 

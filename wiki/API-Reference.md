@@ -37,9 +37,10 @@ enum RemoteCommand: String, Codable {
 enum PointerMessage: Equatable {
     case move(dx: Double, dy: Double)   // Points; y grows downward
     case click                          // Left click at the cursor
+    case scroll(dx: Double, dy: Double) // Move the content under the cursor; y grows downward
     case spotlight(Bool)                // Dim the Mac's screen around the cursor
 
-    var wireString: String { ... }      // "ptr:m:4.2,-1.0", "ptr:click", "ptr:spot:1"
+    var wireString: String { ... }      // "ptr:m:4.2,-1.0", "ptr:click", "ptr:sc:0.0,-24.0", "ptr:spot:1"
     init?(wireString: String)
 }
 ```
@@ -150,9 +151,12 @@ struct ArcLayout {
 }
 
 enum ArcControl: String, CaseIterable {
-    case previous, next, pointer, resetTimer, toggleTimer, settings, keyboard
+    case previous, next, pointer, resetTimer, toggleTimer, settings, keyboard, scroll
+    var isRemovable: Bool   // Everything but settings can be hidden
     static func loadPositions() -> [ArcControl: CGPoint]
     static func savePositions(_ positions: [ArcControl: CGPoint])
+    static func loadHidden() -> Set<ArcControl>
+    static func saveHidden(_ hidden: Set<ArcControl>)
 }
 
 enum Handedness: String, CaseIterable { case left, right }
@@ -207,8 +211,20 @@ final class PointerController: ObservableObject {
     var send: ((PointerMessage) -> Void)?
 
     func pressBegan()
-    func pressEnded()   // A press under 0.18 s sends .click
+    func pressEnded()   // A press under 0.18 s sends .click (trackpad: a still press under 0.3 s)
+    func dragChanged(translation: CGSize, time: Date)   // Trackpad mode: thumb travel since the press began
     func cancel()       // Stops without clicking
+}
+
+enum PointerMode: String, CaseIterable { case aim, trackpad }   // Stored under "pointerMode"
+
+final class ScrollController: ObservableObject {
+    @Published private(set) var isActive: Bool
+    var send: ((PointerMessage) -> Void)?
+
+    func pressBegan()
+    func pressEnded()
+    func dragChanged(translation: CGSize, time: Date)   // Sends .scroll
 }
 ```
 
@@ -293,7 +309,8 @@ class LiveActivityManager {
 | `HelpSheet` | same | Setup steps, common problems, diagnostics |
 | `ArcRemoteView` | `ArcRemoteView.swift` | The remote |
 | `TimerArc`, `TimerReadout` | same | Time gauge, limit picker, digits |
-| `ArcButton`, `PointerButton` | same | Round controls |
+| `ArcButton`, `PointerButton`, `ScrollButton` | same | Round controls |
+| `ArrangeHeader`, `RemoveBadge` | same | Arrange mode: title, Hidden row, minus badges |
 | `KeyPanel`, `KeyCap` | `KeyboardController.swift` | Draft and extra keys above the system keyboard |
 | `KeyCaptureField` | same | Invisible text field that owns the keyboard |
 | `RemoteSettingsView` | `PresentationRemoteiPhoneApp.swift` | Settings sheet |
@@ -366,6 +383,8 @@ final class PermissionService: ObservableObject {
 
     @discardableResult func checkPermissionStatus() -> Bool
     func requestPermission()
+    func fixPermission()     // Clears a stale entry if one is likely, asks, opens the pane
+    func resetPermission()   // tccutil reset, then asks and opens the pane
     func openSystemPreferences()
     func startPolling(interval: TimeInterval = 1.0)
     func stopPolling()
@@ -482,6 +501,8 @@ class ExtendedSessionManager: NSObject, ObservableObject, WKExtendedRuntimeSessi
 | `nextButtonClicks` | Bool | Next sends a left click |
 | `pointerSensitivity` | Double | 0.4 to 2.5, default 1.0 |
 | `pointerSpotlight` | Bool | Spotlight while the pointer is held |
+| `pointerMode` | String | `aim` (default) or `trackpad` |
+| `arcHiddenButtons` | [String] | Buttons hidden in Arrange mode |
 | `DeckCachedPeerIDData`, `DeckCachedPeerIDName` | Data, String | Persistent `MCPeerID` |
 
 Keychain: `com.dou.clicker-ios.trialStartDate` holds the trial start date.

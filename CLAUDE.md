@@ -124,6 +124,14 @@ brew trust douinc/tap
 - Long edits are split to fit one Bluetooth packet (`KeyboardMessage.split(maxBytes:)`)
 - Typed text is not guaranteed encrypted on either transport (documented in the wiki)
 
+### Pointer, scroll and layout (iPhone)
+- Pointer has two modes (`PointerMode`, Settings → Pointer): Aim uses CoreMotion, Trackpad follows the thumb sliding away from the held pointer button. Both send `ptr:m:` moves
+- Scroll button (`ScrollController`): hold and slide, sends `ptr:sc:`; `PointerService` posts scroll-wheel events
+- Arrange mode can hide any button except Settings (`arcHiddenButtons`) and re-add it from the Hidden row
+
+### Mac Accessibility recovery
+- An older copy of Deck can leave an Accessibility entry whose switch is on but no longer counts. `PermissionService.fixPermission()` clears it with `tccutil reset Accessibility <bundle id>` before prompting; `resetPermission()` is the explicit menu/setup-guide action
+
 ### WatchConnectivity (iPhone↔Watch)
 - iPhone relays Watch commands to Mac via MultipeerConnectivity
 - Watch sends commands using `WCSession.default.sendMessage`

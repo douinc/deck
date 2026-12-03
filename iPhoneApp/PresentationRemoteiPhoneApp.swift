@@ -688,6 +688,7 @@ struct RemoteSettingsView: View {
     @AppStorage(Handedness.storageKey) private var hand: Handedness = .right
     @AppStorage(PointerController.sensitivityKey) private var pointerSensitivity = 1.0
     @AppStorage(PointerController.spotlightKey) private var pointerSpotlight = false
+    @AppStorage(PointerMode.storageKey) private var pointerMode: PointerMode = .aim
     @AppStorage(ArcRemoteView.nextClicksKey) private var nextClicks = false
     @Environment(\.dismiss) var dismiss
 
@@ -719,6 +720,12 @@ struct RemoteSettingsView: View {
 
                 // Pointer
                 Section {
+                    Picker("Pointer Mode", selection: $pointerMode) {
+                        ForEach(PointerMode.allCases) { mode in
+                            Text(mode.label).tag(mode)
+                        }
+                    }
+                    .pickerStyle(.segmented)
                     Toggle("Spotlight", isOn: $pointerSpotlight)
                     Slider(value: $pointerSensitivity, in: 0.4...2.5) {
                         Text("Pointer Speed")
@@ -730,7 +737,9 @@ struct RemoteSettingsView: View {
                 } header: {
                     Text("Pointer")
                 } footer: {
-                    Text("Hold the pointer button and aim the phone to move the Mac cursor. Tap it to click. Spotlight dims the Mac's screen around the cursor while you hold.")
+                    Text(pointerMode == .aim
+                         ? "Hold the pointer button and aim the phone to move the Mac cursor. Tap it to click. Spotlight dims the Mac's screen around the cursor while you hold."
+                         : "Hold the pointer button and slide your thumb across the screen to move the Mac cursor, like a trackpad. Tap it to click. Spotlight dims the Mac's screen around the cursor while you hold.")
                 }
 
                 // Vibration Toggle

@@ -24,6 +24,7 @@ The remote is laid out on arcs around the thumb of the hand holding the phone.
 | **Next** | Inner arc, large white button | Next slide (right arrow key) |
 | **Previous** | Inner arc | Previous slide (left arrow key) |
 | **Pointer** | Inner arc | Hold and aim to move the Mac's cursor. Tap to click. |
+| **Scroll** | Under Next | Hold and slide your thumb to scroll what is under the Mac's cursor |
 | **Reset timer** | Outer arc | Sets the timer back to zero |
 | **Start / Pause timer** | Outer arc | Green play when stopped, orange pause when running |
 | **Settings** | Outer arc | Opens the settings sheet |
@@ -62,12 +63,19 @@ While you are connected, the timer also appears on the Lock Screen and in the Dy
 
 ### Pointer
 
-- **Hold** the pointer button and aim the iPhone like a laser pointer. Turning right moves the cursor right; tilting up moves it up.
+The pointer has two modes, chosen under Settings → Pointer.
+
+- **Aim** (the default): **hold** the pointer button and aim the iPhone like a laser pointer. Turning right moves the cursor right; tilting up moves it up.
+- **Trackpad**: **hold** the pointer button and slide your thumb across the screen. The cursor follows your thumb; a quick swipe carries it further than a slow one. The phone can stay still, which suits a lectern or a table.
 - **Tap** the pointer button to left-click where the cursor is.
 - **Spotlight** (Settings → Pointer) dims the Mac's screen around the cursor while you hold the button. It covers every display and lifts when you let go.
 - **Pointer Speed** (Settings → Pointer) makes the cursor travel less or more for the same movement.
 
 The pointer needs Deck 2.0 or later on the Mac.
+
+### Scroll
+
+Put the Mac's cursor over what you want to scroll. Then hold the scroll button and slide your thumb: the content follows it, up, down or sideways. A quick slide scrolls further than a slow one. Scrolling needs a Mac app newer than 2.1.0.
 
 ### Keyboard
 
@@ -87,9 +95,10 @@ The keyboard needs a Mac app newer than 2.1.0.
 
 ### Arranging buttons
 
-1. With the timer stopped, touch and hold any button except the pointer for about a second. The buttons start to wobble.
+1. With the timer stopped, touch and hold any button except the pointer and scroll buttons for about a second. The buttons start to wobble.
 2. Drag each button to where your thumb wants it.
-3. Tap **Done** or any empty space. **Reset** restores the default arcs.
+3. Tap the **−** on a button you don't use to hide it. Hidden buttons wait in the **Hidden** row at the top; tap one to bring it back. Settings can't be hidden.
+4. Tap **Done** or any empty space. **Reset** restores the default arcs and shows every button again.
 
 Your layout is saved and mirrors itself when you switch holding hand. Arranging is locked while the timer runs.
 
@@ -99,6 +108,7 @@ Your layout is saved and mirrors itself when you switch holding hand. Arranging 
 |---------|--------------|
 | **Holding Hand** | Left or Right. Flips the whole layout. |
 | **Next Button Left-Clicks** | Next sends a left click at the Mac's cursor instead of the right arrow key. For slides and apps that advance on click. |
+| **Pointer Mode** | Aim moves the cursor by pointing the phone; Trackpad moves it by sliding your thumb |
 | **Spotlight** | Dim the Mac's screen around the cursor while the pointer button is held |
 | **Pointer Speed** | Cursor travel per movement |
 | **Haptic Alerts** | Turn timer buzzes on or off |

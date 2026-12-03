@@ -813,9 +813,15 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
     /// Bluetooth can't carry 60 packets a second, so there the moves are
     /// summed and sent as fast as the link accepts them.
     func sendPointer(_ message: PointerMessage) {
-        if transport == .bluetooth, case .move(let dx, let dy) = message {
-            bluetooth.sendMove(dx: dx, dy: dy)
-            return
+        if transport == .bluetooth {
+            if case .move(let dx, let dy) = message {
+                bluetooth.sendMove(dx: dx, dy: dy)
+                return
+            }
+            if case .scroll(let dx, let dy) = message {
+                bluetooth.sendScroll(dx: dx, dy: dy)
+                return
+            }
         }
         transmit(message.wireString)
     }
