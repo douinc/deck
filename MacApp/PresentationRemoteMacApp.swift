@@ -161,7 +161,7 @@ struct SettingsView: View {
                             .foregroundColor(.secondary)
                     } else {
                         Button("Allow…") {
-                            PermissionService.shared.requestPermission()
+                            PermissionService.shared.fixPermission()
                         }
                     }
                 }

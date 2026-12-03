@@ -23,6 +23,9 @@ struct MenuBarView: View {
                 Button("Fix: Allow Deck in System Settings…") {
                     viewModel.requestPermissions()
                 }
+                Button("Switch Already On? Reset and Allow Again…") {
+                    viewModel.resetPermissions()
+                }
                 Divider()
             }
 

@@ -149,7 +149,12 @@ final class WelcomeViewModel: ObservableObject {
     }
 
     func requestPermission() {
-        permissionService.requestPermission()
+        permissionService.fixPermission()
+    }
+
+    /// Clears a leftover entry whose switch is on but no longer counts
+    func resetPermission() {
+        permissionService.resetPermission()
     }
 
     func openSystemPreferences() {

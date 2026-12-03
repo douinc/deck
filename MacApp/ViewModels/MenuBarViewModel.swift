@@ -151,7 +151,12 @@ final class MenuBarViewModel: ObservableObject {
     }
 
     func requestPermissions() {
-        permissionService.requestPermission()
+        permissionService.fixPermission()
+    }
+
+    /// For when Deck's switch is already on in System Settings but Deck still isn't allowed
+    func resetPermissions() {
+        permissionService.resetPermission()
     }
 
     /// Opens System Settings › Privacy & Security › Local Network.
