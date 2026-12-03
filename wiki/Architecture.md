@@ -120,7 +120,7 @@ The service has three characteristics:
 
 | Characteristic | Direction | Use |
 |----------------|-----------|-----|
-| Command | iPhone → Mac | Write with response for commands, clicks and keepalives; write without response for pointer moves |
+| Command | iPhone → Mac | Write with response for commands, clicks, keyboard messages and keepalives; write without response for pointer moves |
 | Ack | Mac → iPhone (notify) | `keepalive_ack`. Subscribing to it is what makes the iPhone count as connected on the Mac |
 | Name | read | The Mac's display name, the same string as its MultipeerConnectivity peer name |
 
@@ -132,6 +132,7 @@ How the two transports fit together:
 - **Permission on demand.** The iPhone scans without asking only if Bluetooth is already allowed. Otherwise it waits until Wi‑Fi discovery has found nothing for 5 s, Local Network access is denied, or an invitation fails, and only then triggers the prompt. The Mac asks at launch, because it has to advertise.
 - **Hello.** A peripheral can't see a central's name, so the iPhone's first write is `hello:<name>`, which the Mac shows in its menu as "<name> (Bluetooth)".
 - **Pointer.** BLE can't carry 60 writes a second. Moves are summed on the iPhone and written whenever `canSendWriteWithoutResponse` allows, so the cursor is a little less smooth but never lags behind.
+- **Keyboard.** The Mac doesn't reassemble long writes, so `KeyboardMessage.split(maxBytes:)` cuts a long edit (a dictated sentence) into packets of at most `maximumWriteValueLength(for: .withoutResponse)` bytes, between characters.
 - **Health.** The same 3 s keepalive and 15 s watchdog apply. The Mac drops a central that has been silent for 15 s and re-adds it on its next write.
 
 The iPhone app has no Bluetooth background mode, so like the Wi‑Fi link this only works while Deck is in the foreground.
@@ -168,6 +169,21 @@ The current remote only sends `next`, `previous` and `keepalive`. `start`, `end`
 
 A Mac build that predates the pointer fails to decode these as a `RemoteCommand` and drops them, so a new iPhone build still works with an old Mac, minus the pointer.
 
+### Keyboard messages
+
+`kbd:`-prefixed strings, parsed by `KeyboardMessage`. All are sent `.reliable`, in order, and are never logged.
+
+| String | Meaning |
+|--------|---------|
+| `kbd:s:1` / `kbd:s:0` | The iPhone keyboard opened / closed |
+| `kbd:e:<n>:<text>` | Backspace `n` times, then type `text`. The text may contain colons |
+| `kbd:k:<key>` / `kbd:k:cmd+<key>` | One key press, optionally with ⌘. Keys: `return`, `tab`, `escape`, `delete`, `left`, `right`, `up`, `down` |
+| `kbd:c:<character>` | ⌘ + a character, such as ⌘A |
+
+An older Mac build drops these the same way it drops pointer messages.
+
+Neither transport guarantees encryption (`MCSession` uses `.optional`; the Bluetooth characteristic is plain `.writeable`), so typed text should be treated as readable by someone on the same network or in radio range. The user guide says not to type passwords.
+
 ## iPhone app
 
 ### View hierarchy
@@ -188,7 +204,8 @@ graph TD
 
     Remote --> Status[StatusBarView]
     Remote --> Arc[TimerArc + TimerReadout]
-    Remote --> Controls[ArcButton x5 + PointerButton]
+    Remote --> Controls[ArcButton x6 + PointerButton]
+    Remote --> Keys[KeyPanel + KeyCaptureField]
     Remote --> Settings[RemoteSettingsView]
     Remote --> Tips[RemoteTipsOverlay]
 ```
@@ -200,7 +217,7 @@ graph TD
 | Ring | Radius (× unit) | Holds |
 |------|-----------------|-------|
 | Inner | 0.70 | Previous (23°), Next (49°), Pointer (75°) |
-| Outer | 1.08 | Reset timer (39°), Start/Pause (58°), Settings (77°) |
+| Outer | 1.08 | Reset timer (32°), Start/Pause (47°), Settings (62°), Keyboard (77°) |
 | Timer | outer + (outer − inner) / φ ≈ 1.315 | Timer arc with one tick per minute |
 | Readout | one more golden step out | Time and caption |
 
@@ -227,6 +244,17 @@ Every state change is pushed to `LiveActivityManager`, which updates the `DeckLi
 - Rates are smoothed, passed through a small deadzone to hide tremor, and scaled by `1800 × sensitivity` points per radian.
 - With Spotlight on, `spot:1` is re-sent twice a second as a heartbeat.
 
+### Keyboard
+
+`KeyboardController` types on the Mac from the iPhone's own keyboard, so the keypad, dictation and every input language behave as they do elsewhere on the phone.
+
+- `KeyCaptureField` is an invisible `UITextField` that becomes first responder. Autocorrection, auto-capitalization and smart punctuation are off: text is sent as typed.
+- Each change is diffed against `draft`, the text the Mac has been sent since its caret last moved, and goes out as one `edit`: backspace the part that changed, type the new tail. That one path covers plain typing, Hangul composing in place and dictation revising its own words. Changes are held back while there is marked text, so Japanese and Chinese input send committed text only.
+- Backspace with an empty draft still sends a backspace. Return, the panel's keys, a ⌘ shortcut and a pointer click all clear the draft, because the Mac's caret may have moved.
+- ⌘ is sticky for one key. With the Korean keyboard up, 2-Set jamo are mapped back to the Latin letter on the same key, so ⌘ then ㅊ is ⌘C.
+- The remote ignores the keyboard safe area, so the arcs stay where they are and are covered. `KeyPanel` is laid out separately and rides on top of the keyboard: the draft, esc, tab, arrows, ⌘, a second `PointerButton` on the holding-hand side and a dismiss key.
+- The keyboard closes when the app goes to the background, so the Mac gets its input source back.
+
 ### Subscription
 
 ```mermaid
@@ -251,6 +279,7 @@ stateDiagram-v2
 | Timer | `PresentationTimer` (`ObservableObject`) | App |
 | Subscription | `SubscriptionManager` (`@Observable`) | Environment |
 | Pointer | `PointerController` (`ObservableObject`) | `ArcRemoteView` |
+| Keyboard | `KeyboardController` (`ObservableObject`) | `ArcRemoteView` |
 | Preferences | `@AppStorage` | Per view |
 
 ## Mac app
@@ -263,7 +292,8 @@ stateDiagram-v2
 |------|------|
 | `MacConnectionManager` | Advertising, session, watchdog, Local Network probe, Bluetooth fallback |
 | `BluetoothPeripheralTransport` | Bluetooth LE service the iPhone falls back to |
-| `KeystrokeService` | Key down and key up `CGEvent`s for a `RemoteCommand` |
+| `KeystrokeService` | Key down and key up `CGEvent`s for a `RemoteCommand`. For a `KeyboardMessage`: backspaces, Unicode text (`keyboardSetUnicodeString`, at most 20 UTF-16 units per event) and ⌘ shortcuts, posted in order on a serial queue |
+| `KeyboardLayoutService` | Holds the Mac on its Latin input source while the iPhone types, so an input method doesn't recompose finished text, and restores it when the keyboard closes or the iPhone disconnects. Finds the key code for a ⌘ shortcut on the current layout |
 | `PointerService` | Mouse-moved and click `CGEvent`s; carries sub-point remainders; keeps the cursor on a display |
 | `SpotlightOverlay` | Click-through dimming windows on every display with a hole at the cursor |
 | `PermissionService` | Accessibility status, prompt, polling |

@@ -12,6 +12,7 @@ What has shipped from this list, and what could come next. Ideas carry a rough c
 |------|------------|
 | Laser Pointer Mode | The pointer: hold a button and aim the iPhone to move the Mac's cursor, tap to click. Spotlight dims the Mac's screen around the cursor. |
 | Customizable Button Layout | Arrange Buttons: touch and hold, then drag any control. Layouts mirror with the holding hand. |
+| Typing on the Mac | The keyboard: the iPhone's own keyboard, dictation included, types on the Mac. Extra keys for esc, tab, arrows and ⌘ shortcuts. |
 | Left-handed layout | Holding Hand setting |
 | Click to advance | Next Button Left-Clicks setting |
 | Live Activities | Timer on the Lock Screen and in the Dynamic Island |

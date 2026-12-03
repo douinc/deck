@@ -107,6 +107,15 @@ final class MenuBarViewModel: ObservableObject {
         connectionManager.onPointerReceived = { message in
             PointerService.shared.handle(message)
         }
+        connectionManager.onKeyboardReceived = { [weak self] message in
+            self?.keystrokeService.handle(message)
+        }
+        // A phone that drops mid-typing can't say it stopped
+        connectionManager.$connectedDeviceNames
+            .receive(on: DispatchQueue.main)
+            .filter { $0.isEmpty }
+            .sink { [weak self] _ in self?.keystrokeService.endTyping() }
+            .store(in: &cancellables)
     }
 
     private static func friendlyName(_ command: RemoteCommand) -> String {

@@ -69,7 +69,7 @@
       // Visible on the screen only, and broken where a button sits
       const mask = el('mask', { id: 'screen-' + target.id, maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: 1320, height: 2868 });
       mask.append(el('rect', { x, y, width: w, height: target.offsetHeight, rx: w * 0.141, fill: '#fff' }));
-      const buttons = [[INNER, 23, 0.175], [INNER, 49, 0.235], [INNER, 75, 0.175], [OUTER, 39, 0.175], [OUTER, 58, 0.175], [OUTER, 77, 0.175]];
+      const buttons = [[INNER, 23, 0.175], [INNER, 49, 0.235], [INNER, 75, 0.175], [OUTER, 32, 0.175], [OUTER, 47, 0.175], [OUTER, 62, 0.175], [OUTER, 77, 0.175]];
       for (const [r, deg, diameter] of buttons) {
         const c = at(r * unit, deg);
         mask.append(el('circle', { cx: c[0], cy: c[1], r: diameter * unit / 2 + 14, fill: '#000' }));

@@ -76,6 +76,26 @@ Spotlight lifts when you release the pointer button, and by itself about 2 secon
 
 Turn on **Spotlight** in the iPhone's settings under Pointer. It is off by default.
 
+## Keyboard
+
+### Nothing appears on the Mac
+
+- Typing needs the same Accessibility permission as slide control. See above.
+- The keyboard needs a Mac app newer than 2.1.0. An older Mac app ignores typed text while slides and the pointer still work.
+- Click the text field first: tap the pointer button with the cursor over it.
+
+### The wrong characters appear
+
+The Mac should be on its Latin input source while the iPhone keyboard is open; Deck switches to it for you. If you switched it back by hand, close and reopen the iPhone keyboard.
+
+### The Mac stayed on the Latin input source
+
+Deck switches back when the iPhone keyboard closes or the iPhone disconnects. If it didn't, pick your input source from the Mac's menu bar.
+
+### Backspace or a correction removed the wrong text
+
+The iPhone only revises what was typed since the Mac's caret last moved. After you click or use the arrow keys on the Mac itself, close and reopen the iPhone keyboard to start fresh.
+
 ## Timer
 
 ### I can't change the time limit

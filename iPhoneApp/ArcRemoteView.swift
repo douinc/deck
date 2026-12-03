@@ -102,14 +102,15 @@ struct ArcLayout {
 
 // MARK: - Arc Controls
 enum ArcControl: String, CaseIterable, Identifiable {
-    case previous, next, pointer, resetTimer, toggleTimer, settings
+    case previous, next, pointer, resetTimer, toggleTimer, settings, keyboard
 
     static let positionsKey = "arcButtonPositions"
 
     var id: String { rawValue }
 
     /// Inner arc holds slide control and the pointer, under the resting thumb;
-    /// the outer arc holds timer and settings, a thumb stretch away.
+    /// the outer arc holds timer, settings and the keyboard, a thumb stretch
+    /// away. The keyboard sits straight out from the pointer: point, click, type.
     var isInner: Bool { self == .previous || self == .next || self == .pointer }
 
     var defaultDegrees: Double {
@@ -117,9 +118,10 @@ enum ArcControl: String, CaseIterable, Identifiable {
         case .previous: return 23
         case .next: return 49
         case .pointer: return 75
-        case .resetTimer: return 39
-        case .toggleTimer: return 58
-        case .settings: return 77
+        case .resetTimer: return 32
+        case .toggleTimer: return 47
+        case .settings: return 62
+        case .keyboard: return 77
         }
     }
 
@@ -153,6 +155,7 @@ struct ArcRemoteView: View {
     @AppStorage(Handedness.storageKey) private var hand: Handedness = .right
     @AppStorage(ArcRemoteView.nextClicksKey) private var nextClicks = false
     @StateObject private var pointer = PointerController()
+    @StateObject private var keyboard = KeyboardController()
     @State private var showDisconnectConfirm = false
     @State private var showSettings = false
     @State private var pickingMinutes: Int?
@@ -164,49 +167,23 @@ struct ArcRemoteView: View {
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
-        VStack(spacing: 0) {
-            StatusBarView(
-                macName: connectionManager.connectedMacName ?? "Connected",
-                onDisconnect: { showDisconnectConfirm = true }
-            )
+        ZStack(alignment: .bottom) {
+            remote
+                // The arcs stay where the thumb expects them; the keyboard covers them
+                .ignoresSafeArea(.keyboard)
 
-            GeometryReader { geometry in
-                let layout = ArcLayout(size: geometry.size, hand: hand)
-
-                ZStack {
-                    if isArranging {
-                        // Tapping empty space finishes arranging, like the Home Screen
-                        Color.clear
-                            .contentShape(Rectangle())
-                            .onTapGesture { finishArranging() }
-                    }
-
-                    TimerArc(layout: layout, timer: timer, pickingMinutes: $pickingMinutes)
-                        .allowsHitTesting(!isArranging)
-                        .opacity(isArranging ? 0.4 : 1)
-
-                    if isArranging {
-                        ArrangeHeader(alignTrailing: hand == .left,
-                                      canReset: !customPositions.isEmpty,
-                                      onReset: resetArrangement,
-                                      onDone: finishArranging)
-                            .padding(.horizontal, layout.margin)
-                            .padding(.top, 52)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity,
-                                   alignment: hand == .right ? .topLeading : .topTrailing)
-                    } else {
-                        let origin = layout.readoutOrigin(for: readoutSize)
-                        TimerReadout(timer: timer, pointerActive: pointer.isActive, pickingMinutes: pickingMinutes,
-                                     alignTrailing: hand == .left, timeSize: layout.unit * 0.19)
-                            .fixedSize()
-                            .onGeometryChange(for: CGSize.self) { $0.size } action: { readoutSize = $0 }
-                            .position(x: origin.x + readoutSize.width / 2, y: origin.y + readoutSize.height / 2)
-                    }
-
-                    controls(layout)
-                }
-                .coordinateSpace(.named(Self.arcSpace))
+            if keyboard.isActive {
+                KeyPanel(keyboard: keyboard, pointer: pointer, hand: hand)
+                    .padding(.horizontal, 12)
+                    .padding(.bottom, 8)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
             }
+        }
+        .background {
+            KeyCaptureField(keyboard: keyboard)
+                .frame(width: 1, height: 1)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
         }
         .background {
             // Soft light from the holding corner, so the arcs read as radiating from the thumb
@@ -228,6 +205,7 @@ struct ArcRemoteView: View {
         .animation(.spring(duration: 0.4), value: hand)
         .animation(.easeOut(duration: 0.15), value: pointer.isActive)
         .animation(.easeOut(duration: 0.2), value: isArranging)
+        .animation(.easeOut(duration: 0.25), value: keyboard.isActive)
         .alert("Disconnect?", isPresented: $showDisconnectConfirm) {
             Button("Cancel", role: .cancel) { }
             Button("Disconnect", role: .destructive) {
@@ -244,7 +222,12 @@ struct ArcRemoteView: View {
         }
         .onAppear {
             UIApplication.shared.isIdleTimerDisabled = true
-            pointer.send = { [weak connectionManager] in connectionManager?.sendPointer($0) }
+            pointer.send = { [weak connectionManager, weak keyboard] message in
+                connectionManager?.sendPointer(message)
+                // A click can move the Mac's caret out from under what was typed
+                if message == .click { keyboard?.caretMoved() }
+            }
+            keyboard.send = { [weak connectionManager] in connectionManager?.sendKeyboard($0) }
             #if DEBUG
             // `-previewLimit <seconds> -previewElapsed <seconds>` stage a timer state for layout work
             let defaults = UserDefaults.standard
@@ -254,14 +237,76 @@ struct ArcRemoteView: View {
             if defaults.double(forKey: "previewElapsed") > 0 {
                 timer.elapsedTime = defaults.double(forKey: "previewElapsed")
             }
+            // `-previewTyping` opens with the keyboard up
+            if ProcessInfo.processInfo.arguments.contains("-previewTyping") {
+                keyboard.open()
+            }
             #endif
         }
         .onDisappear {
             UIApplication.shared.isIdleTimerDisabled = false
             pointer.cancel()
+            keyboard.close()
         }
         .onChange(of: scenePhase) { _, phase in
             if phase != .active { pointer.cancel() }
+            // Hands the Mac its own input source back while Deck is away
+            if phase == .background { keyboard.close() }
+        }
+    }
+
+    private var remote: some View {
+        VStack(spacing: 0) {
+            StatusBarView(
+                macName: connectionManager.connectedMacName ?? "Connected",
+                onDisconnect: { showDisconnectConfirm = true }
+            )
+
+            GeometryReader { geometry in
+                let layout = ArcLayout(size: geometry.size, hand: hand)
+
+                ZStack {
+                    if isArranging {
+                        // Tapping empty space finishes arranging, like the Home Screen
+                        Color.clear
+                            .contentShape(Rectangle())
+                            .onTapGesture { finishArranging() }
+                    }
+
+                    TimerArc(layout: layout, timer: timer, pickingMinutes: $pickingMinutes)
+                        .allowsHitTesting(!isArranging)
+                        .opacity(isArranging || keyboard.isActive ? 0.4 : 1)
+
+                    if isArranging {
+                        ArrangeHeader(alignTrailing: hand == .left,
+                                      canReset: !customPositions.isEmpty,
+                                      onReset: resetArrangement,
+                                      onDone: finishArranging)
+                            .padding(.horizontal, layout.margin)
+                            .padding(.top, 52)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity,
+                                   alignment: hand == .right ? .topLeading : .topTrailing)
+                    } else {
+                        let origin = layout.readoutOrigin(for: readoutSize)
+                        TimerReadout(timer: timer, pointerActive: pointer.isActive, typing: keyboard.isActive,
+                                     pickingMinutes: pickingMinutes,
+                                     alignTrailing: hand == .left, timeSize: layout.unit * 0.19)
+                            .fixedSize()
+                            .onGeometryChange(for: CGSize.self) { $0.size } action: { readoutSize = $0 }
+                            .position(x: origin.x + readoutSize.width / 2, y: origin.y + readoutSize.height / 2)
+                    }
+
+                    controls(layout)
+
+                    if keyboard.isActive {
+                        // Tapping what's left of the remote puts the keyboard away
+                        Color.clear
+                            .contentShape(Rectangle())
+                            .onTapGesture { keyboard.close() }
+                    }
+                }
+                .coordinateSpace(.named(Self.arcSpace))
+            }
         }
     }
 
@@ -280,7 +325,7 @@ struct ArcRemoteView: View {
                 .contentShape(Circle())
                 .gesture(isArranging ? moveGesture(control, layout: layout, diameter: diameter) : nil)
                 .simultaneousGesture(canStartArranging(from: control) ? arrangeGesture : nil)
-                .opacity(pointer.isActive && control != .pointer ? 0.3 : 1)
+                .opacity((pointer.isActive && control != .pointer) || keyboard.isActive ? 0.3 : 1)
                 .zIndex(dragOrigins[control] == nil ? 0 : 1)
                 .position(position(of: control, in: layout))
         }
@@ -315,6 +360,10 @@ struct ArcRemoteView: View {
         case .settings:
             ArcButton(systemImage: "gearshape", label: "Settings", diameter: diameter) {
                 showSettings = true
+            }
+        case .keyboard:
+            ArcButton(systemImage: "keyboard", label: "Keyboard", diameter: diameter) {
+                keyboard.open()
             }
         }
     }
@@ -722,6 +771,7 @@ struct ArcHead: Shape {
 struct TimerReadout: View {
     @ObservedObject var timer: PresentationTimer
     let pointerActive: Bool
+    var typing = false
     /// Minutes being picked on the arc (0 = no limit), nil when not dragging
     let pickingMinutes: Int?
     let alignTrailing: Bool
@@ -742,7 +792,7 @@ struct TimerReadout: View {
                 .foregroundStyle(.secondary)
                 .contentTransition(.opacity)
         }
-        .opacity(timer.isRunning || pointerActive || pickingMinutes != nil ? 1 : 0.6)
+        .opacity(timer.isRunning || pointerActive || typing || pickingMinutes != nil ? 1 : 0.6)
         .accessibilityElement(children: .combine)
     }
 
@@ -759,6 +809,7 @@ struct TimerReadout: View {
     private var caption: String {
         if let pickingMinutes { return pickingMinutes == 0 ? "No limit" : "Time limit" }
         if pointerActive { return "Pointer active" }
+        if typing { return "Typing on Mac" }
         if let total = timer.config.totalDuration {
             let limit = "\(Int(total) / 60) min"
             if timer.elapsedTime >= total { return "Over \(limit)" }

@@ -118,6 +118,12 @@ brew trust douinc/tap
 - Wi-Fi is always tried first; the iPhone switches to Bluetooth if the invitation hasn't connected after 5s or fails
 - Requires `NSBluetoothAlwaysUsageDescription` in both targets (`project.yml`)
 
+### Remote keyboard (iPhone→Mac)
+- The iPhone's system keyboard types on the Mac: `iPhoneApp/KeyboardController.swift` diffs a hidden text field and sends `KeyboardMessage` (`kbd:` strings in `Shared/RemoteCommand.swift`): "backspace N, type this", special keys and ⌘ shortcuts
+- Mac side: `KeystrokeService.handle(_:)` types Unicode via `CGEvent.keyboardSetUnicodeString`; `MacApp/Services/KeyboardLayoutService.swift` holds the Mac on its Latin input source while the iPhone keyboard is open
+- Long edits are split to fit one Bluetooth packet (`KeyboardMessage.split(maxBytes:)`)
+- Typed text is not guaranteed encrypted on either transport (documented in the wiki)
+
 ### WatchConnectivity (iPhone↔Watch)
 - iPhone relays Watch commands to Mac via MultipeerConnectivity
 - Watch sends commands using `WCSession.default.sendMessage`

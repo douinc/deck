@@ -820,6 +820,15 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
         transmit(message.wireString)
     }
 
+    /// Sends typed text or a key press. Bluetooth writes must fit one packet,
+    /// so a long edit (a dictated sentence) is split there.
+    func sendKeyboard(_ message: KeyboardMessage) {
+        let limit = transport == .bluetooth ? bluetooth.maximumMessageLength : Int.max
+        for part in message.split(maxBytes: limit) {
+            transmit(part.wireString)
+        }
+    }
+
     /// Left click at the Mac's cursor, with the same haptic as a slide command
     func click() {
         if transmit(PointerMessage.click.wireString) {

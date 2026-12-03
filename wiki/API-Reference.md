@@ -44,6 +44,26 @@ enum PointerMessage: Equatable {
 }
 ```
 
+### KeyboardMessage
+
+```swift
+enum KeyboardMessage: Equatable {
+    enum Key: String, CaseIterable {
+        case `return`, tab, escape, delete, left, right, up, down
+        var keyCode: UInt16 { ... }
+    }
+
+    case session(Bool)                       // The iPhone keyboard opened or closed
+    case edit(delete: Int, insert: String)   // Backspace, then type
+    case key(Key, command: Bool)             // One key press, optionally with ⌘
+    case shortcut(Character)                 // ⌘ + a character
+
+    var wireString: String { ... }           // "kbd:s:1", "kbd:e:1:한", "kbd:k:cmd+left", "kbd:c:a"
+    init?(wireString: String)
+    func split(maxBytes: Int) -> [KeyboardMessage]   // Cuts a long edit into packets
+}
+```
+
 ### RemoteServiceConfig
 
 ```swift
@@ -93,6 +113,7 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
 
     func sendCommand(_ command: RemoteCommand)
     func sendPointer(_ message: PointerMessage)
+    func sendKeyboard(_ message: KeyboardMessage)   // Split to fit a packet on Bluetooth
     func nextSlide()
     func previousSlide()
     func click()
@@ -129,7 +150,7 @@ struct ArcLayout {
 }
 
 enum ArcControl: String, CaseIterable {
-    case previous, next, pointer, resetTimer, toggleTimer, settings
+    case previous, next, pointer, resetTimer, toggleTimer, settings, keyboard
     static func loadPositions() -> [ArcControl: CGPoint]
     static func savePositions(_ positions: [ArcControl: CGPoint])
 }
@@ -188,6 +209,23 @@ final class PointerController: ObservableObject {
     func pressBegan()
     func pressEnded()   // A press under 0.18 s sends .click
     func cancel()       // Stops without clicking
+}
+```
+
+### KeyboardController
+
+```swift
+final class KeyboardController: ObservableObject {
+    @Published private(set) var isActive: Bool       // The keyboard is up
+    @Published private(set) var commandArmed: Bool   // ⌘ applies to the next key
+    @Published private(set) var draft: String        // Typed since the Mac's caret last moved
+    var send: ((KeyboardMessage) -> Void)?
+
+    func open()
+    func close()
+    func press(_ key: KeyboardMessage.Key)   // A key from the panel
+    func toggleCommand()
+    func caretMoved()                        // Forget the draft, e.g. after a click
 }
 ```
 
@@ -256,6 +294,8 @@ class LiveActivityManager {
 | `ArcRemoteView` | `ArcRemoteView.swift` | The remote |
 | `TimerArc`, `TimerReadout` | same | Time gauge, limit picker, digits |
 | `ArcButton`, `PointerButton` | same | Round controls |
+| `KeyPanel`, `KeyCap` | `KeyboardController.swift` | Draft and extra keys above the system keyboard |
+| `KeyCaptureField` | same | Invisible text field that owns the keyboard |
 | `RemoteSettingsView` | `PresentationRemoteiPhoneApp.swift` | Settings sheet |
 | `RemoteTipsOverlay` | same | First-connection tips |
 | `PaywallView` | `PaywallView.swift` | `SubscriptionStoreView` wrapper |
@@ -277,6 +317,7 @@ class MacConnectionManager: NSObject, ObservableObject {
 
     var onCommandReceived: ((RemoteCommand) -> Void)?
     var onPointerReceived: ((PointerMessage) -> Void)?
+    var onKeyboardReceived: ((KeyboardMessage) -> Void)?
 
     func startAdvertising()                             // Safe to call repeatedly
     func stopAdvertising(userInitiated: Bool = false)   // true = stay stopped
@@ -292,10 +333,19 @@ Conforms to `MCSessionDelegate` and `MCNearbyServiceAdvertiserDelegate`.
 final class KeystrokeService {
     static let shared: KeystrokeService
     @discardableResult func sendCommand(_ command: RemoteCommand) -> Bool
+    @discardableResult func handle(_ message: KeyboardMessage) -> Bool   // Main thread
+    func endTyping()                                                     // Restores the input source
     func nextSlide()
     func previousSlide()
     func startPresentation()
     func endPresentation()
+}
+
+final class KeyboardLayoutService {
+    static let shared: KeyboardLayoutService
+    func holdLatinLayout()
+    func releaseLayout()
+    func keyCode(for character: Character) -> UInt16?
 }
 
 final class PointerService {

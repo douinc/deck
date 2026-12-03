@@ -244,6 +244,13 @@ final class BluetoothCentralTransport: NSObject {
         return true
     }
 
+    /// The longest wire string one packet can carry. The Mac doesn't
+    /// reassemble long writes, so anything bigger has to be split by the sender.
+    var maximumMessageLength: Int {
+        guard let sessionID, let entry = entries[sessionID], entry.isReady else { return 20 }
+        return entry.peripheral.maximumWriteValueLength(for: .withoutResponse)
+    }
+
     /// Queues relative pointer motion. Deltas are summed and sent as fast as
     /// the link accepts them, so the cursor keeps up without building a backlog.
     func sendMove(dx: Double, dy: Double) {

@@ -27,6 +27,7 @@ The remote is laid out on arcs around the thumb of the hand holding the phone.
 | **Reset timer** | Outer arc | Sets the timer back to zero |
 | **Start / Pause timer** | Outer arc | Green play when stopped, orange pause when running |
 | **Settings** | Outer arc | Opens the settings sheet |
+| **Keyboard** | Outer arc, above the pointer | Opens the iPhone keyboard to type on the Mac |
 | **Timer arc** | Outside the buttons | Shows remaining time. Slide along it to set a limit. |
 | **Disconnect** | Top right | Disconnects from the Mac after a confirmation |
 
@@ -67,6 +68,22 @@ While you are connected, the timer also appears on the Lock Screen and in the Dy
 - **Pointer Speed** (Settings → Pointer) makes the cursor travel less or more for the same movement.
 
 The pointer needs Deck 2.0 or later on the Mac.
+
+### Keyboard
+
+Point at a text field, tap the pointer button to click it, then tap the keyboard button and type.
+
+- The iPhone's own keyboard comes up, so you can type, switch languages or tap the microphone to dictate. What you type appears on the Mac as you go.
+- A panel on top of the keyboard shows what you've typed and adds **esc**, **tab**, the arrow keys and **⌘**.
+- Tap **⌘**, then a key, for a shortcut: ⌘ then A selects all, ⌘ then V pastes. ⌘ also works with the arrows, Return and backspace.
+- The panel has its own pointer button, so you can aim and click somewhere else without putting the keyboard away.
+- Tap the keyboard-down key, or anywhere above the panel, to go back to the remote.
+
+While the keyboard is open, the Mac switches to its Latin input source (ABC, U.S. and so on) and switches back when you close it. Pick the language on the iPhone's keyboard instead.
+
+Typed text is not guaranteed to be encrypted on its way to the Mac. Don't type passwords or other secrets on a network you don't trust.
+
+The keyboard needs a Mac app newer than 2.1.0.
 
 ### Arranging buttons
 

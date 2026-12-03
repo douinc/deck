@@ -79,6 +79,7 @@ Needs macOS 14, iOS 18 and watchOS 10 or later. Mac not showing up? [Get help](h
 | **Finish on time** | Slide the timer arc to set a limit of up to 30 minutes. The readout counts down, shifts from mint to amber to orange as time runs out, then turns coral and counts the overrun. |
 | **Haptic pacing** | Your iPhone buzzes at an interval you choose (30 seconds to 10 minutes), three times at halftime, and with one long buzz when time's up. |
 | **Point like a laser** | Hold the pointer button and aim your iPhone to move the Mac's cursor. Tap it to click. |
+| **Type from the stage** | Point, click, then type or dictate with your iPhone's own keyboard. The text appears on the Mac as you go. |
 | **Spotlight** | Optionally dims the Mac's screen around the cursor while you hold, so the room follows your point. |
 | **Move any button** | Touch and hold a button, then drag each control to where your thumb wants it. |
 | **Left or right hand** | Flip the whole layout for the hand that holds the phone. |
