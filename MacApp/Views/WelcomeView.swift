@@ -213,7 +213,7 @@ private struct PermissionStepView: View {
                 AccessibilitySettingsMock()
 
                 VStack(alignment: .leading, spacing: 10) {
-                    NumberedStep(number: 1, text: "Click **Open System Settings** below (and again if your Mac asks).")
+                    NumberedStep(number: 1, text: "Click **Open System Settings** below.")
                     NumberedStep(number: 2, text: "Find **Deck** in the list and turn its switch **on**.")
                     NumberedStep(number: 3, text: "Come back here — this page updates by itself.")
                 }
@@ -226,6 +226,13 @@ private struct PermissionStepView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
+
+                // An older copy of Deck can leave its switch on without it counting
+                Button("Deck's switch is already on? Reset it and try again") {
+                    viewModel.resetPermission()
+                }
+                .buttonStyle(.link)
+                .font(.caption)
 
                 Label("Deck only presses the arrow keys for your slides. It never reads what you type.",
                       systemImage: "lock.fill")

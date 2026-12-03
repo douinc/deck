@@ -42,9 +42,10 @@ just run-mac
 | If you changed | Check |
 |----------------|-------|
 | Connection code | First-run discovery, reconnect after the Mac sleeps, reconnect after backgrounding the iPhone, Disconnect |
-| The remote layout | Both holding hands, a small and a large iPhone, Arrange Buttons, a saved custom layout |
+| The remote layout | Both holding hands, a small and a large iPhone, Arrange Buttons, hiding and re-adding buttons, a saved custom layout |
 | The timer | A limit and no limit, each color threshold, overtime, the Live Activity |
-| The pointer | Hold, tap to click, Spotlight on two displays, letting go mid-move |
+| The pointer | Both modes: hold, tap to click, Spotlight on two displays, letting go mid-move. Scroll, vertical and horizontal |
+| The keyboard | English, Korean and dictation into a text field; backspace past what was typed; ⌘ shortcuts; a Korean input source active on the Mac; Bluetooth with a long dictated sentence |
 | The wire protocol | An old Mac build with a new iPhone build, and the reverse |
 | The Mac app | A fresh Accessibility grant (automatic relaunch), Pause and Resume, the setup guide |
 | The watch app | Double Tap and Wrist Flick modes, the Crown, the connect guide |

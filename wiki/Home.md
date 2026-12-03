@@ -21,9 +21,9 @@ Deck turns an iPhone and Apple Watch into a presentation remote for a Mac. This 
 
 | App | Platform | Version | Role |
 |-----|----------|---------|------|
-| Deck | iOS 18+ | 2.1.0 | The remote: slide control, pointer, timer |
-| DeckWatch | watchOS 10+ | 2.1.0 | Wrist control, relayed through the iPhone |
-| Deck | macOS 14+ | 2.1.0 | Menu bar receiver that presses keys and moves the cursor |
+| Deck | iOS 18+ | 2.2.0 | The remote: slide control, pointer, timer |
+| DeckWatch | watchOS 10+ | 2.2.0 | Wrist control, relayed through the iPhone |
+| Deck | macOS 14+ | 2.2.0 | Menu bar receiver that presses keys and moves the cursor |
 
 ```mermaid
 graph LR
@@ -31,6 +31,14 @@ graph LR
     P -->|MultipeerConnectivity| M[Mac<br/>Deck menu bar app]
     M -->|CGEvent keys, cursor, clicks| S[Keynote / PowerPoint /<br/>Google Slides / Figma]
 ```
+
+## What is in 2.2
+
+- **Keyboard.** Point, click, then type or dictate with the iPhone's own keyboard; the text appears on the Mac as you go.
+- **Trackpad mode.** Hold the pointer button and slide your thumb instead of aiming the phone.
+- **Scroll.** Hold the scroll button and slide to scroll what is under the Mac's cursor.
+- **Hide buttons.** Arrange Buttons can hide the controls you don't use and bring them back.
+- **Easier Accessibility setup.** The Mac app clears a leftover entry from an older copy before asking to be allowed.
 
 ## What is in 2.0
 

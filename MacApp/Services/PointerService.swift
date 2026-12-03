@@ -11,6 +11,7 @@ final class PointerService {
     // Sub-point remainder carried between moves. The system reports the cursor
     // at whole points, so without this slow, precise motion would round to zero.
     private var residual = CGPoint.zero
+    private var scrollResidual = CGPoint.zero
 
     init(permissionService: PermissionService = .shared) {
         self.permissionService = permissionService
@@ -36,6 +37,8 @@ final class PointerService {
             move(dx: dx, dy: dy)
         case .click:
             click()
+        case .scroll(let dx, let dy):
+            scroll(dx: dx, dy: dy)
         case .spotlight:
             break
         }
@@ -67,6 +70,26 @@ final class PointerService {
         // Some apps read the deltas rather than the absolute position
         event?.setIntegerValueField(.mouseEventDeltaX, value: Int64(stepX))
         event?.setIntegerValueField(.mouseEventDeltaY, value: Int64(stepY))
+        event?.post(tap: .cghidEventTap)
+    }
+
+    /// Scrolls whatever is under the cursor so its content moves by (dx, dy),
+    /// the way it follows a finger on a trackpad with natural scrolling.
+    private func scroll(dx: Double, dy: Double) {
+        scrollResidual.x += dx
+        scrollResidual.y += dy
+        let stepX = scrollResidual.x.rounded(.towardZero)
+        let stepY = scrollResidual.y.rounded(.towardZero)
+        guard stepX != 0 || stepY != 0 else { return }
+        scrollResidual.x -= stepX
+        scrollResidual.y -= stepY
+
+        // Wheel 1 is vertical (positive moves content down), wheel 2 horizontal
+        // (positive moves content right). Posted events are taken as they are,
+        // whatever the Mac's own scroll direction setting.
+        let source = CGEventSource(stateID: .hidSystemState)
+        let event = CGEvent(scrollWheelEvent2Source: source, units: .pixel, wheelCount: 2,
+                            wheel1: Int32(stepY), wheel2: Int32(stepX), wheel3: 0)
         event?.post(tap: .cghidEventTap)
     }
 

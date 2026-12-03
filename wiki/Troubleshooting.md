@@ -44,7 +44,7 @@ On the iPhone: **Help → Connection Diagnostics** shows session state and a log
 ### Connected, but slides don't change
 
 1. **Accessibility.** Click the Deck icon in the Mac menu bar. If it says "Deck can't change slides yet", click **Fix: Allow Deck in System Settings…** and turn on Deck under Privacy & Security → Accessibility. Deck relaunches itself when the switch goes on.
-2. **Already on but still not working?** Turn the switch off and on again, or remove Deck from the Accessibility list with the minus button and add it back. Then quit and reopen Deck.
+2. **Already on but still not working?** This happens after an update or reinstall: the list still holds the old copy's entry, which no longer counts. Click **Switch Already On? Reset and Allow Again…** in the same menu. Deck removes its old entry, lists itself again with the switch off, and opens the pane; turn the switch on. If Deck was set up on this Mac before, the Fix item does this by itself the first time you click it. By hand, the same thing is `tccutil reset Accessibility com.dou.clicker-mac` in Terminal.
 3. **Bring the slideshow to the front.** Deck sends keys to the frontmost app. Click the slideshow once.
 4. **Check the menu.** With the iPhone connected, the Mac's menu shows "Last: Next slide ▶" when a command arrives. If that line updates and the slides don't move, the problem is Accessibility or focus. If it doesn't update, the problem is the connection.
 
@@ -63,6 +63,7 @@ Something else is also sending input: a second remote, a hardware clicker, or a 
 - The pointer needs the same Accessibility permission as slide control. See above.
 - The pointer needs Deck 2.0 or later on the Mac. An older Mac app ignores pointer messages while slides still work. Update with `brew upgrade --cask deck` or download the latest DMG.
 - Hold the button. A press shorter than about a fifth of a second is a click, not a move.
+- In Trackpad mode the cursor follows your thumb, not the phone: keep holding and slide away from the button.
 
 ### The cursor moves too fast or too slow
 
@@ -76,6 +77,26 @@ Spotlight lifts when you release the pointer button, and by itself about 2 secon
 
 Turn on **Spotlight** in the iPhone's settings under Pointer. It is off by default.
 
+## Keyboard
+
+### Nothing appears on the Mac
+
+- Typing needs the same Accessibility permission as slide control. See above.
+- The keyboard and the scroll button need Deck 2.2 or later on the Mac. An older Mac app ignores typed text and scrolling while slides and the pointer still work. Update with `brew upgrade --cask deck` or download the latest DMG.
+- Click the text field first: tap the pointer button with the cursor over it.
+
+### The wrong characters appear
+
+The Mac should be on its Latin input source while the iPhone keyboard is open; Deck switches to it for you. If you switched it back by hand, close and reopen the iPhone keyboard.
+
+### The Mac stayed on the Latin input source
+
+Deck switches back when the iPhone keyboard closes or the iPhone disconnects. If it didn't, pick your input source from the Mac's menu bar.
+
+### Backspace or a correction removed the wrong text
+
+The iPhone only revises what was typed since the Mac's caret last moved. After you click or use the arrow keys on the Mac itself, close and reopen the iPhone keyboard to start fresh.
+
 ## Timer
 
 ### I can't change the time limit
@@ -84,7 +105,11 @@ The timer arc is locked while the timer runs. Pause it, then slide along the arc
 
 ### I can't rearrange the buttons
 
-Arranging is also locked while the timer runs. Pause the timer, then touch and hold any button except the pointer.
+Arranging is also locked while the timer runs. Pause the timer, then touch and hold any button except the pointer and scroll buttons.
+
+### A button is missing
+
+It was hidden in Arrange Buttons. Touch and hold a button until they wobble, then tap the missing one in the **Hidden** row, or tap **Reset**.
 
 ### No buzzes
 

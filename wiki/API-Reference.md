@@ -37,10 +37,31 @@ enum RemoteCommand: String, Codable {
 enum PointerMessage: Equatable {
     case move(dx: Double, dy: Double)   // Points; y grows downward
     case click                          // Left click at the cursor
+    case scroll(dx: Double, dy: Double) // Move the content under the cursor; y grows downward
     case spotlight(Bool)                // Dim the Mac's screen around the cursor
 
-    var wireString: String { ... }      // "ptr:m:4.2,-1.0", "ptr:click", "ptr:spot:1"
+    var wireString: String { ... }      // "ptr:m:4.2,-1.0", "ptr:click", "ptr:sc:0.0,-24.0", "ptr:spot:1"
     init?(wireString: String)
+}
+```
+
+### KeyboardMessage
+
+```swift
+enum KeyboardMessage: Equatable {
+    enum Key: String, CaseIterable {
+        case `return`, tab, escape, delete, left, right, up, down
+        var keyCode: UInt16 { ... }
+    }
+
+    case session(Bool)                       // The iPhone keyboard opened or closed
+    case edit(delete: Int, insert: String)   // Backspace, then type
+    case key(Key, command: Bool)             // One key press, optionally with ⌘
+    case shortcut(Character)                 // ⌘ + a character
+
+    var wireString: String { ... }           // "kbd:s:1", "kbd:e:1:한", "kbd:k:cmd+left", "kbd:c:a"
+    init?(wireString: String)
+    func split(maxBytes: Int) -> [KeyboardMessage]   // Cuts a long edit into packets
 }
 ```
 
@@ -93,6 +114,7 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
 
     func sendCommand(_ command: RemoteCommand)
     func sendPointer(_ message: PointerMessage)
+    func sendKeyboard(_ message: KeyboardMessage)   // Split to fit a packet on Bluetooth
     func nextSlide()
     func previousSlide()
     func click()
@@ -129,9 +151,12 @@ struct ArcLayout {
 }
 
 enum ArcControl: String, CaseIterable {
-    case previous, next, pointer, resetTimer, toggleTimer, settings
+    case previous, next, pointer, resetTimer, toggleTimer, settings, keyboard, scroll
+    var isRemovable: Bool   // Everything but settings can be hidden
     static func loadPositions() -> [ArcControl: CGPoint]
     static func savePositions(_ positions: [ArcControl: CGPoint])
+    static func loadHidden() -> Set<ArcControl>
+    static func saveHidden(_ hidden: Set<ArcControl>)
 }
 
 enum Handedness: String, CaseIterable { case left, right }
@@ -186,8 +211,37 @@ final class PointerController: ObservableObject {
     var send: ((PointerMessage) -> Void)?
 
     func pressBegan()
-    func pressEnded()   // A press under 0.18 s sends .click
+    func pressEnded()   // A press under 0.18 s sends .click (trackpad: a still press under 0.3 s)
+    func dragChanged(translation: CGSize, time: Date)   // Trackpad mode: thumb travel since the press began
     func cancel()       // Stops without clicking
+}
+
+enum PointerMode: String, CaseIterable { case aim, trackpad }   // Stored under "pointerMode"
+
+final class ScrollController: ObservableObject {
+    @Published private(set) var isActive: Bool
+    var send: ((PointerMessage) -> Void)?
+
+    func pressBegan()
+    func pressEnded()
+    func dragChanged(translation: CGSize, time: Date)   // Sends .scroll
+}
+```
+
+### KeyboardController
+
+```swift
+final class KeyboardController: ObservableObject {
+    @Published private(set) var isActive: Bool       // The keyboard is up
+    @Published private(set) var commandArmed: Bool   // ⌘ applies to the next key
+    @Published private(set) var draft: String        // Typed since the Mac's caret last moved
+    var send: ((KeyboardMessage) -> Void)?
+
+    func open()
+    func close()
+    func press(_ key: KeyboardMessage.Key)   // A key from the panel
+    func toggleCommand()
+    func caretMoved()                        // Forget the draft, e.g. after a click
 }
 ```
 
@@ -255,7 +309,10 @@ class LiveActivityManager {
 | `HelpSheet` | same | Setup steps, common problems, diagnostics |
 | `ArcRemoteView` | `ArcRemoteView.swift` | The remote |
 | `TimerArc`, `TimerReadout` | same | Time gauge, limit picker, digits |
-| `ArcButton`, `PointerButton` | same | Round controls |
+| `ArcButton`, `PointerButton`, `ScrollButton` | same | Round controls |
+| `ArrangeHeader`, `RemoveBadge` | same | Arrange mode: title, Hidden row, minus badges |
+| `KeyPanel`, `KeyCap` | `KeyboardController.swift` | Draft and extra keys above the system keyboard |
+| `KeyCaptureField` | same | Invisible text field that owns the keyboard |
 | `RemoteSettingsView` | `PresentationRemoteiPhoneApp.swift` | Settings sheet |
 | `RemoteTipsOverlay` | same | First-connection tips |
 | `PaywallView` | `PaywallView.swift` | `SubscriptionStoreView` wrapper |
@@ -277,6 +334,7 @@ class MacConnectionManager: NSObject, ObservableObject {
 
     var onCommandReceived: ((RemoteCommand) -> Void)?
     var onPointerReceived: ((PointerMessage) -> Void)?
+    var onKeyboardReceived: ((KeyboardMessage) -> Void)?
 
     func startAdvertising()                             // Safe to call repeatedly
     func stopAdvertising(userInitiated: Bool = false)   // true = stay stopped
@@ -292,10 +350,19 @@ Conforms to `MCSessionDelegate` and `MCNearbyServiceAdvertiserDelegate`.
 final class KeystrokeService {
     static let shared: KeystrokeService
     @discardableResult func sendCommand(_ command: RemoteCommand) -> Bool
+    @discardableResult func handle(_ message: KeyboardMessage) -> Bool   // Main thread
+    func endTyping()                                                     // Restores the input source
     func nextSlide()
     func previousSlide()
     func startPresentation()
     func endPresentation()
+}
+
+final class KeyboardLayoutService {
+    static let shared: KeyboardLayoutService
+    func holdLatinLayout()
+    func releaseLayout()
+    func keyCode(for character: Character) -> UInt16?
 }
 
 final class PointerService {
@@ -316,6 +383,8 @@ final class PermissionService: ObservableObject {
 
     @discardableResult func checkPermissionStatus() -> Bool
     func requestPermission()
+    func fixPermission()     // Clears a stale entry if one is likely, asks, opens the pane
+    func resetPermission()   // tccutil reset, then asks and opens the pane
     func openSystemPreferences()
     func startPolling(interval: TimeInterval = 1.0)
     func stopPolling()
@@ -432,6 +501,8 @@ class ExtendedSessionManager: NSObject, ObservableObject, WKExtendedRuntimeSessi
 | `nextButtonClicks` | Bool | Next sends a left click |
 | `pointerSensitivity` | Double | 0.4 to 2.5, default 1.0 |
 | `pointerSpotlight` | Bool | Spotlight while the pointer is held |
+| `pointerMode` | String | `aim` (default) or `trackpad` |
+| `arcHiddenButtons` | [String] | Buttons hidden in Arrange mode |
 | `DeckCachedPeerIDData`, `DeckCachedPeerIDName` | Data, String | Persistent `MCPeerID` |
 
 Keychain: `com.dou.clicker-ios.trialStartDate` holds the trial start date.

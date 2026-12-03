@@ -69,6 +69,8 @@ final class BluetoothCentralTransport: NSObject {
     // carry 60 writes a second, so moves are summed until the link is ready.
     private var pendingDX: Double = 0
     private var pendingDY: Double = 0
+    private var pendingScrollDX: Double = 0
+    private var pendingScrollDY: Double = 0
 
     private let connectTimeout: TimeInterval = 10.0
     private let resolveTimeout: TimeInterval = 8.0
@@ -244,6 +246,13 @@ final class BluetoothCentralTransport: NSObject {
         return true
     }
 
+    /// The longest wire string one packet can carry. The Mac doesn't
+    /// reassemble long writes, so anything bigger has to be split by the sender.
+    var maximumMessageLength: Int {
+        guard let sessionID, let entry = entries[sessionID], entry.isReady else { return 20 }
+        return entry.peripheral.maximumWriteValueLength(for: .withoutResponse)
+    }
+
     /// Queues relative pointer motion. Deltas are summed and sent as fast as
     /// the link accepts them, so the cursor keeps up without building a backlog.
     func sendMove(dx: Double, dy: Double) {
@@ -252,26 +261,49 @@ final class BluetoothCentralTransport: NSObject {
         flushMove()
     }
 
-    private func flushMove() {
-        guard pendingDX != 0 || pendingDY != 0,
-              let sessionID, let entry = entries[sessionID], entry.isReady,
-              let command = entry.command,
-              entry.peripheral.canSendWriteWithoutResponse else { return }
+    /// Queues scrolling, summed the same way as pointer motion.
+    func sendScroll(dx: Double, dy: Double) {
+        pendingScrollDX += dx
+        pendingScrollDY += dy
+        flushMove()
+    }
 
+    private func flushMove() {
+        guard let sessionID, let entry = entries[sessionID], entry.isReady,
+              let command = entry.command else { return }
         let limit = entry.peripheral.maximumWriteValueLength(for: .withoutResponse)
-        var wire = PointerMessage.move(dx: pendingDX, dy: pendingDY).wireString
-        if wire.utf8.count > limit {
-            // Smallest possible MTU: whole points still fit.
-            wire = String(format: "ptr:m:%.0f,%.0f", pendingDX, pendingDY)
+
+        if pendingDX != 0 || pendingDY != 0, entry.peripheral.canSendWriteWithoutResponse {
+            var wire = PointerMessage.move(dx: pendingDX, dy: pendingDY).wireString
+            if wire.utf8.count > limit {
+                // Smallest possible MTU: whole points still fit.
+                wire = String(format: "ptr:m:%.0f,%.0f", pendingDX, pendingDY)
+            }
+            pendingDX = 0
+            pendingDY = 0
+            if let data = wire.data(using: .utf8), data.count <= limit {
+                entry.peripheral.writeValue(data, for: command, type: .withoutResponse)
+            }
         }
-        resetPendingMove()
-        guard let data = wire.data(using: .utf8), data.count <= limit else { return }
-        entry.peripheral.writeValue(data, for: command, type: .withoutResponse)
+
+        if pendingScrollDX != 0 || pendingScrollDY != 0, entry.peripheral.canSendWriteWithoutResponse {
+            var wire = PointerMessage.scroll(dx: pendingScrollDX, dy: pendingScrollDY).wireString
+            if wire.utf8.count > limit {
+                wire = String(format: "ptr:sc:%.0f,%.0f", pendingScrollDX, pendingScrollDY)
+            }
+            pendingScrollDX = 0
+            pendingScrollDY = 0
+            if let data = wire.data(using: .utf8), data.count <= limit {
+                entry.peripheral.writeValue(data, for: command, type: .withoutResponse)
+            }
+        }
     }
 
     private func resetPendingMove() {
         pendingDX = 0
         pendingDY = 0
+        pendingScrollDX = 0
+        pendingScrollDY = 0
     }
 
     private func sendHello(_ entry: Entry) {

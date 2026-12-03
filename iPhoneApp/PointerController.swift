@@ -2,10 +2,23 @@ import Foundation
 import CoreMotion
 import UIKit
 
-/// Turns the iPhone into an air mouse while the pointer button is held.
+// MARK: - Pointer Mode
+/// What moves the Mac's cursor while the pointer button is held
+enum PointerMode: String, CaseIterable, Identifiable {
+    case aim        // Point the phone, like a laser pointer
+    case trackpad   // Slide the thumb across the screen
+
+    static let storageKey = "pointerMode"
+
+    var id: String { rawValue }
+    var label: String { self == .aim ? "Aim" : "Trackpad" }
+}
+
+/// Moves the Mac's cursor while the pointer button is held.
 ///
-/// - Hold: the phone's rotation drives the Mac cursor (like a laser pointer).
-/// - Quick tap: left click at the current cursor position.
+/// - Aim: the phone's rotation drives the cursor (like a laser pointer).
+/// - Trackpad: the thumb slides from the button across the screen.
+/// - Quick tap: left click at the current cursor position, in either mode.
 final class PointerController: ObservableObject {
 
     /// True while the pointer button is pressed
@@ -25,6 +38,13 @@ final class PointerController: ObservableObject {
     private let deadzone: Double = 0.015              // rad/s, hides hand tremor
     private let smoothing: Double = 0.5               // 0 = raw, 1 = frozen
 
+    // Trackpad mode
+    private let trackpadTapThreshold: TimeInterval = 0.3   // A still press this short is a click
+    private let trackpadSlop: CGFloat = 5                  // Points of travel before the cursor follows
+    private let trackpadGain: Double = 1.5                 // Cursor points per point of slow thumb travel
+    private let trackpadBoostSpeed: Double = 500           // Thumb speed (pt/s) that doubles the gain
+    private let trackpadMaxBoost: Double = 2.5             // A fast swipe crosses the Mac's screen
+
     // MARK: - State
     private let motion = CMMotionManager()
     private var pressStart: Date?
@@ -32,6 +52,11 @@ final class PointerController: ObservableObject {
     private var spotlight = false
     private var framesSinceSpotlightPing = 0
     private var gain: Double = 1800
+    private var mode: PointerMode = .aim
+    private var sensitivity: Double = 1.0
+    private var lastTranslation = CGSize.zero
+    private var lastDragTime: Date?
+    private var holdTimer: Timer?
     private var smoothedYaw: Double = 0
     private var smoothedPitch: Double = 0
     private let clickHaptic = UIImpactFeedbackGenerator(style: .rigid)
@@ -47,40 +72,110 @@ final class PointerController: ObservableObject {
         smoothedYaw = 0
         smoothedPitch = 0
 
-        let stored = UserDefaults.standard.double(forKey: Self.sensitivityKey)
-        gain = baseGain * (stored > 0 ? stored : 1.0)
-        spotlight = UserDefaults.standard.bool(forKey: Self.spotlightKey)
+        let defaults = UserDefaults.standard
+        let stored = defaults.double(forKey: Self.sensitivityKey)
+        sensitivity = stored > 0 ? stored : 1.0
+        gain = baseGain * sensitivity
+        spotlight = defaults.bool(forKey: Self.spotlightKey)
+        mode = PointerMode(rawValue: defaults.string(forKey: PointerMode.storageKey) ?? "") ?? .aim
+        lastTranslation = .zero
+        lastDragTime = nil
 
         clickHaptic.prepare()
         engageHaptic.prepare()
-        startMotion()
+
+        switch mode {
+        case .aim:
+            startMotion()
+        case .trackpad:
+            startHoldTimer()
+        }
     }
 
     func pressEnded() {
         guard isActive else { return }
         isActive = false
-        motion.stopDeviceMotionUpdates()
-        endSpotlight()
 
-        if let start = pressStart, Date().timeIntervalSince(start) < tapThreshold {
+        let held = pressStart.map { Date().timeIntervalSince($0) } ?? .infinity
+        let isTap: Bool
+        switch mode {
+        case .aim: isTap = held < tapThreshold
+        case .trackpad: isTap = !tracking && held < trackpadTapThreshold
+        }
+
+        stopTracking()
+        if isTap {
             send?(.click)
             clickHaptic.impactOccurred()
         }
-        pressStart = nil
     }
 
     /// Stops tracking without clicking (view disappeared, app backgrounded)
     func cancel() {
         isActive = false
-        pressStart = nil
-        motion.stopDeviceMotionUpdates()
-        endSpotlight()
+        stopTracking()
     }
 
-    private func endSpotlight() {
-        guard tracking, spotlight else { return }
+    private func beginTracking() {
+        tracking = true
+        framesSinceSpotlightPing = 0
+        engageHaptic.impactOccurred()
+        if spotlight { send?(.spotlight(true)) }
+    }
+
+    private func stopTracking() {
+        motion.stopDeviceMotionUpdates()
+        holdTimer?.invalidate()
+        holdTimer = nil
+        pressStart = nil
+        if tracking, spotlight { send?(.spotlight(false)) }
         tracking = false
-        send?(.spotlight(false))
+    }
+
+    // MARK: - Trackpad
+
+    /// The thumb moved while holding the pointer button. `translation` is its
+    /// total travel since the press began; ignored outside trackpad mode.
+    func dragChanged(translation: CGSize, time: Date) {
+        guard isActive, mode == .trackpad else { return }
+
+        let dx = Double(translation.width - lastTranslation.width)
+        let dy = Double(translation.height - lastTranslation.height)
+        let elapsed = lastDragTime.map { time.timeIntervalSince($0) } ?? updateInterval
+        lastTranslation = translation
+        lastDragTime = time
+
+        if !tracking {
+            // A tap wobbles a little: wait for real travel, then start from
+            // here so the cursor doesn't jump by the distance already covered.
+            guard hypot(translation.width, translation.height) >= trackpadSlop else { return }
+            beginTracking()
+            return
+        }
+
+        let distance = (dx * dx + dy * dy).squareRoot()
+        guard distance > 0 else { return }
+
+        // Slow travel is precise; a quick swipe carries the cursor further
+        let speed = distance / max(elapsed, 1.0 / 240.0)
+        let boost = 1 + min(speed / trackpadBoostSpeed, trackpadMaxBoost)
+        let scale = trackpadGain * sensitivity * boost
+        send?(.move(dx: dx * scale, dy: dy * scale))
+    }
+
+    /// A resting thumb sends nothing, so in trackpad mode a timer does what the
+    /// motion callback does in aim mode: turns a still hold into tracking, and
+    /// keeps the Mac's spotlight alive between moves.
+    private func startHoldTimer() {
+        holdTimer?.invalidate()
+        holdTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
+            guard let self, self.isActive else { return }
+            if !self.tracking {
+                self.beginTracking()
+            } else if self.spotlight {
+                self.send?(.spotlight(true))
+            }
+        }
     }
 
     // MARK: - Motion
@@ -100,12 +195,7 @@ final class PointerController: ObservableObject {
         // Ignore motion until the press is clearly a hold, so a tap-to-click
         // doesn't nudge the cursor off its target.
         guard Date().timeIntervalSince(start) >= tapThreshold else { return }
-        if !tracking {
-            tracking = true
-            framesSinceSpotlightPing = 0
-            engageHaptic.impactOccurred()
-            if spotlight { send?(.spotlight(true)) }
-        }
+        if !tracking { beginTracking() }
 
         // Heartbeat twice a second: the Mac lifts the spotlight on its own if
         // these stop, so a dropped connection can't leave the screen dimmed.
@@ -142,5 +232,72 @@ final class PointerController: ObservableObject {
 
         guard abs(dx) >= 0.1 || abs(dy) >= 0.1 else { return }
         send?(.move(dx: dx, dy: dy))
+    }
+}
+
+// MARK: - Scroll Controller
+/// Scrolls the Mac while the scroll button is held and the thumb slides away
+/// from it. Content follows the thumb, as it does on the phone itself.
+final class ScrollController: ObservableObject {
+
+    /// True while the scroll button is pressed
+    @Published private(set) var isActive = false
+
+    /// Where scroll messages go (set by the view that owns the connection)
+    var send: ((PointerMessage) -> Void)?
+
+    // MARK: - Tuning
+    private let slop: CGFloat = 5            // Points of travel before scrolling starts
+    private let gain: Double = 2.0           // Content points per point of slow thumb travel
+    private let boostSpeed: Double = 500     // Thumb speed (pt/s) that doubles the gain
+    private let maxBoost: Double = 3.0       // A flick covers a long page
+    private let axisLock: Double = 0.5       // Travel this far off-axis is treated as wobble
+
+    // MARK: - State
+    private var engaged = false
+    private var lastTranslation = CGSize.zero
+    private var lastDragTime: Date?
+    private let engageHaptic = UIImpactFeedbackGenerator(style: .soft)
+
+    func pressBegan() {
+        guard !isActive else { return }
+        isActive = true
+        engaged = false
+        lastTranslation = .zero
+        lastDragTime = nil
+        engageHaptic.prepare()
+    }
+
+    func pressEnded() {
+        isActive = false
+    }
+
+    /// `translation` is the thumb's total travel since the press began
+    func dragChanged(translation: CGSize, time: Date) {
+        guard isActive else { return }
+
+        var dx = Double(translation.width - lastTranslation.width)
+        var dy = Double(translation.height - lastTranslation.height)
+        let elapsed = lastDragTime.map { time.timeIntervalSince($0) } ?? 1.0 / 60.0
+        lastTranslation = translation
+        lastDragTime = time
+
+        if !engaged {
+            guard hypot(translation.width, translation.height) >= slop else { return }
+            engaged = true
+            engageHaptic.impactOccurred()
+            return
+        }
+
+        // A thumb never travels dead straight: keep a vertical scroll vertical
+        if abs(dx) < abs(dy) * axisLock { dx = 0 }
+        if abs(dy) < abs(dx) * axisLock { dy = 0 }
+
+        let distance = (dx * dx + dy * dy).squareRoot()
+        guard distance > 0 else { return }
+
+        let speed = distance / max(elapsed, 1.0 / 240.0)
+        let scale = gain * (1 + min(speed / boostSpeed, maxBoost))
+        send?(.scroll(dx: dx * scale, dy: dy * scale))
     }
 }

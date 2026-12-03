@@ -77,6 +77,7 @@ class MacConnectionManager: NSObject, ObservableObject {
     // MARK: - Callback for keystroke
     var onCommandReceived: ((RemoteCommand) -> Void)?
     var onPointerReceived: ((PointerMessage) -> Void)?
+    var onKeyboardReceived: ((KeyboardMessage) -> Void)?
     
     // MARK: - Debug Logging
     private func debugLog(_ message: String, level: DebugLogEntry.LogLevel = .info) {
@@ -377,6 +378,14 @@ extension MacConnectionManager: MCSessionDelegate {
         if let pointer = PointerMessage(wireString: commandString) {
             DispatchQueue.main.async {
                 self.onPointerReceived?(pointer)
+            }
+            return
+        }
+
+        // Typed text is never logged
+        if let keyboard = KeyboardMessage(wireString: commandString) {
+            DispatchQueue.main.async {
+                self.onKeyboardReceived?(keyboard)
             }
             return
         }

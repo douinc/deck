@@ -3,9 +3,9 @@
 ## Project Overview
 
 This is a SwiftUI-based presentation remote system with three apps:
-- Mac App (`Deck` v2.1.0): Menu bar app that receives commands and sends keystrokes to presentation software
-- iPhone App (`Deck` v2.1.0): Remote control with vertical slide navigation and presentation timer
-- Apple Watch App (`DeckWatch` v2.1.0): Companion watch app with gesture-based slide control using double tap motion for next slide
+- Mac App (`Deck` v2.2.0): Menu bar app that receives commands and sends keystrokes to presentation software
+- iPhone App (`Deck` v2.2.0): Remote control with vertical slide navigation and presentation timer
+- Apple Watch App (`DeckWatch` v2.2.0): Companion watch app with gesture-based slide control using double tap motion for next slide
 
 ## Tech Stack
 
@@ -64,7 +64,7 @@ The notarized DMG is created at `./build/Deck-{version}.dmg`.
 Create GitHub release and update Homebrew tap:
 ```bash
 # Create the release (the asset MUST be named Deck-{version}.dmg to match the cask URL)
-gh release create v2.1.0 ./build/Deck-2.1.0.dmg --title 'Deck v2.1.0' --notes 'Release notes'
+gh release create v2.2.0 ./build/Deck-2.2.0.dmg --title 'Deck v2.2.0' --notes 'Release notes'
 
 # Refresh the deck cask in the shared douinc tap (auto-calculates SHA256)
 just update-tap
@@ -117,6 +117,20 @@ brew trust douinc/tap
 - Carries the same wire strings as the MCSession data channel
 - Wi-Fi is always tried first; the iPhone switches to Bluetooth if the invitation hasn't connected after 5s or fails
 - Requires `NSBluetoothAlwaysUsageDescription` in both targets (`project.yml`)
+
+### Remote keyboard (iPhone→Mac)
+- The iPhone's system keyboard types on the Mac: `iPhoneApp/KeyboardController.swift` diffs a hidden text field and sends `KeyboardMessage` (`kbd:` strings in `Shared/RemoteCommand.swift`): "backspace N, type this", special keys and ⌘ shortcuts
+- Mac side: `KeystrokeService.handle(_:)` types Unicode via `CGEvent.keyboardSetUnicodeString`; `MacApp/Services/KeyboardLayoutService.swift` holds the Mac on its Latin input source while the iPhone keyboard is open
+- Long edits are split to fit one Bluetooth packet (`KeyboardMessage.split(maxBytes:)`)
+- Typed text is not guaranteed encrypted on either transport (documented in the wiki)
+
+### Pointer, scroll and layout (iPhone)
+- Pointer has two modes (`PointerMode`, Settings → Pointer): Aim uses CoreMotion, Trackpad follows the thumb sliding away from the held pointer button. Both send `ptr:m:` moves
+- Scroll button (`ScrollController`): hold and slide, sends `ptr:sc:`; `PointerService` posts scroll-wheel events
+- Arrange mode can hide any button except Settings (`arcHiddenButtons`) and re-add it from the Hidden row
+
+### Mac Accessibility recovery
+- An older copy of Deck can leave an Accessibility entry whose switch is on but no longer counts. `PermissionService.fixPermission()` clears it with `tccutil reset Accessibility <bundle id>` before prompting; `resetPermission()` is the explicit menu/setup-guide action
 
 ### WatchConnectivity (iPhone↔Watch)
 - iPhone relays Watch commands to Mac via MultipeerConnectivity

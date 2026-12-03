@@ -120,7 +120,7 @@ The service has three characteristics:
 
 | Characteristic | Direction | Use |
 |----------------|-----------|-----|
-| Command | iPhone → Mac | Write with response for commands, clicks and keepalives; write without response for pointer moves |
+| Command | iPhone → Mac | Write with response for commands, clicks, keyboard messages and keepalives; write without response for pointer moves |
 | Ack | Mac → iPhone (notify) | `keepalive_ack`. Subscribing to it is what makes the iPhone count as connected on the Mac |
 | Name | read | The Mac's display name, the same string as its MultipeerConnectivity peer name |
 
@@ -131,7 +131,8 @@ How the two transports fit together:
 - **No upgrade mid-session.** A Bluetooth link is kept until it drops; reconnects try Wi‑Fi first again.
 - **Permission on demand.** The iPhone scans without asking only if Bluetooth is already allowed. Otherwise it waits until Wi‑Fi discovery has found nothing for 5 s, Local Network access is denied, or an invitation fails, and only then triggers the prompt. The Mac asks at launch, because it has to advertise.
 - **Hello.** A peripheral can't see a central's name, so the iPhone's first write is `hello:<name>`, which the Mac shows in its menu as "<name> (Bluetooth)".
-- **Pointer.** BLE can't carry 60 writes a second. Moves are summed on the iPhone and written whenever `canSendWriteWithoutResponse` allows, so the cursor is a little less smooth but never lags behind.
+- **Pointer.** BLE can't carry 60 writes a second. Moves, and scrolls separately, are summed on the iPhone and written whenever `canSendWriteWithoutResponse` allows, so the cursor is a little less smooth but never lags behind.
+- **Keyboard.** The Mac doesn't reassemble long writes, so `KeyboardMessage.split(maxBytes:)` cuts a long edit (a dictated sentence) into packets of at most `maximumWriteValueLength(for: .withoutResponse)` bytes, between characters.
 - **Health.** The same 3 s keepalive and 15 s watchdog apply. The Mac drops a central that has been silent for 15 s and re-adds it on its next write.
 
 The iPhone app has no Bluetooth background mode, so like the Wi‑Fi link this only works while Deck is in the foreground.
@@ -164,9 +165,25 @@ The current remote only sends `next`, `previous` and `keepalive`. `start`, `end`
 |--------|---------|----------|
 | `ptr:m:<dx>,<dy>` | Relative cursor motion in points, y growing downward | `.reliable`. With `.unreliable` the cursor froze on Personal Hotspot and client-isolated networks |
 | `ptr:click` | Left click at the cursor | `.reliable` |
+| `ptr:sc:<dx>,<dy>` | Scroll so the content under the cursor moves by this many points, y growing downward | `.reliable` |
 | `ptr:spot:1` / `ptr:spot:0` | Spotlight on / off | `.reliable` |
 
 A Mac build that predates the pointer fails to decode these as a `RemoteCommand` and drops them, so a new iPhone build still works with an old Mac, minus the pointer.
+
+### Keyboard messages
+
+`kbd:`-prefixed strings, parsed by `KeyboardMessage`. All are sent `.reliable`, in order, and are never logged.
+
+| String | Meaning |
+|--------|---------|
+| `kbd:s:1` / `kbd:s:0` | The iPhone keyboard opened / closed |
+| `kbd:e:<n>:<text>` | Backspace `n` times, then type `text`. The text may contain colons |
+| `kbd:k:<key>` / `kbd:k:cmd+<key>` | One key press, optionally with ⌘. Keys: `return`, `tab`, `escape`, `delete`, `left`, `right`, `up`, `down` |
+| `kbd:c:<character>` | ⌘ + a character, such as ⌘A |
+
+An older Mac build drops these the same way it drops pointer messages.
+
+Neither transport guarantees encryption (`MCSession` uses `.optional`; the Bluetooth characteristic is plain `.writeable`), so typed text should be treated as readable by someone on the same network or in radio range. The user guide says not to type passwords.
 
 ## iPhone app
 
@@ -188,7 +205,8 @@ graph TD
 
     Remote --> Status[StatusBarView]
     Remote --> Arc[TimerArc + TimerReadout]
-    Remote --> Controls[ArcButton x5 + PointerButton]
+    Remote --> Controls[ArcButton x6 + PointerButton + ScrollButton]
+    Remote --> Keys[KeyPanel + KeyCaptureField]
     Remote --> Settings[RemoteSettingsView]
     Remote --> Tips[RemoteTipsOverlay]
 ```
@@ -199,12 +217,15 @@ graph TD
 
 | Ring | Radius (× unit) | Holds |
 |------|-----------------|-------|
+| Pocket | inner / φ ≈ 0.43 | Scroll (36°), in the notch between Previous and Next |
 | Inner | 0.70 | Previous (23°), Next (49°), Pointer (75°) |
-| Outer | 1.08 | Reset timer (39°), Start/Pause (58°), Settings (77°) |
+| Outer | 1.08 | Reset timer (32°), Start/Pause (47°), Settings (62°), Keyboard (77°) |
 | Timer | outer + (outer − inner) / φ ≈ 1.315 | Timer arc with one tick per minute |
 | Readout | one more golden step out | Time and caption |
 
 `unit` is the screen width, capped at 55% of the height so the arcs fit short screens. Angles are measured at the pivot from the bottom edge. Switching `Handedness` mirrors the pivot to the other corner.
+
+Arrange mode can also hide any button except Settings (the minus badge) and put it back from the Hidden row in the header. Hidden buttons are stored under `arcHiddenButtons`; Reset shows them all again.
 
 Custom button positions are stored normalized (distance from the pivot in units, x across and y up), so a saved layout mirrors with the holding hand and scales to other screen sizes.
 
@@ -220,12 +241,36 @@ Every state change is pushed to `LiveActivityManager`, which updates the `DeckLi
 
 ### Pointer
 
-`PointerController` turns the phone into an air mouse while the pointer button is held.
+`PointerController` moves the Mac's cursor while the pointer button is held. `PointerMode` (a setting) picks what drives it. Both modes send the same `ptr:m:` moves, so the Mac doesn't know which is in use.
+
+Aim (the default) turns the phone into an air mouse:
 
 - A press shorter than 0.18 s is a click. Motion is ignored until the press is clearly a hold, so a click never nudges the cursor.
 - Device motion is sampled at 60 Hz. Horizontal motion is rotation about the world's vertical axis (rotation rate projected onto gravity), so it works whether the phone is held flat or upright. Vertical motion is rotation about the horizontal axis perpendicular to the phone's long edge.
 - Rates are smoothed, passed through a small deadzone to hide tremor, and scaled by `1800 × sensitivity` points per radian.
 - With Spotlight on, `spot:1` is re-sent twice a second as a heartbeat.
+
+Trackpad follows the thumb instead:
+
+- `PointerButton`'s drag gesture keeps reporting after the thumb leaves the button, and `dragChanged` turns each step of travel into a move.
+- The cursor waits for 5 points of travel, so a tap doesn't nudge it. A press that never travels and ends within 0.3 s is a click.
+- Gain is `1.5 × sensitivity`, multiplied by up to 3.5 as thumb speed rises, so slow travel is precise and a quick swipe crosses the Mac's screen.
+- A resting thumb sends nothing, so a 0.5 s timer starts tracking for a still hold and carries the Spotlight heartbeat.
+
+### Scroll
+
+`ScrollController` scrolls the Mac while the scroll button is held and the thumb slides away from it, in either pointer mode. Content follows the thumb. Travel off the main axis by less than half is dropped so a vertical scroll stays vertical, and gain rises with thumb speed like the trackpad's. On the Mac, `PointerService` posts pixel scroll-wheel events at the cursor and carries sub-point remainders.
+
+### Keyboard
+
+`KeyboardController` types on the Mac from the iPhone's own keyboard, so the keypad, dictation and every input language behave as they do elsewhere on the phone.
+
+- `KeyCaptureField` is an invisible `UITextField` that becomes first responder. Autocorrection, auto-capitalization and smart punctuation are off: text is sent as typed.
+- Each change is diffed against `draft`, the text the Mac has been sent since its caret last moved, and goes out as one `edit`: backspace the part that changed, type the new tail. That one path covers plain typing, Hangul composing in place and dictation revising its own words. Changes are held back while there is marked text, so Japanese and Chinese input send committed text only.
+- Backspace with an empty draft still sends a backspace. Return, the panel's keys, a ⌘ shortcut and a pointer click all clear the draft, because the Mac's caret may have moved.
+- ⌘ is sticky for one key. With the Korean keyboard up, 2-Set jamo are mapped back to the Latin letter on the same key, so ⌘ then ㅊ is ⌘C.
+- The remote ignores the keyboard safe area, so the arcs stay where they are and are covered. `KeyPanel` is laid out separately and rides on top of the keyboard: the draft, esc, tab, arrows, ⌘, a second `PointerButton` on the holding-hand side and a dismiss key.
+- The keyboard closes when the app goes to the background, so the Mac gets its input source back.
 
 ### Subscription
 
@@ -251,6 +296,7 @@ stateDiagram-v2
 | Timer | `PresentationTimer` (`ObservableObject`) | App |
 | Subscription | `SubscriptionManager` (`@Observable`) | Environment |
 | Pointer | `PointerController` (`ObservableObject`) | `ArcRemoteView` |
+| Keyboard | `KeyboardController` (`ObservableObject`) | `ArcRemoteView` |
 | Preferences | `@AppStorage` | Per view |
 
 ## Mac app
@@ -263,10 +309,11 @@ stateDiagram-v2
 |------|------|
 | `MacConnectionManager` | Advertising, session, watchdog, Local Network probe, Bluetooth fallback |
 | `BluetoothPeripheralTransport` | Bluetooth LE service the iPhone falls back to |
-| `KeystrokeService` | Key down and key up `CGEvent`s for a `RemoteCommand` |
-| `PointerService` | Mouse-moved and click `CGEvent`s; carries sub-point remainders; keeps the cursor on a display |
+| `KeystrokeService` | Key down and key up `CGEvent`s for a `RemoteCommand`. For a `KeyboardMessage`: backspaces, Unicode text (`keyboardSetUnicodeString`, at most 20 UTF-16 units per event) and ⌘ shortcuts, posted in order on a serial queue |
+| `KeyboardLayoutService` | Holds the Mac on its Latin input source while the iPhone types, so an input method doesn't recompose finished text, and restores it when the keyboard closes or the iPhone disconnects. Finds the key code for a ⌘ shortcut on the current layout |
+| `PointerService` | Mouse-moved, click and scroll-wheel `CGEvent`s; carries sub-point remainders; keeps the cursor on a display |
 | `SpotlightOverlay` | Click-through dimming windows on every display with a hole at the cursor |
-| `PermissionService` | Accessibility status, prompt, polling |
+| `PermissionService` | Accessibility status, prompt, polling. `fixPermission` clears a stale entry left by an older copy (`tccutil reset`) before asking again |
 | `AppRelauncher` | Quits and reopens Deck |
 | `UpdateChecker` | Asks the GitHub releases API for a newer tag at most once a day |
 | `PreferencesManager` | Onboarding state, debug menu, launch at login (`SMAppService`) |
