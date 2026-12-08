@@ -61,14 +61,14 @@ final class KeystrokeService {
                 }
                 self.type(insert)
             }
-        case .key(let key, let command):
+        case .key(let key, let modifiers):
             typingQueue.async {
-                self.sendKeyPress(keyCode: key.keyCode, flags: command ? .maskCommand : [])
+                self.sendKeyPress(keyCode: key.keyCode, flags: modifiers.eventFlags)
             }
-        case .shortcut(let character):
+        case .shortcut(let character, let modifiers):
             guard let keyCode = layoutService.keyCode(for: character) else { break }
             typingQueue.async {
-                self.sendKeyPress(keyCode: keyCode, flags: .maskCommand)
+                self.sendKeyPress(keyCode: keyCode, flags: modifiers.eventFlags)
             }
         }
         return true
@@ -168,5 +168,16 @@ final class KeystrokeService {
 
     func endPresentation() {
         sendCommand(.endPresentation)
+    }
+}
+
+private extension KeyboardMessage.Modifiers {
+    var eventFlags: CGEventFlags {
+        var flags: CGEventFlags = []
+        if contains(.control) { flags.insert(.maskControl) }
+        if contains(.option) { flags.insert(.maskAlternate) }
+        if contains(.shift) { flags.insert(.maskShift) }
+        if contains(.command) { flags.insert(.maskCommand) }
+        return flags
     }
 }

@@ -77,6 +77,8 @@ enum KeyboardMessage: Equatable {
     /// Keys the iPhone keyboard lacks, or that mean "act" rather than "insert"
     enum Key: String, CaseIterable {
         case `return`, tab, escape, delete, left, right, up, down
+        // Added after 2.2.0: an older Mac drops these
+        case forwardDelete = "fwddelete", home, end, pageUp = "pageup", pageDown = "pagedown"
 
         var keyCode: UInt16 {
             switch self {
@@ -88,17 +90,59 @@ enum KeyboardMessage: Equatable {
             case .right: return 124
             case .down: return 125
             case .up: return 126
+            case .forwardDelete: return 117
+            case .home: return 115
+            case .end: return 119
+            case .pageUp: return 116
+            case .pageDown: return 121
             }
         }
     }
 
-    case session(Bool)                       // The iPhone keyboard opened or closed
-    case edit(delete: Int, insert: String)   // Backspace `delete` times, then type `insert`
-    case key(Key, command: Bool)             // One key press, optionally with ⌘
-    case shortcut(Character)                 // ⌘ + a character, e.g. ⌘A
+    /// Modifier keys held with a key press or a shortcut
+    struct Modifiers: OptionSet, Hashable {
+        let rawValue: Int
+
+        static let control = Modifiers(rawValue: 1 << 0)
+        static let option = Modifiers(rawValue: 1 << 1)
+        static let shift = Modifiers(rawValue: 1 << 2)
+        static let command = Modifiers(rawValue: 1 << 3)
+
+        /// Wire marks, in the order they are written. `cmd+` on its own is
+        /// what 2.2.0 sent, so ⌘-only messages still reach an older Mac.
+        fileprivate static let marks: [(modifier: Modifiers, mark: String)] = [
+            (.control, "ctrl+"), (.option, "opt+"), (.shift, "shift+"), (.command, "cmd+")
+        ]
+
+        fileprivate var wirePrefix: String {
+            Self.marks.filter { contains($0.modifier) }.map { $0.mark }.joined()
+        }
+
+        /// Reads marks off the front of `text`, in any order, always leaving
+        /// at least one character: the key name, or the shortcut's character.
+        fileprivate static func parse(_ text: Substring) -> (modifiers: Modifiers, rest: Substring) {
+            var modifiers: Modifiers = []
+            var rest = text
+            var found = true
+            while found {
+                found = false
+                for (modifier, mark) in marks
+                where !modifiers.contains(modifier) && rest.hasPrefix(mark) && rest.count > mark.count {
+                    modifiers.insert(modifier)
+                    rest = rest.dropFirst(mark.count)
+                    found = true
+                }
+            }
+            return (modifiers, rest)
+        }
+    }
+
+    case session(Bool)                              // The iPhone keyboard opened or closed
+    case edit(delete: Int, insert: String)          // Backspace `delete` times, then type `insert`
+    case key(Key, modifiers: Modifiers)             // One key press, e.g. ⇧⇥ or ⌘←
+    case shortcut(Character, modifiers: Modifiers)  // Modifiers + a character, e.g. ⌘A or ⌃C
 
     private static let prefix = "kbd:"
-    private static let commandMark = "cmd+"
 
     var wireString: String {
         switch self {
@@ -106,10 +150,11 @@ enum KeyboardMessage: Equatable {
             return "\(Self.prefix)s:\(on ? 1 : 0)"
         case .edit(let delete, let insert):
             return "\(Self.prefix)e:\(delete):\(insert)"
-        case .key(let key, let command):
-            return "\(Self.prefix)k:\(command ? Self.commandMark : "")\(key.rawValue)"
-        case .shortcut(let character):
-            return "\(Self.prefix)c:\(character)"
+        case .key(let key, let modifiers):
+            return "\(Self.prefix)k:\(modifiers.wirePrefix)\(key.rawValue)"
+        case .shortcut(let character, let modifiers):
+            // A bare character means ⌘, as it did in 2.2.0
+            return "\(Self.prefix)c:\(modifiers == .command ? "" : modifiers.wirePrefix)\(character)"
         }
     }
 
@@ -129,13 +174,13 @@ enum KeyboardMessage: Equatable {
                   let delete = Int(payload[..<colon]), delete >= 0 else { return nil }
             self = .edit(delete: delete, insert: String(payload[payload.index(after: colon)...]))
         case "k":
-            let command = payload.hasPrefix(Self.commandMark)
-            let name = command ? payload.dropFirst(Self.commandMark.count) : payload
+            let (modifiers, name) = Modifiers.parse(payload)
             guard let key = Key(rawValue: String(name)) else { return nil }
-            self = .key(key, command: command)
+            self = .key(key, modifiers: modifiers)
         case "c":
-            guard payload.count == 1, let character = payload.first else { return nil }
-            self = .shortcut(character)
+            let (modifiers, rest) = Modifiers.parse(payload)
+            guard rest.count == 1, let character = rest.first else { return nil }
+            self = .shortcut(character, modifiers: modifiers.isEmpty ? .command : modifiers)
         default:
             return nil
         }

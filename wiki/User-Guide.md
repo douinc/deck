@@ -82,16 +82,19 @@ Put the Mac's cursor over what you want to scroll. Then hold the scroll button a
 Point at a text field, tap the pointer button to click it, then tap the keyboard button and type.
 
 - The iPhone's own keyboard comes up, so you can type, switch languages or tap the microphone to dictate. What you type appears on the Mac as you go.
-- A panel on top of the keyboard shows what you've typed and adds **esc**, **tab**, the arrow keys and **⌘**.
-- Tap **⌘**, then a key, for a shortcut: ⌘ then A selects all, ⌘ then V pastes. ⌘ also works with the arrows, Return and backspace.
-- The panel has its own pointer button, so you can aim and click somewhere else without putting the keyboard away.
+- A line on top of the keyboard shows what you've typed. Under it is a bar of keys the iPhone keyboard doesn't have.
+- **Key strip.** The middle of the bar has **esc**, **tab**, **⌃**, **⌥**, **⇧**, forward delete, **home**, **end**, **pgup** and **pgdn**. Slide it sideways to reach the ones that don't fit.
+- **Arrow pad.** Hold the round pad and slide your thumb towards an arrow. That arrow key goes to the Mac and repeats until you lift or come back to the middle. Slide round to another side to change direction.
+- **Shortcuts.** Tap **⌘**, then a key: ⌘ then A selects all, ⌘ then V pastes. ⌃, ⌥ and ⇧ work the same way and can be combined, so ⌘ ⇧ then Z is redo. A modifier lasts for one key, or for as long as you hold the arrow pad: ⇧ then a held arrow selects text.
+- **Message box.** Tap the pencil key to write on the phone first. Here you can move the caret, paste and use autocorrection, because nothing reaches the Mac until you tap send or Return. With the box empty, Return and backspace go straight to the Mac. Tap the pencil again, or pull the box down by its handle, to go back to typing as you go.
+- The pointer button sits beside the line of text, so you can aim and click somewhere else without putting the keyboard away.
 - Tap the keyboard-down key, or anywhere above the panel, to go back to the remote.
 
 While the keyboard is open, the Mac switches to its Latin input source (ABC, U.S. and so on) and switches back when you close it. Pick the language on the iPhone's keyboard instead.
 
 Typed text is not guaranteed to be encrypted on its way to the Mac. Don't type passwords or other secrets on a network you don't trust.
 
-The keyboard needs Deck 2.2 or later on the Mac.
+The keyboard needs Deck 2.2 or later on the Mac. ⌃, ⌥, ⇧, forward delete, home, end, pgup and pgdn need a Mac app newer than 2.2.0; an older one ignores them.
 
 ### Arranging buttons
 
