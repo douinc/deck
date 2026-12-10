@@ -77,6 +77,16 @@ Spotlight lifts when you release the pointer button, and by itself about 2 secon
 
 Turn on **Spotlight** in the iPhone's settings under Pointer. It is off by default.
 
+### The cursor doesn't snap to buttons
+
+- Turn on **Snap to Buttons** in the iPhone's settings under Pointer, and update Deck on the Mac: an older Mac app ignores the setting.
+- Snapping only sees what the frontmost app reports to macOS accessibility. Slides in a slideshow, canvases, the Dock, and pop-up and context menus are not covered, and some Chromium-based apps report nothing until an assistive app has asked them to.
+- After the window changes or scrolls, targets take up to half a second to catch up.
+
+### The cursor sticks where I don't want it
+
+Keep moving and it comes free. To point freely at text or a slide, turn off **Snap to Buttons**.
+
 ## Keyboard
 
 ### Nothing appears on the Mac

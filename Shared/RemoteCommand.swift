@@ -35,6 +35,7 @@ enum PointerMessage: Equatable {
     case click                          // Left click at the current cursor position
     case scroll(dx: Double, dy: Double) // Move the content under the cursor by this many points (y grows downward)
     case spotlight(Bool)                // Dim the Mac's screen around the cursor; re-sent as a heartbeat while on
+    case snap(Bool)                     // Pull the cursor toward nearby clickable elements; sent as each hold begins
 
     private static let prefix = "ptr:"
 
@@ -48,6 +49,8 @@ enum PointerMessage: Equatable {
             return String(format: "\(Self.prefix)sc:%.1f,%.1f", dx, dy)
         case .spotlight(let on):
             return "\(Self.prefix)spot:\(on ? 1 : 0)"
+        case .snap(let on):
+            return "\(Self.prefix)snap:\(on ? 1 : 0)"
         }
     }
 
@@ -60,6 +63,10 @@ enum PointerMessage: Equatable {
         }
         if body == "spot:1" || body == "spot:0" {
             self = .spotlight(body == "spot:1")
+            return
+        }
+        if body == "snap:1" || body == "snap:0" {
+            self = .snap(body == "snap:1")
             return
         }
         let isScroll = body.hasPrefix("sc:")

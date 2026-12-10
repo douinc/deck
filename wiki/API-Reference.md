@@ -39,8 +39,9 @@ enum PointerMessage: Equatable {
     case click                          // Left click at the cursor
     case scroll(dx: Double, dy: Double) // Move the content under the cursor; y grows downward
     case spotlight(Bool)                // Dim the Mac's screen around the cursor
+    case snap(Bool)                     // Pull the cursor toward nearby clickable elements
 
-    var wireString: String { ... }      // "ptr:m:4.2,-1.0", "ptr:click", "ptr:sc:0.0,-24.0", "ptr:spot:1"
+    var wireString: String { ... }      // "ptr:m:4.2,-1.0", "ptr:click", "ptr:sc:0.0,-24.0", "ptr:spot:1", "ptr:snap:1"
     init?(wireString: String)
 }
 ```
@@ -386,6 +387,14 @@ final class SpotlightOverlay {
     func keepAlive()
 }
 
+final class PointerSnapService {
+    static let shared: PointerSnapService
+    var isEnabled: Bool { get }
+    func setEnabled(_ on: Bool)
+    func invalidate()                        // Rescan on the next move
+    func pull(_ point: CGPoint) -> CGPoint   // Where to draw the cursor for a free position
+}
+
 final class PermissionService: ObservableObject {
     static let shared: PermissionService
     @Published private(set) var hasAccessibilityPermission: Bool
@@ -511,6 +520,7 @@ class ExtendedSessionManager: NSObject, ObservableObject, WKExtendedRuntimeSessi
 | `nextButtonClicks` | Bool | Next sends a left click |
 | `pointerSensitivity` | Double | 0.4 to 2.5, default 1.0 |
 | `pointerSpotlight` | Bool | Spotlight while the pointer is held |
+| `pointerSnap` | Bool | Snap to Buttons |
 | `pointerMode` | String | `aim` (default) or `trackpad` |
 | `arcHiddenButtons` | [String] | Buttons hidden in Arrange mode |
 | `DeckCachedPeerIDData`, `DeckCachedPeerIDName` | Data, String | Persistent `MCPeerID` |

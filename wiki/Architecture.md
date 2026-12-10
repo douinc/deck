@@ -26,6 +26,7 @@ flowchart TB
         KS[KeystrokeService]
         PS[PointerService]
         SO[SpotlightOverlay]
+        Snap[PointerSnapService]
         Perm[PermissionService]
     end
 
@@ -167,6 +168,7 @@ The current remote only sends `next`, `previous` and `keepalive`. `start`, `end`
 | `ptr:click` | Left click at the cursor | `.reliable` |
 | `ptr:sc:<dx>,<dy>` | Scroll so the content under the cursor moves by this many points, y growing downward | `.reliable` |
 | `ptr:spot:1` / `ptr:spot:0` | Spotlight on / off | `.reliable` |
+| `ptr:snap:1` / `ptr:snap:0` | Snap to Buttons on / off, sent as each hold begins | `.reliable` |
 
 A Mac build that predates the pointer fails to decode these as a `RemoteCommand` and drops them, so a new iPhone build still works with an old Mac, minus the pointer.
 
@@ -252,6 +254,8 @@ Aim (the default) turns the phone into an air mouse:
 - Rates are smoothed, passed through a small deadzone to hide tremor, and scaled by `1800 × sensitivity` points per radian.
 - With Spotlight on, `spot:1` is re-sent twice a second as a heartbeat.
 
+Either mode sends `ptr:snap:1` or `ptr:snap:0` when tracking begins, from the Snap to Buttons setting. The snapping itself happens on the Mac.
+
 Trackpad follows the thumb instead:
 
 - `PointerButton`'s drag gesture keeps reporting after the thumb leaves the button, and `dragChanged` turns each step of travel into a move.
@@ -317,6 +321,7 @@ stateDiagram-v2
 | `KeyboardLayoutService` | Holds the Mac on its Latin input source while the iPhone types, so an input method doesn't recompose finished text, and restores it when the keyboard closes or the iPhone disconnects. Finds the key code for a ⌘ shortcut on the current layout |
 | `PointerService` | Mouse-moved, click and scroll-wheel `CGEvent`s; carries sub-point remainders; keeps the cursor on a display |
 | `SpotlightOverlay` | Click-through dimming windows on every display with a hole at the cursor |
+| `PointerSnapService` | Caches the frames of the frontmost window's clickable elements from the Accessibility API and bends a cursor position toward the nearest |
 | `PermissionService` | Accessibility status, prompt, polling. `fixPermission` clears a stale entry left by an older copy (`tccutil reset`) before asking again |
 | `AppRelauncher` | Quits and reopens Deck |
 | `UpdateChecker` | Asks the GitHub releases API for a newer tag at most once a day |
@@ -336,6 +341,14 @@ stateDiagram-v2
 Key and mouse events are posted to `.cghidEventTap` from a `.hidSystemState` source, so they reach whichever app is frontmost. Both need Accessibility permission. The Spotlight overlay does not: "off" must always get through.
 
 `SpotlightOverlay` builds one borderless window per screen at the shielding window level, so it sits above full-screen slideshows. The dim is 65% black with a hole 13% of the display height in radius, redrawn at 60 Hz. If no pointer traffic arrives for 2 seconds it hides itself, so a dropped connection cannot leave the screen dimmed.
+
+### Snap to Buttons
+
+With snapping on, `PointerService` adds the iPhone's deltas to a free position rather than to the cursor, and draws the cursor at `PointerSnapService.pull(freePosition)`. The pull is a pure function of the free position: full strength on an element, fading to nothing 28 points outside it. The free position keeps travelling while the cursor is held, so enough motion always carries it off, and nothing jumps. An element up to 28 points across holds the cursor at its centre; a bigger one only keeps it 14 points off its edges. The free position restarts from the cursor at each hold and after a second without moves.
+
+Targets come from the frontmost app's focused window and menu bar, read with `AXUIElementCopyMultipleAttributeValues` on a background queue: buttons, links, checkboxes, radio buttons, pop-up buttons, menu items and text fields that are enabled and on screen. While a menu-bar menu is open, its items are the only targets. A scan runs at most every 0.4 s while the cursor moves, straight after a click or scroll, and stops after 0.4 s or 4000 elements. Targets older than 2 s are ignored. `AXManualAccessibility` is set on each app once so Electron apps build their tree.
+
+Not covered: content an app draws itself without accessibility (slides in a slideshow, canvases), the Dock, other apps' windows, and pop-up and context menus.
 
 ## Apple Watch app
 

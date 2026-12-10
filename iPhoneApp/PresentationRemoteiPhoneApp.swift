@@ -688,6 +688,7 @@ struct RemoteSettingsView: View {
     @AppStorage(Handedness.storageKey) private var hand: Handedness = .right
     @AppStorage(PointerController.sensitivityKey) private var pointerSensitivity = 1.0
     @AppStorage(PointerController.spotlightKey) private var pointerSpotlight = false
+    @AppStorage(PointerController.snapKey) private var pointerSnap = false
     @AppStorage(PointerMode.storageKey) private var pointerMode: PointerMode = .aim
     @AppStorage(ArcRemoteView.nextClicksKey) private var nextClicks = false
     @Environment(\.dismiss) var dismiss
@@ -727,6 +728,7 @@ struct RemoteSettingsView: View {
                     }
                     .pickerStyle(.segmented)
                     Toggle("Spotlight", isOn: $pointerSpotlight)
+                    Toggle("Snap to Buttons", isOn: $pointerSnap)
                     Slider(value: $pointerSensitivity, in: 0.4...2.5) {
                         Text("Pointer Speed")
                     } minimumValueLabel: {
@@ -738,8 +740,8 @@ struct RemoteSettingsView: View {
                     Text("Pointer")
                 } footer: {
                     Text(pointerMode == .aim
-                         ? "Hold the pointer button and aim the phone to move the Mac cursor. Tap it to click. Spotlight dims the Mac's screen around the cursor while you hold."
-                         : "Hold the pointer button and slide your thumb across the screen to move the Mac cursor, like a trackpad. Tap it to click. Spotlight dims the Mac's screen around the cursor while you hold.")
+                         ? "Hold the pointer button and aim the phone to move the Mac cursor. Tap it to click. Spotlight dims the Mac's screen around the cursor while you hold. Snap to Buttons pulls the cursor onto nearby buttons and links; keep moving to pull away."
+                         : "Hold the pointer button and slide your thumb across the screen to move the Mac cursor, like a trackpad. Tap it to click. Spotlight dims the Mac's screen around the cursor while you hold. Snap to Buttons pulls the cursor onto nearby buttons and links; keep moving to pull away.")
                 }
 
                 // Keyboard bar

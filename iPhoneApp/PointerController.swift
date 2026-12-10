@@ -30,6 +30,8 @@ final class PointerController: ObservableObject {
     static let sensitivityKey = "pointerSensitivity"
     /// When on, holding the button also spotlights the cursor on the Mac
     static let spotlightKey = "pointerSpotlight"
+    /// When on, the Mac pulls the cursor toward nearby buttons and links
+    static let snapKey = "pointerSnap"
 
     // MARK: - Tuning
     private let updateInterval: TimeInterval = 1.0 / 60.0
@@ -50,6 +52,7 @@ final class PointerController: ObservableObject {
     private var pressStart: Date?
     private var tracking = false
     private var spotlight = false
+    private var snap = false
     private var framesSinceSpotlightPing = 0
     private var gain: Double = 1800
     private var mode: PointerMode = .aim
@@ -77,6 +80,7 @@ final class PointerController: ObservableObject {
         sensitivity = stored > 0 ? stored : 1.0
         gain = baseGain * sensitivity
         spotlight = defaults.bool(forKey: Self.spotlightKey)
+        snap = defaults.bool(forKey: Self.snapKey)
         mode = PointerMode(rawValue: defaults.string(forKey: PointerMode.storageKey) ?? "") ?? .aim
         lastTranslation = .zero
         lastDragTime = nil
@@ -120,6 +124,9 @@ final class PointerController: ObservableObject {
         tracking = true
         framesSinceSpotlightPing = 0
         engageHaptic.impactOccurred()
+        // Every hold says which it wants, so turning the setting off reaches
+        // the Mac too, and a Mac that just reconnected learns it.
+        send?(.snap(snap))
         if spotlight { send?(.spotlight(true)) }
     }
 

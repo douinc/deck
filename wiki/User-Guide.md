@@ -69,6 +69,7 @@ The pointer has two modes, chosen under Settings → Pointer.
 - **Trackpad**: **hold** the pointer button and slide your thumb across the screen. The cursor follows your thumb; a quick swipe carries it further than a slow one. The phone can stay still, which suits a lectern or a table.
 - **Tap** the pointer button to left-click where the cursor is.
 - **Spotlight** (Settings → Pointer) dims the Mac's screen around the cursor while you hold the button. It covers every display and lifts when you let go.
+- **Snap to Buttons** (Settings → Pointer) pulls the cursor onto nearby buttons, links and menu items in the Mac's frontmost window, so small targets are easier to hit. Keep moving to pull away. It is off by default and needs the latest Deck on the Mac.
 - **Pointer Speed** (Settings → Pointer) makes the cursor travel less or more for the same movement.
 
 The pointer needs Deck 2.0 or later on the Mac.
@@ -113,6 +114,7 @@ Your layout is saved and mirrors itself when you switch holding hand. Arranging 
 | **Next Button Left-Clicks** | Next sends a left click at the Mac's cursor instead of the right arrow key. For slides and apps that advance on click. |
 | **Pointer Mode** | Aim moves the cursor by pointing the phone; Trackpad moves it by sliding your thumb |
 | **Spotlight** | Dim the Mac's screen around the cursor while the pointer button is held |
+| **Snap to Buttons** | Pull the cursor onto nearby buttons and links on the Mac |
 | **Pointer Speed** | Cursor travel per movement |
 | **Haptic Alerts** | Turn timer buzzes on or off |
 | **Interval** | How often the regular pulse fires |
