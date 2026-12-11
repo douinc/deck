@@ -152,7 +152,15 @@ The landing page, the App Store panels and the film share one look: Archivo set 
 
 The site is static and served from the repository root; `CNAME` maps it to `deck.dou.so`.
 
-Render the App Store panels (needs Google Chrome and ImageMagick):
+When the remote's layout changes, recapture the screens the panels show (needs an iPhone Pro Max simulator; set `DEVICE` to use another 1320 × 2868 one):
+
+```bash
+marketing/appstore/capture.sh
+```
+
+It builds with `SCREENSHOT_MODE`, sets the status bar to 09:41, and launches the remote once per state with the debug launch arguments `-previewRemote`, `-previewMacName`, `-previewRunning`, `-previewLimit`, `-previewElapsed`, `-previewPointer` and `-previewArranging`, on the default layout.
+
+Then render the App Store panels (needs Google Chrome and ImageMagick):
 
 ```bash
 marketing/appstore/render.sh

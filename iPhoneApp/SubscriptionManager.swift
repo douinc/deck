@@ -12,6 +12,14 @@ final class SubscriptionManager {
     private(set) var status: AppSubscriptionStatus = .notDetermined
     private(set) var productLoadFailed = false
 
+    private static var isScreenshotMode: Bool {
+        #if SCREENSHOT_MODE
+        true
+        #else
+        false
+        #endif
+    }
+
     private var transactionListener: Task<Void, Never>?
     private let trialTracker = TrialTracker()
 
@@ -95,6 +103,10 @@ final class SubscriptionManager {
 
     /// Update the current subscription status by checking entitlements and trial
     func updateSubscriptionStatus() async {
+        // Screenshot builds stay subscribed: without this, the refresh that runs
+        // when the app becomes active puts the trial banner back.
+        guard !Self.isScreenshotMode else { return }
+
         // First, try using the subscription status API for more reliable checking
         if let product = yearlyProduct {
             do {

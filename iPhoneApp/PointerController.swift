@@ -116,6 +116,13 @@ final class PointerController: ObservableObject {
         stopTracking()
     }
 
+    #if DEBUG
+    /// Shows the button as held, with no motion tracking, for still captures
+    func previewHold() {
+        isActive = true
+    }
+    #endif
+
     private func beginTracking() {
         tracking = true
         framesSinceSpotlightPing = 0

@@ -299,8 +299,17 @@ struct ArcRemoteView: View {
                 timer.elapsedTime = defaults.double(forKey: "previewElapsed")
             }
             // `-previewTyping` opens with the keyboard up
-            if ProcessInfo.processInfo.arguments.contains("-previewTyping") {
+            let arguments = ProcessInfo.processInfo.arguments
+            if arguments.contains("-previewTyping") {
                 keyboard.open()
+            }
+            // `-previewRunning` shows the timer as running without it ticking, and
+            // `-previewPointer` the pointer as held: still frames for marketing/appstore/capture.sh
+            if arguments.contains("-previewRunning") {
+                timer.isRunning = true
+            }
+            if arguments.contains("-previewPointer") {
+                pointer.previewHold()
             }
             #endif
         }
@@ -323,7 +332,7 @@ struct ArcRemoteView: View {
     private var remote: some View {
         VStack(spacing: 0) {
             StatusBarView(
-                macName: connectionManager.connectedMacName ?? "Connected",
+                macName: Self.previewMacName ?? connectionManager.connectedMacName ?? "Connected",
                 onDisconnect: { showDisconnectConfirm = true }
             )
 
@@ -461,6 +470,15 @@ struct ArcRemoteView: View {
     }
 
     // MARK: - Arranging
+
+    /// Debug builds can name the Mac they pretend to control (`-previewMacName <name>`)
+    private static var previewMacName: String? {
+        #if DEBUG
+        UserDefaults.standard.string(forKey: "previewMacName")
+        #else
+        nil
+        #endif
+    }
 
     /// Debug builds can open straight into arrange mode (`-previewArranging`)
     private static var previewArranging: Bool {
