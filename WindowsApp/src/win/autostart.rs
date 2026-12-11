@@ -6,7 +6,7 @@
 //!   Writes to `HKCU` from a packaged app land in a private per-app copy of
 //!   the registry, so the Run key would silently do nothing there.
 
-use windows::core::{w, HSTRING, PCWSTR, PWSTR};
+use windows::core::{w, HSTRING, PCWSTR};
 use windows::ApplicationModel::{StartupTask, StartupTaskState};
 use windows::Win32::Foundation::APPMODEL_ERROR_NO_PACKAGE;
 use windows::Win32::Storage::Packaging::Appx::GetCurrentPackageFullName;
@@ -31,7 +31,7 @@ pub enum AutostartError {
 /// True when this copy of Deck runs from an MSIX package (the Microsoft Store build).
 pub fn is_packaged() -> bool {
     let mut length = 0u32;
-    let result = unsafe { GetCurrentPackageFullName(&mut length, PWSTR::null()) };
+    let result = unsafe { GetCurrentPackageFullName(&mut length, None) };
     result != APPMODEL_ERROR_NO_PACKAGE
 }
 
