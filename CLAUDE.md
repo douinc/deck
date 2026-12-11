@@ -6,6 +6,10 @@ This is a SwiftUI-based presentation remote system with three apps:
 - Mac App (`Deck` v2.3.0): Menu bar app that receives commands and sends keystrokes to presentation software
 - iPhone App (`Deck` v2.3.0): Remote control with vertical slide navigation and presentation timer
 - Apple Watch App (`DeckWatch` v2.3.0): Companion watch app with gesture-based slide control using double tap motion for next slide
+- Android App (`Deck`, `AndroidApp/`): Remote control, Kotlin + Jetpack Compose, Bluetooth LE only
+- Windows App (`Deck.exe`, `WindowsApp/`): Tray app receiver, Rust (`windows` crate), Bluetooth LE only
+
+Any remote (iPhone, Android) works with any receiver (Mac, Windows): they share one wire protocol, specified in `wiki/Protocol.md`. Change the protocol there and in `Shared/RemoteCommand.swift` together, and keep the Kotlin (`AndroidApp/app/src/main/java/com/dou/deck/protocol/`) and Rust (`WindowsApp/src/protocol.rs`, `keymap.rs`) ports in step.
 
 ## Tech Stack
 
@@ -27,6 +31,8 @@ deck/
 ├── MacApp/              # macOS menu bar receiver app
 ├── iPhoneApp/           # iOS remote control app
 ├── WatchApp/            # Apple Watch companion app
+├── AndroidApp/          # Android remote (Gradle, Kotlin, Compose)
+├── WindowsApp/          # Windows receiver (Cargo, Rust)
 ├── Shared/              # Shared code (RemoteCommand.swift)
 ├── wiki/                # GitHub wiki documentation
 ├── public/              # Logos, web captures and README images
