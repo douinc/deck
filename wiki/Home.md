@@ -21,9 +21,9 @@ Deck turns an iPhone and Apple Watch into a presentation remote for a Mac. This 
 
 | App | Platform | Version | Role |
 |-----|----------|---------|------|
-| Deck | iOS 18+ | 2.2.0 | The remote: slide control, pointer, timer |
-| DeckWatch | watchOS 10+ | 2.2.0 | Wrist control, relayed through the iPhone |
-| Deck | macOS 14+ | 2.2.0 | Menu bar receiver that presses keys and moves the cursor |
+| Deck | iOS 18+ | 2.3.0 | The remote: slide control, pointer, timer |
+| DeckWatch | watchOS 10+ | 2.3.0 | Wrist control, relayed through the iPhone |
+| Deck | macOS 14+ | 2.3.0 | Menu bar receiver that presses keys and moves the cursor |
 
 ```mermaid
 graph LR
