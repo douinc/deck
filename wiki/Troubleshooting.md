@@ -75,7 +75,7 @@ Spotlight lifts when you release the pointer button, and by itself about 2 secon
 
 ### No dimming when I hold the pointer
 
-Turn on **Spotlight** in the iPhone's settings under Pointer. It is off by default.
+Check that **Spotlight** is on in Deck's settings under Pointer. It is on by default.
 
 ### The cursor doesn't snap to buttons
 

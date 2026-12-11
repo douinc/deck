@@ -133,7 +133,7 @@ brew trust douinc/tap
 
 ### Pointer, scroll and layout (iPhone)
 - Pointer has two modes (`PointerMode`, Settings → Pointer): Aim uses CoreMotion, Trackpad follows the thumb sliding away from the held pointer button. Both send `ptr:m:` moves
-- Snap to Buttons (`pointerSnap`, off by default): the iPhone sends `ptr:snap:` as each hold begins; on the Mac `PointerSnapService` caches clickable-element frames from the Accessibility API and `PointerService.moveSnapped` pulls the cursor toward the nearest
+- Snap to Buttons (`pointerSnap`, on by default, like Spotlight `pointerSpotlight`): the iPhone sends `ptr:snap:` as each hold begins; on the Mac `PointerSnapService` caches clickable-element frames from the Accessibility API and `PointerService.moveSnapped` pulls the cursor toward the nearest
 - Scroll button (`ScrollController`): hold and slide, sends `ptr:sc:`; `PointerService` posts scroll-wheel events
 - Arrange mode can hide any button except Settings (`arcHiddenButtons`) and re-add it from the Hidden row
 
