@@ -389,6 +389,9 @@ struct KeyPanel: View {
     @ObservedObject var pointer: PointerController
     let hand: Handedness
 
+    /// Which keys the strip shows, in order (see `StripKey`)
+    @AppStorage(StripKey.storageKey) private var stripKeys = StripKey.defaultStored
+
     static let barHeight: CGFloat = 46
 
     var body: some View {
@@ -524,35 +527,31 @@ struct KeyPanel: View {
         .keyGlass(Capsule())
     }
 
+    @ViewBuilder
     private var keyStrip: some View {
+        let keys = StripKey.decode(stripKeys)
+        if keys.isEmpty {
+            // Every key taken out: keep the other two groups at the ends
+            Spacer(minLength: 0)
+        } else {
+            stripScroller(keys)
+        }
+    }
+
+    private func stripScroller(_ keys: [StripKey]) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 0) {
-                BarKey(label: "Escape") { keyboard.press(.escape) } content: { Text("esc") }
-                BarKey(label: "Tab") { keyboard.press(.tab) } content: {
-                    Image(systemName: "arrow.right.to.line")
+                ForEach(keys) { key in
+                    BarKey(label: key.label, lit: key.modifier.map { keyboard.armed.contains($0) } ?? false) {
+                        if let modifier = key.modifier {
+                            keyboard.toggle(modifier)
+                        } else if let pressed = key.key {
+                            keyboard.press(pressed)
+                        }
+                    } content: {
+                        key.face
+                    }
                 }
-                BarKey(label: "Control", lit: keyboard.armed.contains(.control)) {
-                    keyboard.toggle(.control)
-                } content: {
-                    Image(systemName: "control")
-                }
-                BarKey(label: "Option", lit: keyboard.armed.contains(.option)) {
-                    keyboard.toggle(.option)
-                } content: {
-                    Image(systemName: "option")
-                }
-                BarKey(label: "Shift", lit: keyboard.armed.contains(.shift)) {
-                    keyboard.toggle(.shift)
-                } content: {
-                    Image(systemName: "shift")
-                }
-                BarKey(label: "Forward delete") { keyboard.press(.forwardDelete) } content: {
-                    Image(systemName: "delete.forward")
-                }
-                BarKey(label: "Home") { keyboard.press(.home) } content: { Text("home") }
-                BarKey(label: "End") { keyboard.press(.end) } content: { Text("end") }
-                BarKey(label: "Page up") { keyboard.press(.pageUp) } content: { Text("pgup") }
-                BarKey(label: "Page down") { keyboard.press(.pageDown) } content: { Text("pgdn") }
             }
             .padding(.horizontal, 8)
         }
@@ -588,6 +587,160 @@ struct KeyPanel: View {
     private var dismissKey: some View {
         BarKey(label: "Hide keyboard") { keyboard.close() } content: {
             Image(systemName: "keyboard.chevron.compact.down")
+        }
+    }
+}
+
+// MARK: - Strip Keys
+/// A key the presenter can put in the scrolling strip of the keyboard bar.
+/// The choice and order are saved as a comma-separated list of raw values.
+enum StripKey: String, CaseIterable, Identifiable {
+    case escape, tab, control, option, shift, forwardDelete, home, end, pageUp, pageDown
+
+    static let storageKey = "keyboardStripKeys"
+    static let defaultStored = encode(allCases)
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .escape: return "Escape"
+        case .tab: return "Tab"
+        case .control: return "Control"
+        case .option: return "Option"
+        case .shift: return "Shift"
+        case .forwardDelete: return "Forward Delete"
+        case .home: return "Home"
+        case .end: return "End"
+        case .pageUp: return "Page Up"
+        case .pageDown: return "Page Down"
+        }
+    }
+
+    /// Held for the next key rather than sent on its own
+    var modifier: KeyboardMessage.Modifiers? {
+        switch self {
+        case .control: return .control
+        case .option: return .option
+        case .shift: return .shift
+        default: return nil
+        }
+    }
+
+    var key: KeyboardMessage.Key? {
+        switch self {
+        case .escape: return .escape
+        case .tab: return .tab
+        case .forwardDelete: return .forwardDelete
+        case .home: return .home
+        case .end: return .end
+        case .pageUp: return .pageUp
+        case .pageDown: return .pageDown
+        case .control, .option, .shift: return nil
+        }
+    }
+
+    @ViewBuilder var face: some View {
+        switch self {
+        case .escape: Text("esc")
+        case .tab: Image(systemName: "arrow.right.to.line")
+        case .control: Image(systemName: "control")
+        case .option: Image(systemName: "option")
+        case .shift: Image(systemName: "shift")
+        case .forwardDelete: Image(systemName: "delete.forward")
+        case .home: Text("home")
+        case .end: Text("end")
+        case .pageUp: Text("pgup")
+        case .pageDown: Text("pgdn")
+        }
+    }
+
+    static func decode(_ stored: String) -> [StripKey] {
+        var seen = Set<StripKey>()
+        return stored.split(separator: ",")
+            .compactMap { StripKey(rawValue: String($0)) }
+            .filter { seen.insert($0).inserted }
+    }
+
+    static func encode(_ keys: [StripKey]) -> String {
+        keys.map(\.rawValue).joined(separator: ",")
+    }
+}
+
+/// Settings screen for the strip: pick the keys and drag them into order
+struct StripKeyEditor: View {
+    @AppStorage(StripKey.storageKey) private var stored = StripKey.defaultStored
+
+    private var keys: [StripKey] { StripKey.decode(stored) }
+    private var unused: [StripKey] { StripKey.allCases.filter { !keys.contains($0) } }
+
+    var body: some View {
+        List {
+            Section {
+                if keys.isEmpty {
+                    Text("No keys. Add some below.")
+                        .foregroundStyle(.secondary)
+                }
+                ForEach(keys) { key in
+                    row(key)
+                }
+                .onMove { from, to in
+                    var next = keys
+                    next.move(fromOffsets: from, toOffset: to)
+                    stored = StripKey.encode(next)
+                }
+                .onDelete { offsets in
+                    var next = keys
+                    next.remove(atOffsets: offsets)
+                    stored = StripKey.encode(next)
+                }
+            } header: {
+                Text("In the Bar")
+            } footer: {
+                Text("Drag to change the order. Keys run left to right in the strip above the keyboard.")
+            }
+
+            if !unused.isEmpty {
+                Section("More Keys") {
+                    ForEach(unused) { key in
+                        Button {
+                            stored = StripKey.encode(keys + [key])
+                        } label: {
+                            HStack(spacing: 12) {
+                                Image(systemName: "plus.circle.fill")
+                                    .symbolRenderingMode(.palette)
+                                    .foregroundStyle(.white, .green)
+                                    .font(.system(size: 20))
+                                row(key)
+                            }
+                        }
+                        .accessibilityLabel("Add \(key.label)")
+                    }
+                }
+            }
+
+            Section {
+                Button("Reset to Default") {
+                    stored = StripKey.defaultStored
+                }
+                .disabled(stored == StripKey.defaultStored)
+            }
+        }
+        .environment(\.editMode, .constant(.active))
+        .navigationTitle("Keyboard Bar")
+        .navigationBarTitleDisplayMode(.inline)
+        .animation(.default, value: stored)
+    }
+
+    private func row(_ key: StripKey) -> some View {
+        HStack(spacing: 12) {
+            key.face
+                .font(.system(size: 15, weight: .medium, design: .rounded))
+                .foregroundStyle(.white)
+                .frame(width: 48, height: 30)
+                .background(Capsule().fill(.white.opacity(0.12)))
+            Text(key.label)
+                .foregroundStyle(.primary)
         }
     }
 }

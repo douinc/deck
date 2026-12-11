@@ -83,7 +83,7 @@ Point at a text field, tap the pointer button to click it, then tap the keyboard
 
 - The iPhone's own keyboard comes up, so you can type, switch languages or tap the microphone to dictate. What you type appears on the Mac as you go.
 - A line on top of the keyboard shows what you've typed. Under it is a bar of keys the iPhone keyboard doesn't have.
-- **Key strip.** The middle of the bar has **esc**, **tab**, **⌃**, **⌥**, **⇧**, forward delete, **home**, **end**, **pgup** and **pgdn**. Slide it sideways to reach the ones that don't fit.
+- **Key strip.** The middle of the bar has **esc**, **tab**, **⌃**, **⌥**, **⇧**, forward delete, **home**, **end**, **pgup** and **pgdn**. Slide it sideways to reach the ones that don't fit. To choose which keys appear and in what order, go to **Settings → Keyboard Bar**: drag to reorder, swipe or tap ⊖ to remove, tap ⊕ to add one back.
 - **Arrow pad.** Hold the round pad and slide your thumb towards an arrow. That arrow key goes to the Mac and repeats until you lift or come back to the middle. Slide round to another side to change direction.
 - **Shortcuts.** Tap **⌘**, then a key: ⌘ then A selects all, ⌘ then V pastes. ⌃, ⌥ and ⇧ work the same way and can be combined, so ⌘ ⇧ then Z is redo. A modifier lasts for one key, or for as long as you hold the arrow pad: ⇧ then a held arrow selects text.
 - **Message box.** Tap the pencil key to write on the phone first. Here you can move the caret, paste and use autocorrection, because nothing reaches the Mac until you tap send or Return. With the box empty, Return and backspace go straight to the Mac. Tap the pencil again, or pull the box down by its handle, to go back to typing as you go.
