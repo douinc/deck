@@ -1,0 +1,354 @@
+//! Applies decoded messages as keyboard and mouse input, on one worker
+//! thread in arrival order. The Windows side of `KeystrokeService.swift`
+//! and `PointerService.swift`.
+//!
+//! `SendInput` can't reach windows of elevated (administrator) apps unless
+//! Deck itself runs elevated (UIPI); the input is silently dropped there,
+//! as it is on the secure desktop (UAC prompts, the lock screen).
+
+use std::sync::mpsc::{channel, Receiver, Sender};
+use std::sync::Arc;
+use std::thread::{self, JoinHandle};
+use std::time::Duration;
+
+use windows::Win32::Foundation::POINT;
+use windows::Win32::Graphics::Gdi::{
+    GetMonitorInfoW, MonitorFromPoint, MONITORINFO, MONITOR_DEFAULTTONEAREST, MONITOR_DEFAULTTONULL,
+};
+use windows::Win32::UI::HiDpi::{GetDpiForMonitor, MDT_EFFECTIVE_DPI};
+use windows::Win32::UI::Input::KeyboardAndMouse::{
+    GetKeyboardLayout, MapVirtualKeyW, SendInput, VkKeyScanExW, INPUT, INPUT_0, INPUT_KEYBOARD, INPUT_MOUSE,
+    KEYBDINPUT, KEYBD_EVENT_FLAGS, KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP, KEYEVENTF_UNICODE, MAPVK_VK_TO_VSC,
+    MOUSEEVENTF_ABSOLUTE, MOUSEEVENTF_HWHEEL, MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_LEFTUP, MOUSEEVENTF_MOVE,
+    MOUSEEVENTF_RIGHTDOWN, MOUSEEVENTF_RIGHTUP, MOUSEEVENTF_VIRTUALDESK, MOUSEEVENTF_WHEEL, MOUSEINPUT,
+    MOUSE_EVENT_FLAGS, VIRTUAL_KEY,
+};
+use windows::Win32::UI::WindowsAndMessaging::{
+    GetCursorPos, GetForegroundWindow, GetSystemMetrics, GetWindowThreadProcessId, SetCursorPos, SM_CXVIRTUALSCREEN,
+    SM_CYVIRTUALSCREEN, SM_SWAPBUTTON, SM_XVIRTUALSCREEN, SM_YVIRTUALSCREEN,
+};
+
+use super::ime::ImeGuard;
+use super::spotlight::SpotlightLink;
+use super::{lock, Shared};
+use crate::keymap::{self, plan_text, Stroke, TypePiece, WinMods};
+use crate::motion::{self, Accumulator, Rect};
+use crate::protocol::{KeyboardMessage, Message, PointerMessage, SlideCommand, MAX_DELETE};
+
+/// Key hold for commands and shortcuts.
+const KEY_HOLD: Duration = Duration::from_millis(10);
+/// Key hold while typing: typing doesn't need the full 10 ms.
+const TYPING_HOLD: Duration = Duration::from_millis(3);
+/// Mouse button hold for a click.
+const CLICK_HOLD: Duration = Duration::from_millis(10);
+
+pub enum Job {
+    Apply(Message),
+    /// Every remote is gone: give the IME back.
+    AllDisconnected,
+    Quit,
+}
+
+pub fn spawn(shared: Arc<Shared>, spotlight: SpotlightLink) -> (Sender<Job>, JoinHandle<()>) {
+    let (tx, rx) = channel();
+    let handle = thread::Builder::new()
+        .name("deck-input".into())
+        .spawn(move || Worker::new(shared, spotlight).run(rx))
+        .expect("spawn input thread");
+    (tx, handle)
+}
+
+struct Worker {
+    shared: Arc<Shared>,
+    spotlight: SpotlightLink,
+    ime: ImeGuard,
+    pointer: Accumulator,
+    scroll: Accumulator,
+}
+
+impl Worker {
+    fn new(shared: Arc<Shared>, spotlight: SpotlightLink) -> Self {
+        Worker {
+            shared,
+            spotlight,
+            ime: ImeGuard::default(),
+            pointer: Accumulator::default(),
+            scroll: Accumulator::default(),
+        }
+    }
+
+    fn run(mut self, rx: Receiver<Job>) {
+        for job in rx {
+            match job {
+                Job::Apply(message) => self.apply(message),
+                Job::AllDisconnected => self.ime.release(),
+                Job::Quit => break,
+            }
+        }
+        self.ime.release();
+        self.spotlight.set(false);
+    }
+
+    fn apply(&mut self, message: Message) {
+        match message {
+            Message::Slide(command) => {
+                press(Stroke::plain(keymap::slide_vk(command)), KEY_HOLD);
+                *lock(&self.shared.last_command) = Some(friendly_name(command));
+                self.shared.post(super::WM_APP_STATE, 0);
+            }
+            Message::Pointer(pointer) => self.pointer(pointer),
+            Message::Keyboard(keyboard) => self.keyboard(keyboard),
+            // Link-level messages are handled by the Bluetooth layer.
+            Message::Keepalive | Message::KeepaliveAck | Message::Hello(_) => {}
+        }
+    }
+
+    // MARK: Pointer
+
+    fn pointer(&mut self, message: PointerMessage) {
+        if let PointerMessage::Spotlight(on) = message {
+            self.spotlight.set(on);
+            return;
+        }
+        // Any pointer traffic proves the remote is still holding the button.
+        self.spotlight.keep_alive();
+        match message {
+            PointerMessage::Move { dx, dy } => self.move_by(dx, dy),
+            PointerMessage::Click => click(),
+            PointerMessage::Scroll { dx, dy } => self.scroll_by(dx, dy),
+            // Snap to buttons needs UI Automation hit-testing; not in v1.
+            PointerMessage::Snap(_) | PointerMessage::Spotlight(_) => {}
+        }
+    }
+
+    /// Moves by (dx, dy) points. Points are DIPs, so they are scaled by the
+    /// DPI of the display under the cursor; this process is per-monitor
+    /// aware, so cursor coordinates are physical pixels.
+    fn move_by(&mut self, dx: f64, dy: f64) {
+        let Some(current) = cursor_pos() else { return };
+        let scale = dpi_scale(current);
+        let (step_x, step_y) = self.pointer.add(dx * scale, dy * scale);
+        if step_x == 0 && step_y == 0 {
+            return;
+        }
+        let wanted = (current.x.saturating_add(step_x), current.y.saturating_add(step_y));
+        let target = clamp_to_monitors(wanted, (current.x, current.y));
+        move_to(target);
+    }
+
+    fn scroll_by(&mut self, dx: f64, dy: f64) {
+        let (wheel, hwheel) = motion::scroll_to_wheel(dx, dy);
+        let (h, v) = self.scroll.add(hwheel, wheel);
+        if v != 0 {
+            send(&[mouse(0, 0, v as u32, MOUSEEVENTF_WHEEL)]);
+        }
+        if h != 0 {
+            send(&[mouse(0, 0, h as u32, MOUSEEVENTF_HWHEEL)]);
+        }
+    }
+
+    // MARK: Keyboard
+
+    fn keyboard(&mut self, message: KeyboardMessage) {
+        match message {
+            KeyboardMessage::Session(false) => {
+                self.ime.release();
+                return;
+            }
+            // An edit without a session still gets the IME closed.
+            _ => self.ime.hold(),
+        }
+        match message {
+            KeyboardMessage::Session(_) => {}
+            KeyboardMessage::Edit { delete, insert } => {
+                for _ in 0..delete.min(MAX_DELETE) {
+                    press(Stroke::plain(keymap::vk::BACK), TYPING_HOLD);
+                }
+                type_text(&insert);
+            }
+            KeyboardMessage::Key { key, mods } => {
+                for stroke in keymap::translate_key(key, mods) {
+                    press(stroke, KEY_HOLD);
+                }
+            }
+            KeyboardMessage::Shortcut { ch, mods } => {
+                if let Some(vk) = shortcut_vk(ch) {
+                    press(Stroke { vk, mods: WinMods::from_remote(mods) }, KEY_HOLD);
+                }
+            }
+        }
+    }
+}
+
+fn friendly_name(command: SlideCommand) -> &'static str {
+    match command {
+        SlideCommand::Next => "Next Slide",
+        SlideCommand::Previous => "Previous Slide",
+        SlideCommand::Start => "Start Slideshow",
+        SlideCommand::End => "End Slideshow",
+        SlideCommand::Black => "Black Screen",
+    }
+}
+
+// MARK: - Keyboard events
+
+fn key(vk: u16, up: bool) -> INPUT {
+    let scan = unsafe { MapVirtualKeyW(vk as u32, MAPVK_VK_TO_VSC) } as u16;
+    let mut flags = KEYBD_EVENT_FLAGS(0);
+    if keymap::is_extended(vk) {
+        flags |= KEYEVENTF_EXTENDEDKEY;
+    }
+    if up {
+        flags |= KEYEVENTF_KEYUP;
+    }
+    INPUT {
+        r#type: INPUT_KEYBOARD,
+        Anonymous: INPUT_0 {
+            ki: KEYBDINPUT { wVk: VIRTUAL_KEY(vk), wScan: scan, dwFlags: flags, time: 0, dwExtraInfo: 0 },
+        },
+    }
+}
+
+fn unicode(unit: u16, up: bool) -> INPUT {
+    let flags = if up { KEYEVENTF_UNICODE | KEYEVENTF_KEYUP } else { KEYEVENTF_UNICODE };
+    INPUT {
+        r#type: INPUT_KEYBOARD,
+        Anonymous: INPUT_0 {
+            ki: KEYBDINPUT { wVk: VIRTUAL_KEY(0), wScan: unit, dwFlags: flags, time: 0, dwExtraInfo: 0 },
+        },
+    }
+}
+
+/// Modifiers down, key down, hold, key up, modifiers up (reverse order).
+fn press(stroke: Stroke, hold: Duration) {
+    let mods = stroke.mods.keys();
+    let mut down: Vec<INPUT> = mods.iter().map(|&m| key(m, false)).collect();
+    down.push(key(stroke.vk, false));
+    send(&down);
+    thread::sleep(hold);
+    let mut up = vec![key(stroke.vk, true)];
+    up.extend(mods.iter().rev().map(|&m| key(m, true)));
+    send(&up);
+}
+
+/// Types text as Unicode, independent of the keyboard layout. Line breaks
+/// and tabs are sent as keys, since only keys act as Return and Tab.
+fn type_text(text: &str) {
+    for piece in plan_text(text) {
+        match piece {
+            TypePiece::Key(vk) => press(Stroke::plain(vk), TYPING_HOLD),
+            TypePiece::Units(units) => {
+                // A surrogate pair is two consecutive units, high then low.
+                let events: Vec<INPUT> = units.iter().flat_map(|&u| [unicode(u, false), unicode(u, true)]).collect();
+                send(&events);
+                thread::sleep(TYPING_HOLD);
+            }
+        }
+    }
+}
+
+/// The virtual key that types `ch` (lowercased) on the foreground window's
+/// keyboard layout; Latin letters and digits fall back to their ASCII keys
+/// when the layout has no such key (Cyrillic, Greek, …), so ⌘C still copies.
+fn shortcut_vk(ch: char) -> Option<u16> {
+    let lower = ch.to_lowercase().next().unwrap_or(ch);
+    if (lower as u32) <= 0xFFFF {
+        unsafe {
+            let thread = GetWindowThreadProcessId(GetForegroundWindow(), None);
+            let layout = GetKeyboardLayout(thread);
+            let result = VkKeyScanExW(lower as u16, layout);
+            if result != -1 {
+                let vk = (result as u16) & 0xFF;
+                if vk != 0xFF {
+                    return Some(vk);
+                }
+            }
+        }
+    }
+    keymap::fallback_char_vk(ch)
+}
+
+// MARK: - Mouse events
+
+fn mouse(dx: i32, dy: i32, data: u32, flags: MOUSE_EVENT_FLAGS) -> INPUT {
+    INPUT {
+        r#type: INPUT_MOUSE,
+        Anonymous: INPUT_0 { mi: MOUSEINPUT { dx, dy, mouseData: data, dwFlags: flags, time: 0, dwExtraInfo: 0 } },
+    }
+}
+
+fn send(inputs: &[INPUT]) {
+    unsafe {
+        SendInput(inputs, std::mem::size_of::<INPUT>() as i32);
+    }
+}
+
+fn cursor_pos() -> Option<POINT> {
+    let mut p = POINT::default();
+    unsafe { GetCursorPos(&mut p) }.ok().map(|_| p)
+}
+
+fn dpi_scale(at: POINT) -> f64 {
+    unsafe {
+        let monitor = MonitorFromPoint(at, MONITOR_DEFAULTTONEAREST);
+        let (mut x, mut y) = (0u32, 0u32);
+        match GetDpiForMonitor(monitor, MDT_EFFECTIVE_DPI, &mut x, &mut y) {
+            Ok(()) if x > 0 => x as f64 / 96.0,
+            _ => 1.0,
+        }
+    }
+}
+
+/// Keeps the cursor on a display; moving off every display clamps to the
+/// edge of the display the cursor came from.
+fn clamp_to_monitors(wanted: (i32, i32), origin: (i32, i32)) -> (i32, i32) {
+    unsafe {
+        let on_a_display = !MonitorFromPoint(POINT { x: wanted.0, y: wanted.1 }, MONITOR_DEFAULTTONULL).is_invalid();
+        if on_a_display {
+            return wanted;
+        }
+        let home = MonitorFromPoint(POINT { x: origin.0, y: origin.1 }, MONITOR_DEFAULTTONEAREST);
+        let mut info = MONITORINFO { cbSize: std::mem::size_of::<MONITORINFO>() as u32, ..Default::default() };
+        if !GetMonitorInfoW(home, &mut info).as_bool() {
+            return origin;
+        }
+        let r = info.rcMonitor;
+        motion::clamp_to_displays(
+            wanted,
+            origin,
+            &[Rect { left: r.left, top: r.top, right: r.right, bottom: r.bottom }],
+        )
+    }
+}
+
+/// Absolute move, so Windows' pointer acceleration ("Enhance pointer
+/// precision") can't distort the remote's motion. Sent as real input so it
+/// wakes the display and unhides a cursor a slideshow has hidden; corrected
+/// with `SetCursorPos` if rounding landed on a neighbouring pixel.
+fn move_to((x, y): (i32, i32)) {
+    unsafe {
+        let left = GetSystemMetrics(SM_XVIRTUALSCREEN);
+        let top = GetSystemMetrics(SM_YVIRTUALSCREEN);
+        let width = GetSystemMetrics(SM_CXVIRTUALSCREEN);
+        let height = GetSystemMetrics(SM_CYVIRTUALSCREEN);
+        let nx = motion::normalize_absolute(x, left, width);
+        let ny = motion::normalize_absolute(y, top, height);
+        send(&[mouse(nx, ny, 0, MOUSEEVENTF_MOVE | MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_VIRTUALDESK)]);
+        if let Some(p) = cursor_pos() {
+            if p.x != x || p.y != y {
+                let _ = SetCursorPos(x, y);
+            }
+        }
+    }
+}
+
+/// A primary-button click at the cursor. `SendInput` buttons are physical,
+/// so with swapped buttons the primary one is the right button.
+fn click() {
+    let swapped = unsafe { GetSystemMetrics(SM_SWAPBUTTON) } != 0;
+    let (down, up) =
+        if swapped { (MOUSEEVENTF_RIGHTDOWN, MOUSEEVENTF_RIGHTUP) } else { (MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_LEFTUP) };
+    send(&[mouse(0, 0, 0, down)]);
+    thread::sleep(CLICK_HOLD);
+    send(&[mouse(0, 0, 0, up)]);
+}

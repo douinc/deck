@@ -1,0 +1,63 @@
+name: Windows App
+
+on:
+  push:
+    paths:
+      - 'WindowsApp/**'
+      - '.github/workflows/windows-app.yml'
+  pull_request:
+    paths:
+      - 'WindowsApp/**'
+      - '.github/workflows/windows-app.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Test and build Deck.exe
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: WindowsApp
+    env:
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Rust
+        run: |
+          rustup update stable --no-self-update
+          rustup default stable
+          rustup component add clippy
+
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            WindowsApp/target
+          key: windows-cargo-${{ hashFiles('WindowsApp/Cargo.lock') }}
+          restore-keys: windows-cargo-
+
+      - name: Test
+        run: cargo test --locked
+
+      - name: Clippy
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      - name: Build release
+        run: cargo build --release --locked
+
+      - name: Upload Deck.exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: Deck-windows-x64
+          path: WindowsApp/target/release/Deck.exe
+          if-no-files-found: error
