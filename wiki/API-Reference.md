@@ -52,7 +52,7 @@ enum PointerMessage: Equatable {
 enum KeyboardMessage: Equatable {
     enum Key: String, CaseIterable {
         case `return`, tab, escape, delete, left, right, up, down
-        case forwardDelete, home, end, pageUp, pageDown   // After 2.2.0
+        case forwardDelete, home, end, pageUp, pageDown   // Since 2.3.0
         var keyCode: UInt16 { ... }
     }
 

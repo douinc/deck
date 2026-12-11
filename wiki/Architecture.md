@@ -180,7 +180,7 @@ A Mac build that predates the pointer fails to decode these as a `RemoteCommand`
 |--------|---------|
 | `kbd:s:1` / `kbd:s:0` | The iPhone keyboard opened / closed |
 | `kbd:e:<n>:<text>` | Backspace `n` times, then type `text`. The text may contain colons |
-| `kbd:k:<modifiers><key>` | One key press. Keys: `return`, `tab`, `escape`, `delete`, `left`, `right`, `up`, `down`, and since 2.2.0 `fwddelete`, `home`, `end`, `pageup`, `pagedown` |
+| `kbd:k:<modifiers><key>` | One key press. Keys: `return`, `tab`, `escape`, `delete`, `left`, `right`, `up`, `down`, and since 2.3.0 `fwddelete`, `home`, `end`, `pageup`, `pagedown` |
 | `kbd:c:<modifiers><character>` | Modifiers + a character, such as `kbd:c:ctrl+c`. A bare character means ⌘: `kbd:c:a` is ⌘A |
 
 `<modifiers>` is any of `ctrl+`, `opt+`, `shift+`, `cmd+`, written in that order and read in any order: `kbd:k:shift+cmd+left`. A message that uses only ⌘ is byte for byte what 2.2.0 sent, so it still reaches a 2.2.0 Mac. That Mac fails to parse the other modifiers and the newer keys and drops those messages.
