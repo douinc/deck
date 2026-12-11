@@ -742,6 +742,19 @@ struct RemoteSettingsView: View {
                          : "Hold the pointer button and slide your thumb across the screen to move the Mac cursor, like a trackpad. Tap it to click. Spotlight dims the Mac's screen around the cursor while you hold.")
                 }
 
+                // Keyboard bar
+                Section {
+                    NavigationLink {
+                        StripKeyEditor()
+                    } label: {
+                        Label("Keyboard Bar", systemImage: "keyboard")
+                    }
+                } header: {
+                    Text("Keyboard")
+                } footer: {
+                    Text("Choose the keys in the strip above the iPhone keyboard and their order.")
+                }
+
                 // Vibration Toggle
                 Section {
                     Toggle("Haptic Alerts", isOn: $timer.config.isEnabled)

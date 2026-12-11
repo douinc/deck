@@ -51,15 +51,20 @@ enum PointerMessage: Equatable {
 enum KeyboardMessage: Equatable {
     enum Key: String, CaseIterable {
         case `return`, tab, escape, delete, left, right, up, down
+        case forwardDelete, home, end, pageUp, pageDown   // After 2.2.0
         var keyCode: UInt16 { ... }
     }
 
-    case session(Bool)                       // The iPhone keyboard opened or closed
-    case edit(delete: Int, insert: String)   // Backspace, then type
-    case key(Key, command: Bool)             // One key press, optionally with ⌘
-    case shortcut(Character)                 // ⌘ + a character
+    struct Modifiers: OptionSet, Hashable {
+        static let control, option, shift, command: Modifiers
+    }
 
-    var wireString: String { ... }           // "kbd:s:1", "kbd:e:1:한", "kbd:k:cmd+left", "kbd:c:a"
+    case session(Bool)                              // The iPhone keyboard opened or closed
+    case edit(delete: Int, insert: String)          // Backspace, then type
+    case key(Key, modifiers: Modifiers)             // One key press, e.g. ⇧⇥ or ⌘←
+    case shortcut(Character, modifiers: Modifiers)  // Modifiers + a character
+
+    var wireString: String { ... }           // "kbd:s:1", "kbd:e:1:한", "kbd:k:cmd+left", "kbd:c:a", "kbd:c:ctrl+c"
     init?(wireString: String)
     func split(maxBytes: Int) -> [KeyboardMessage]   // Cuts a long edit into packets
 }
@@ -233,14 +238,19 @@ final class ScrollController: ObservableObject {
 ```swift
 final class KeyboardController: ObservableObject {
     @Published private(set) var isActive: Bool       // The keyboard is up
-    @Published private(set) var commandArmed: Bool   // ⌘ applies to the next key
+    @Published private(set) var armed: KeyboardMessage.Modifiers   // Apply to the next key
     @Published private(set) var draft: String        // Typed since the Mac's caret last moved
+    @Published private(set) var isComposing: Bool    // The message box is open
+    @Published private(set) var message: String      // What is in the message box
     var send: ((KeyboardMessage) -> Void)?
 
     func open()
     func close()
-    func press(_ key: KeyboardMessage.Key)   // A key from the panel
-    func toggleCommand()
+    func press(_ key: KeyboardMessage.Key, keepModifiers: Bool = false)   // A key from the bar
+    func toggle(_ modifier: KeyboardMessage.Modifiers)
+    func releaseModifiers()                  // The arrow pad was let go
+    func toggleCompose()                     // Message box on or off
+    func sendMessage()                       // Type the message on the Mac; Return if it is empty
     func caretMoved()                        // Forget the draft, e.g. after a click
 }
 ```

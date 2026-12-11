@@ -119,7 +119,8 @@ brew trust douinc/tap
 - Requires `NSBluetoothAlwaysUsageDescription` in both targets (`project.yml`)
 
 ### Remote keyboard (iPhone→Mac)
-- The iPhone's system keyboard types on the Mac: `iPhoneApp/KeyboardController.swift` diffs a hidden text field and sends `KeyboardMessage` (`kbd:` strings in `Shared/RemoteCommand.swift`): "backspace N, type this", special keys and ⌘ shortcuts
+- The iPhone's system keyboard types on the Mac: `iPhoneApp/KeyboardController.swift` diffs a hidden text field and sends `KeyboardMessage` (`kbd:` strings in `Shared/RemoteCommand.swift`): "backspace N, type this", special keys and shortcuts with any of ⌃ ⌥ ⇧ ⌘ (a ⌘-only message keeps the 2.2.0 wire form)
+- `KeyPanel` above the keyboard: a message box (`ComposeField`, a visible text field sent as one edit) and a bar of three capsules: ⌘ + message box toggle, a scrolling key strip (keys and order user-configurable: `StripKey`, `keyboardStripKeys`, Settings → Keyboard Bar), and `ArrowPad` (hold and slide, with key repeat) + dismiss
 - Mac side: `KeystrokeService.handle(_:)` types Unicode via `CGEvent.keyboardSetUnicodeString`; `MacApp/Services/KeyboardLayoutService.swift` holds the Mac on its Latin input source while the iPhone keyboard is open
 - Long edits are split to fit one Bluetooth packet (`KeyboardMessage.split(maxBytes:)`)
 - Typed text is not guaranteed encrypted on either transport (documented in the wiki)

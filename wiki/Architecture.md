@@ -178,10 +178,12 @@ A Mac build that predates the pointer fails to decode these as a `RemoteCommand`
 |--------|---------|
 | `kbd:s:1` / `kbd:s:0` | The iPhone keyboard opened / closed |
 | `kbd:e:<n>:<text>` | Backspace `n` times, then type `text`. The text may contain colons |
-| `kbd:k:<key>` / `kbd:k:cmd+<key>` | One key press, optionally with ⌘. Keys: `return`, `tab`, `escape`, `delete`, `left`, `right`, `up`, `down` |
-| `kbd:c:<character>` | ⌘ + a character, such as ⌘A |
+| `kbd:k:<modifiers><key>` | One key press. Keys: `return`, `tab`, `escape`, `delete`, `left`, `right`, `up`, `down`, and since 2.2.0 `fwddelete`, `home`, `end`, `pageup`, `pagedown` |
+| `kbd:c:<modifiers><character>` | Modifiers + a character, such as `kbd:c:ctrl+c`. A bare character means ⌘: `kbd:c:a` is ⌘A |
 
-An older Mac build drops these the same way it drops pointer messages.
+`<modifiers>` is any of `ctrl+`, `opt+`, `shift+`, `cmd+`, written in that order and read in any order: `kbd:k:shift+cmd+left`. A message that uses only ⌘ is byte for byte what 2.2.0 sent, so it still reaches a 2.2.0 Mac. That Mac fails to parse the other modifiers and the newer keys and drops those messages.
+
+An older Mac build drops all of these the same way it drops pointer messages.
 
 Neither transport guarantees encryption (`MCSession` uses `.optional`; the Bluetooth characteristic is plain `.writeable`), so typed text should be treated as readable by someone on the same network or in radio range. The user guide says not to type passwords.
 
@@ -267,9 +269,11 @@ Trackpad follows the thumb instead:
 
 - `KeyCaptureField` is an invisible `UITextField` that becomes first responder. Autocorrection, auto-capitalization and smart punctuation are off: text is sent as typed.
 - Each change is diffed against `draft`, the text the Mac has been sent since its caret last moved, and goes out as one `edit`: backspace the part that changed, type the new tail. That one path covers plain typing, Hangul composing in place and dictation revising its own words. Changes are held back while there is marked text, so Japanese and Chinese input send committed text only.
-- Backspace with an empty draft still sends a backspace. Return, the panel's keys, a ⌘ shortcut and a pointer click all clear the draft, because the Mac's caret may have moved.
-- ⌘ is sticky for one key. With the Korean keyboard up, 2-Set jamo are mapped back to the Latin letter on the same key, so ⌘ then ㅊ is ⌘C.
-- The remote ignores the keyboard safe area, so the arcs stay where they are and are covered. `KeyPanel` is laid out separately and rides on top of the keyboard: the draft, esc, tab, arrows, ⌘, a second `PointerButton` on the holding-hand side and a dismiss key.
+- Backspace with an empty draft still sends a backspace. Return, the panel's keys, a shortcut and a pointer click all clear the draft, because the Mac's caret may have moved.
+- ⌃, ⌥, ⇧ and ⌘ are sticky for one key and can be armed together (`armed`). With the Korean keyboard up, 2-Set jamo are mapped back to the Latin letter on the same key, so ⌘ then ㅊ is ⌘C.
+- The remote ignores the keyboard safe area, so the arcs stay where they are and are covered. `KeyPanel` is laid out separately and rides on top of the keyboard. Its top row is the draft, or the message box, with a second `PointerButton` on the holding-hand side. Under it is a bar of three glass capsules: ⌘ and the message box toggle; a strip of keys that scrolls sideways and fades at both ends (which keys and their order are `StripKey` values saved in `keyboardStripKeys`, edited in Settings → Keyboard Bar by `StripKeyEditor`); and the `ArrowPad` with the dismiss key, on the holding-hand side.
+- `ArrowPad` is one drag gesture. Past 14 points from where the thumb landed, the larger axis of the travel picks the arrow; inside 8 points it stops. The key is sent at once, then repeats every 70 ms after a 400 ms pause, from a `Task` that is cancelled when the direction changes or the thumb lifts. It presses with `keepModifiers`, so armed modifiers last for the whole hold and are released when it ends.
+- The message box (`isComposing`) is a second, visible `UITextField`, `ComposeField`, with autocorrection on. It takes first responder from the capture field directly, so the keyboard never drops, and `KeyCaptureField` neither takes it back nor treats losing it as the keyboard closing while `isComposing` is set. Send posts the whole text as one `edit` with nothing to delete. With the box empty, Return and backspace go to the Mac as keys. A character typed while a modifier is armed is caught in `shouldChangeCharactersIn` and sent as a shortcut instead.
 - The keyboard closes when the app goes to the background, so the Mac gets its input source back.
 
 ### Subscription
