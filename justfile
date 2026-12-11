@@ -337,6 +337,43 @@ notary-log:
     xcrun notarytool history --keychain-profile {{ notary_profile }}
 
 # ─────────────────────────────────────────────────────────────────────────────
+# Android Remote (AndroidApp/, Kotlin + Jetpack Compose)
+# ─────────────────────────────────────────────────────────────────────────────
+
+# Build the Android debug APK
+build-android:
+    cd AndroidApp && ./gradlew assembleDebug
+
+# Run Android unit tests and lint
+test-android:
+    cd AndroidApp && ./gradlew testDebugUnitTest lintDebug
+
+# Build, install and launch the Android app on the connected device (adb)
+run-android: build-android
+    adb install -r AndroidApp/app/build/outputs/apk/debug/app-debug.apk
+    adb shell monkey -p com.dou.deck -c android.intent.category.LAUNCHER 1
+
+# Build the Play Store bundle (needs release signing configured)
+bundle-android:
+    cd AndroidApp && ./gradlew bundleRelease
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Windows Receiver (WindowsApp/, Rust)
+# ─────────────────────────────────────────────────────────────────────────────
+
+# Run the Windows app's protocol tests on this machine
+test-windows:
+    cd WindowsApp && cargo test
+
+# Type-check the Windows app for Windows (needs rustup with x86_64-pc-windows-msvc)
+check-windows:
+    cd WindowsApp && cargo check --target x86_64-pc-windows-msvc
+
+# Build Deck.exe (run on Windows; CI builds it in .github/workflows/windows-app.yml)
+build-windows:
+    cd WindowsApp && cargo build --release
+
+# ─────────────────────────────────────────────────────────────────────────────
 # Homebrew Tap
 # ─────────────────────────────────────────────────────────────────────────────
 

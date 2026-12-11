@@ -1,0 +1,169 @@
+package com.dou.deck.ui.remote
+
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Keyboard
+import androidx.compose.material.icons.filled.NearMe
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Replay
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.SwapVert
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.vector.ImageVector
+import com.dou.deck.Handedness
+import java.util.Locale
+import kotlin.math.acos
+import kotlin.math.cos
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.sin
+import kotlin.math.sqrt
+
+/**
+ * Geometry for controls laid out on arcs swept by the holding hand's thumb.
+ * A port of `ArcLayout` in `ArcRemoteView.swift`, in pixels.
+ *
+ * The pivot sits just outside the bottom corner on the holding side, roughly
+ * where the base of the thumb rests. Angles are measured at the pivot from
+ * the bottom edge: 0° reaches straight across the screen, 90° straight up.
+ */
+class ArcLayout(val width: Float, val height: Float, val hand: Handedness, val margin: Float) {
+
+    /** Scale reference: screen width, capped so the arcs fit short screens. */
+    val unit: Float = min(width, height * 0.55f)
+
+    val pivot = Offset(if (hand == Handedness.RIGHT) width + unit * 0.05f else -unit * 0.05f, height)
+
+    val innerRadius = unit * 0.70f   // Primary row: thumb at rest
+    val outerRadius = unit * 1.08f   // Secondary row: thumb extended
+
+    /** The pocket inside the inner row, one golden step toward the thumb's base. */
+    val pocketRadius = innerRadius / PHI
+    val timerRadius = outerRadius + (outerRadius - innerRadius) / PHI
+    val readoutRadius = timerRadius + (timerRadius - outerRadius) / PHI
+
+    /** The timer arc runs edge to edge: the angles where it meets the margins. */
+    val timerStartDegrees: Double = max(25.0, degrees(acos(min(1.0, ((width + unit * 0.05f - margin) / timerRadius).toDouble()))))
+    val timerEndDegrees: Double = degrees(acos(min(1.0, ((unit * 0.05f + margin) / timerRadius).toDouble())))
+
+    val primaryDiameter = unit * 0.235f
+    val secondaryDiameter = unit * 0.175f
+
+    /** Top-left origin for a readout of the given size, its inner corner resting on the readout radius. */
+    fun readoutOrigin(readoutWidth: Float, readoutHeight: Float, minTop: Float): Offset {
+        val across = width + unit * 0.05f - margin - readoutWidth
+        val reach = readoutRadius
+        val up = if (across < reach) sqrt(reach * reach - across * across) else 0f
+        val top = max(minTop, pivot.y - up - readoutHeight)
+        return Offset(if (hand == Handedness.RIGHT) margin else width - margin - readoutWidth, top)
+    }
+
+    fun point(radius: Float, degrees: Double): Offset {
+        val angle = Math.toRadians(degrees)
+        val across = radius * cos(angle).toFloat()
+        return Offset(
+            if (hand == Handedness.RIGHT) pivot.x - across else pivot.x + across,
+            pivot.y - radius * sin(angle).toFloat()
+        )
+    }
+
+    /** Hand- and device-independent position: distance from the pivot in units, x across, y up. */
+    fun normalized(point: Offset): Offset {
+        val across = if (hand == Handedness.RIGHT) pivot.x - point.x else point.x - pivot.x
+        return Offset(across / unit, (pivot.y - point.y) / unit)
+    }
+
+    fun point(normalized: Offset): Offset {
+        val across = normalized.x * unit
+        return Offset(
+            if (hand == Handedness.RIGHT) pivot.x - across else pivot.x + across,
+            pivot.y - normalized.y * unit
+        )
+    }
+
+    /** Arc centered on the pivot, starting at the far (low-angle) end. */
+    fun arc(radius: Float, from: Double, to: Double, steps: Int = 48): Path {
+        val path = Path()
+        for (step in 0..steps) {
+            val p = point(radius, from + (to - from) * step / steps)
+            if (step == 0) path.moveTo(p.x, p.y) else path.lineTo(p.x, p.y)
+        }
+        return path
+    }
+
+    /** Angle of `location` seen from the pivot, in this layout's convention. */
+    fun degreesAt(location: Offset): Double {
+        val across = if (hand == Handedness.RIGHT) pivot.x - location.x else location.x - pivot.x
+        return degrees(kotlin.math.atan2((pivot.y - location.y).toDouble(), across.toDouble()))
+    }
+
+    fun distanceFromPivot(location: Offset): Float = (location - pivot).getDistance()
+
+    companion object {
+        /** Golden spacing: each step outward is the previous one divided by φ. */
+        const val PHI = 1.618034f
+
+        private fun degrees(radians: Double) = Math.toDegrees(radians)
+    }
+}
+
+/** The buttons on the arcs. A port of `ArcControl`. */
+enum class ArcControl(val raw: String, val label: String, val ring: Ring, val defaultDegrees: Double) {
+    PREVIOUS("previous", "Previous", Ring.INNER, 23.0),
+    NEXT("next", "Next", Ring.INNER, 49.0),
+    POINTER("pointer", "Pointer", Ring.INNER, 75.0),
+    RESET_TIMER("resetTimer", "Reset timer", Ring.OUTER, 32.0),
+    TOGGLE_TIMER("toggleTimer", "Start timer", Ring.OUTER, 47.0),
+    SETTINGS("settings", "Settings", Ring.OUTER, 62.0),
+    KEYBOARD("keyboard", "Keyboard", Ring.OUTER, 77.0),
+    SCROLL("scroll", "Scroll", Ring.POCKET, 36.0);
+
+    enum class Ring { POCKET, INNER, OUTER }
+
+    /** Settings stays: it is always a way back into arranging. */
+    val isRemovable: Boolean get() = this != SETTINGS
+
+    /** Held rather than tapped, so a long press on them can't mean "arrange". */
+    val isHeld: Boolean get() = this == POINTER || this == SCROLL
+
+    /** How the button appears in the list of hidden buttons. */
+    val icon: ImageVector
+        get() = when (this) {
+            PREVIOUS -> Icons.AutoMirrored.Filled.KeyboardArrowLeft
+            NEXT -> Icons.AutoMirrored.Filled.KeyboardArrowRight
+            POINTER -> Icons.Filled.NearMe
+            RESET_TIMER -> Icons.Filled.Replay
+            TOGGLE_TIMER -> Icons.Filled.PlayArrow
+            SETTINGS -> Icons.Filled.Settings
+            KEYBOARD -> Icons.Filled.Keyboard
+            SCROLL -> Icons.Filled.SwapVert
+        }
+
+    companion object {
+        fun from(raw: String) = entries.firstOrNull { it.raw == raw }
+
+        fun decodeHidden(stored: Set<String>): Set<ArcControl> =
+            stored.mapNotNull { from(it) }.filter { it.isRemovable }.toSet()
+
+        fun encodeHidden(hidden: Set<ArcControl>): Set<String> = hidden.map { it.raw }.toSet()
+
+        /** "id=x,y;id=x,y", normalized positions (see ArcLayout.normalized). */
+        fun decodePositions(stored: String): Map<ArcControl, Offset> {
+            val result = HashMap<ArcControl, Offset>()
+            stored.split(';').forEach { item ->
+                val (key, value) = item.split('=').takeIf { it.size == 2 } ?: return@forEach
+                val control = from(key) ?: return@forEach
+                val numbers = value.split(',').mapNotNull { it.toFloatOrNull() }
+                if (numbers.size == 2) result[control] = Offset(numbers[0], numbers[1])
+            }
+            return result
+        }
+
+        fun encodePositions(positions: Map<ArcControl, Offset>): String =
+            positions.entries.joinToString(";") { (control, p) ->
+                "${control.raw}=${String.format(Locale.ROOT, "%.4f", p.x)},${String.format(Locale.ROOT, "%.4f", p.y)}"
+            }
+    }
+}

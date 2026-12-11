@@ -10,6 +10,7 @@
 - [[Getting-Started]]
 - [[Architecture]]
 - [[API-Reference]]
+- [[Protocol]]
 - [[Building]]
 - [[Contributing]]
 

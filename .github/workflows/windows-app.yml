@@ -1,0 +1,97 @@
+name: Windows App
+
+on:
+  push:
+    paths:
+      - 'WindowsApp/**'
+      - '.github/workflows/windows-app.yml'
+  pull_request:
+    paths:
+      - 'WindowsApp/**'
+      - '.github/workflows/windows-app.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Test and build Deck.exe
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: WindowsApp
+    env:
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Rust
+        run: |
+          rustup update stable --no-self-update
+          rustup default stable
+          rustup component add clippy
+
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            WindowsApp/target
+          key: windows-cargo-${{ hashFiles('WindowsApp/Cargo.lock') }}
+          restore-keys: windows-cargo-
+
+      - name: Test
+        run: cargo test --locked
+
+      - name: Clippy
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      - name: Build release
+        run: cargo build --release --locked
+
+      - name: Upload Deck.exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: Deck-windows-x64
+          path: WindowsApp/target/release/Deck.exe
+          if-no-files-found: error
+
+      # Microsoft Store package. Partner Center signs it on submission, so it's
+      # left unsigned. The identity comes from repository variables (see
+      # packaging/AppxManifest.xml); until they're set, placeholders keep the
+      # manifest validated on every build.
+      - name: Package MSIX
+        shell: pwsh
+        env:
+          MSIX_IDENTITY_NAME: ${{ vars.MSIX_IDENTITY_NAME || 'DOUInc.Deck' }}
+          MSIX_PUBLISHER: ${{ vars.MSIX_PUBLISHER || 'CN=DOU Inc.' }}
+          MSIX_PUBLISHER_DISPLAY: ${{ vars.MSIX_PUBLISHER_DISPLAY || 'DOU Inc.' }}
+        run: |
+          $version = (Select-String -Path Cargo.toml -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value + '.0'
+          $layout = "$env:RUNNER_TEMP\msix"
+          New-Item -ItemType Directory -Force "$layout\Images" | Out-Null
+          Copy-Item target\release\Deck.exe $layout
+          Copy-Item packaging\Images\*.png "$layout\Images"
+          (Get-Content packaging\AppxManifest.xml -Raw) `
+            -replace '\$\(MSIX_IDENTITY_NAME\)', $env:MSIX_IDENTITY_NAME `
+            -replace '\$\(MSIX_PUBLISHER\)', $env:MSIX_PUBLISHER `
+            -replace '\$\(MSIX_PUBLISHER_DISPLAY\)', $env:MSIX_PUBLISHER_DISPLAY `
+            -replace '\$\(VERSION\)', $version |
+            Set-Content -Encoding utf8 "$layout\AppxManifest.xml"
+          $makeappx = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\makeappx.exe" |
+            Sort-Object FullName -Descending | Select-Object -First 1
+          & $makeappx.FullName pack /d $layout /p "target\release\Deck-$version.msix" /o
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload MSIX
+        uses: actions/upload-artifact@v4
+        with:
+          name: Deck-windows-msix
+          path: WindowsApp/target/release/Deck-*.msix
+          if-no-files-found: error

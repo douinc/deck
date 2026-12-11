@@ -687,8 +687,8 @@ struct RemoteSettingsView: View {
     @ObservedObject var timer: PresentationTimer
     @AppStorage(Handedness.storageKey) private var hand: Handedness = .right
     @AppStorage(PointerController.sensitivityKey) private var pointerSensitivity = 1.0
-    @AppStorage(PointerController.spotlightKey) private var pointerSpotlight = false
-    @AppStorage(PointerController.snapKey) private var pointerSnap = false
+    @AppStorage(PointerController.spotlightKey) private var pointerSpotlight = true
+    @AppStorage(PointerController.snapKey) private var pointerSnap = true
     @AppStorage(PointerMode.storageKey) private var pointerMode: PointerMode = .aim
     @AppStorage(ArcRemoteView.nextClicksKey) private var nextClicks = false
     @Environment(\.dismiss) var dismiss

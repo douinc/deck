@@ -79,8 +79,9 @@ final class PointerController: ObservableObject {
         let stored = defaults.double(forKey: Self.sensitivityKey)
         sensitivity = stored > 0 ? stored : 1.0
         gain = baseGain * sensitivity
-        spotlight = defaults.bool(forKey: Self.spotlightKey)
-        snap = defaults.bool(forKey: Self.snapKey)
+        // Both on unless the user turned them off
+        spotlight = defaults.object(forKey: Self.spotlightKey) as? Bool ?? true
+        snap = defaults.object(forKey: Self.snapKey) as? Bool ?? true
         mode = PointerMode(rawValue: defaults.string(forKey: PointerMode.storageKey) ?? "") ?? .aim
         lastTranslation = .zero
         lastDragTime = nil
