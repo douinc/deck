@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older. Settings and the trial start date come back after a reinstall. -->
+<full-backup-content>
+    <include domain="sharedpref" path="deck.xml" />
+    <include domain="sharedpref" path="deck_trial.xml" />
+</full-backup-content>

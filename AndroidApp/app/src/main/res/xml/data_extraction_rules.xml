@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+. Settings and the trial start date come back after a reinstall. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="sharedpref" path="deck.xml" />
+        <include domain="sharedpref" path="deck_trial.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="sharedpref" path="deck.xml" />
+        <include domain="sharedpref" path="deck_trial.xml" />
+    </device-transfer>
+</data-extraction-rules>

@@ -1,0 +1,21 @@
+# Gradle
+.gradle/
+build/
+/app/build/
+.kotlin/
+
+# Local SDK path and machine settings
+local.properties
+
+# IDE
+.idea/
+*.iml
+.DS_Store
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Signing
+*.jks
+*.keystore
+keystore.properties
