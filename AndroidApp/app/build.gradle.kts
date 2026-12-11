@@ -12,12 +12,38 @@ android {
         applicationId = "com.dou.deck"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
+        // Every Play upload needs a higher code; CI passes its run number
+        versionCode = System.getenv("ANDROID_VERSION_CODE")?.toIntOrNull() ?: 1
         versionName = "2.3.0"
+    }
+
+    // Upload key for Play (Play App Signing holds the app signing key).
+    // CI passes it in env vars; locally, AndroidApp/keystore.properties (gitignored)
+    // with storeFile/storePassword/keyAlias/keyPassword. Without either, release
+    // builds are unsigned.
+    val keystoreProps = java.util.Properties().apply {
+        val file = rootProject.file("keystore.properties")
+        if (file.exists()) file.inputStream().use { load(it) }
+    }
+    fun signingValue(env: String, prop: String): String? =
+        System.getenv(env)?.takeIf { it.isNotEmpty() } ?: keystoreProps.getProperty(prop)
+    val uploadStoreFile = signingValue("ANDROID_KEYSTORE_FILE", "storeFile")
+
+    signingConfigs {
+        if (uploadStoreFile != null) {
+            create("upload") {
+                storeFile = file(uploadStoreFile)
+                storePassword = signingValue("ANDROID_KEYSTORE_PASSWORD", "storePassword")
+                keyAlias = signingValue("ANDROID_KEY_ALIAS", "keyAlias") ?: "upload"
+                keyPassword = signingValue("ANDROID_KEY_PASSWORD", "keyPassword")
+                    ?: signingValue("ANDROID_KEYSTORE_PASSWORD", "storePassword")
+            }
+        }
     }
 
     buildTypes {
         release {
+            signingConfigs.findByName("upload")?.let { signingConfig = it }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
