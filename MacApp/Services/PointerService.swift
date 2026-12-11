@@ -13,6 +13,14 @@ final class PointerService {
     private var residual = CGPoint.zero
     private var scrollResidual = CGPoint.zero
 
+    // Snapping: where the cursor would be without the pull. The cursor itself
+    // is drawn at `snapService.pull(freePosition)`.
+    private let snapService = PointerSnapService.shared
+    private var freePosition: CGPoint?
+    private var lastMove = Date.distantPast
+    // After a pause the cursor may have been moved by the Mac's own mouse
+    private let freePositionLifetime: TimeInterval = 1.0
+
     init(permissionService: PermissionService = .shared) {
         self.permissionService = permissionService
     }
@@ -37,8 +45,14 @@ final class PointerService {
             move(dx: dx, dy: dy)
         case .click:
             click()
+            snapService.invalidate()
         case .scroll(let dx, let dy):
             scroll(dx: dx, dy: dy)
+            snapService.invalidate()
+        case .snap(let on):
+            // Sent at the start of every hold: the pull starts from the cursor
+            snapService.setEnabled(on)
+            freePosition = nil
         case .spotlight:
             break
         }
@@ -53,6 +67,11 @@ final class PointerService {
     }
 
     private func move(dx: Double, dy: Double) {
+        if snapService.isEnabled {
+            moveSnapped(dx: dx, dy: dy)
+            return
+        }
+
         residual.x += dx
         residual.y += dy
         let stepX = residual.x.rounded(.towardZero)
@@ -63,13 +82,35 @@ final class PointerService {
 
         let current = cursorLocation
         let target = clamp(CGPoint(x: current.x + stepX, y: current.y + stepY), from: current)
+        postMove(to: target, from: current)
+    }
 
+    /// Moves a free position by the iPhone's deltas and draws the cursor where
+    /// the snap service pulls it. The free position keeps travelling while the
+    /// cursor is held on an element, so enough motion always carries it off.
+    private func moveSnapped(dx: Double, dy: Double) {
+        let current = cursorLocation
+        let now = Date()
+        var free = freePosition ?? current
+        if now.timeIntervalSince(lastMove) > freePositionLifetime { free = current }
+        lastMove = now
+
+        free = clamp(CGPoint(x: free.x + dx, y: free.y + dy), from: current)
+        freePosition = free
+
+        let pulled = snapService.pull(free)
+        let target = clamp(CGPoint(x: pulled.x.rounded(), y: pulled.y.rounded()), from: current)
+        guard target != current else { return }
+        postMove(to: target, from: current)
+    }
+
+    private func postMove(to target: CGPoint, from current: CGPoint) {
         let source = CGEventSource(stateID: .hidSystemState)
         let event = CGEvent(mouseEventSource: source, mouseType: .mouseMoved,
                             mouseCursorPosition: target, mouseButton: .left)
         // Some apps read the deltas rather than the absolute position
-        event?.setIntegerValueField(.mouseEventDeltaX, value: Int64(stepX))
-        event?.setIntegerValueField(.mouseEventDeltaY, value: Int64(stepY))
+        event?.setIntegerValueField(.mouseEventDeltaX, value: Int64(target.x - current.x))
+        event?.setIntegerValueField(.mouseEventDeltaY, value: Int64(target.y - current.y))
         event?.post(tap: .cghidEventTap)
     }
 
