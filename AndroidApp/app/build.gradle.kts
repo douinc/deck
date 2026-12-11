@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -21,7 +23,7 @@ android {
     // CI passes it in env vars; locally, AndroidApp/keystore.properties (gitignored)
     // with storeFile/storePassword/keyAlias/keyPassword. Without either, release
     // builds are unsigned.
-    val keystoreProps = java.util.Properties().apply {
+    val keystoreProps = Properties().apply {
         val file = rootProject.file("keystore.properties")
         if (file.exists()) file.inputStream().use { load(it) }
     }
