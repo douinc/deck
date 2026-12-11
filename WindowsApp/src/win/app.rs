@@ -258,8 +258,16 @@ fn handle_command(command: usize) {
         }
         ID_LOGIN => {
             let enable = !autostart::is_enabled();
-            if autostart::set_enabled(enable).is_err() {
-                message_box("Deck couldn't change Launch at Login.");
+            if let Err(error) = autostart::set_enabled(enable) {
+                message_box(match error {
+                    autostart::AutostartError::DisabledInSettings => {
+                        "Launch at Login is turned off for Deck in Windows Settings. Turn it on in Settings → Apps → Startup."
+                    }
+                    autostart::AutostartError::ManagedByPolicy => {
+                        "Launch at Login for Deck is managed by your organization."
+                    }
+                    autostart::AutostartError::Other => "Deck couldn't change Launch at Login.",
+                });
             }
         }
         ID_BLUETOOTH_SETTINGS => unsafe {

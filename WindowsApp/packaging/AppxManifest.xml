@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  MSIX manifest for the Microsoft Store build of Deck.exe.
+  The $(...) placeholders are filled by .github/workflows/windows-app.yml from
+  the repository variables that Partner Center gives the reserved app
+  (Product management → Product identity):
+    MSIX_IDENTITY_NAME        Package/Identity/Name
+    MSIX_PUBLISHER            Package/Identity/Publisher   (CN=...)
+    MSIX_PUBLISHER_DISPLAY    Package/Properties/PublisherDisplayName
+  $(VERSION) is the Cargo version with a fourth part of 0 (the Store requires it).
+-->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap5="http://schemas.microsoft.com/appx/manifest/uap/windows10/5"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap uap5 desktop rescap">
+
+  <Identity Name="$(MSIX_IDENTITY_NAME)" Publisher="$(MSIX_PUBLISHER)" Version="$(VERSION)" ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>Deck</DisplayName>
+    <PublisherDisplayName>$(MSIX_PUBLISHER_DISPLAY)</PublisherDisplayName>
+    <Logo>Images\StoreLogo.png</Logo>
+    <Description>Receiver for the Deck presentation remote on iPhone and Android.</Description>
+  </Properties>
+
+  <Dependencies>
+    <!-- Windows 10 1809: GattServiceProvider advertising parameters and StartupTask -->
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-us" />
+  </Resources>
+
+  <Applications>
+    <Application Id="Deck" Executable="Deck.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="Deck"
+        Description="Receiver for the Deck presentation remote"
+        BackgroundColor="transparent"
+        Square150x150Logo="Images\Square150x150Logo.png"
+        Square44x44Logo="Images\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Images\Wide310x150Logo.png" />
+      </uap:VisualElements>
+      <Extensions>
+        <!-- Launch at Login (src/win/autostart.rs). Off until the user turns it on in the tray menu. -->
+        <uap5:Extension Category="windows.startupTask">
+          <uap5:StartupTask TaskId="DeckStartup" Enabled="false" DisplayName="Deck" />
+        </uap5:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <!-- Win32 app: keystroke and pointer injection with SendInput, tray icon, overlay windows -->
+    <rescap:Capability Name="runFullTrust" />
+    <!-- GattServiceProvider (src/win/ble.rs) -->
+    <DeviceCapability Name="bluetooth" />
+  </Capabilities>
+</Package>
