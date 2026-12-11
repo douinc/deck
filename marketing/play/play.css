@@ -1,0 +1,52 @@
+/* Google Play overrides for ../appstore/style.css */
+
+.panel { height: 2347px; }
+
+/* Android phone: slimmer bezel, smaller corners, punch-hole camera */
+.phone {
+  border-radius: calc(var(--w) * 0.085);
+  box-shadow:
+    0 0 0 calc(var(--w) * 0.016) #0b0b0c,
+    0 0 0 calc(var(--w) * 0.021) #3c3d42,
+    0 calc(var(--w) * 0.07) calc(var(--w) * 0.14) calc(var(--w) * 0.01) rgba(0, 0, 0, 0.32);
+}
+.phone::after {
+  z-index: 2;
+  top: calc(var(--w) * 0.03);
+  width: calc(var(--w) * 0.034);
+  height: calc(var(--w) * 0.034);
+  margin-left: calc(var(--w) * -0.017);
+  background: #050505;
+  box-shadow: 0 0 0 calc(var(--w) * 0.004) #1d1e22;
+}
+
+/* Android status bar, drawn over the capture's own (android.js adds it) */
+.statusbar {
+  position: absolute;
+  z-index: 1;
+  left: 0; right: 0; top: 0;
+  height: calc(var(--w) * 0.11);
+  border-radius: calc(var(--w) * 0.085) calc(var(--w) * 0.085) 0 0;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  padding: calc(var(--w) * 0.012) calc(var(--w) * 0.075) 0;
+  color: #fff;
+  font: 500 calc(var(--w) * 0.038) / 1 "Roboto", "Segoe UI", sans-serif;
+}
+.statusbar svg { height: calc(var(--w) * 0.036); width: auto; margin-left: calc(var(--w) * 0.014); fill: #fff; }
+.statusbar .icons { display: flex; align-items: center; }
+
+/* Gesture navigation handle */
+.navbar {
+  position: absolute;
+  z-index: 1;
+  left: 50%; bottom: calc(var(--w) * 0.025);
+  width: calc(var(--w) * 0.3);
+  height: calc(var(--w) * 0.012);
+  margin-left: calc(var(--w) * -0.15);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+}
