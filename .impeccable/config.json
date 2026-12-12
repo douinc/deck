@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "marketing/remote-keyboard/scenes.css"
+        ],
+        "createdAt": "2026-12-12T14:52:54.910Z",
+        "reason": "Codex verified that the .query span draws the insertion caret following each typed character in the search demo, as animated by render.py."
+      }
+    ]
+  }
+}

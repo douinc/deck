@@ -1,0 +1,52 @@
+.on .slide { padding: 52px 65px; }
+.on .slide h2 { margin-bottom: 28px; }
+.field { border: 4px solid #ccc; padding: 20px 38px; border-radius: 64px; font-size: 56px; }
+.query { border-right: 5px solid #2387f6; }
+
+.on .watch {
+  width: 1320px;
+  height: auto;
+  top: 1100px !important;
+  left: 0 !important;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.on .watch::before, .on .watch::after { display: none; }
+.on .watch img { height: auto; border-radius: 0; }
+@media (max-height: 2400px) {
+  .on .watch { width: 1190px; left: 65px !important; top: 1000px !important; }
+}
+.questions { height: 333px; overflow: hidden; font-size: 53px; }
+.questions div { height: 110px; line-height: 110px; border-top: 2px solid #ddd; }
+.questions div:nth-child(3) { font-weight: 750; color: #006a53; }
+.focus-key { position:absolute; left:71.8%; top:43.8%; width:17.5%; aspect-ratio:1; border-radius:50%; box-shadow:0 0 0 6px var(--mint); }
+.on .phone {
+  box-shadow: none;
+  background: transparent;
+  filter: drop-shadow(0 26px 32px rgb(0 0 0 / 30%));
+  transform: rotate(-5deg);
+}
+.on .phone::before {
+  content: "";
+  position: absolute;
+  inset: -4.2% -8%;
+  background: url(../remote-keyboard/captures/phones.png) 3.7% 50% / 208% 100% no-repeat;
+  z-index: -1;
+}
+.on .phone.android::before { background-position: 97.4% 50%; }
+.on .phone.android { border-radius: calc(var(--w) * .062); }
+.on .phone.android .statusbar { border-radius: calc(var(--w)*.06) calc(var(--w)*.06) 0 0; }
+.on .phone img { position:relative; }
+.on .phone .touch {
+  position:absolute; width:18%; aspect-ratio:1; border-radius:50%;
+  box-shadow:0 0 0 5px white; background:#8fedcc45;
+  transform:translate(-50%,-50%);
+}
+.on .watch canvas { width:100%; display:block; }
+.on .counter {
+  position:absolute; top:34%; width:100%; text-align:center;
+  font-size:76px; font-weight:700; color:var(--mint); font-stretch:75%;
+}
+@media(max-height:2400px){.on .counter {top:39%;font-size:62px}}

@@ -1,0 +1,145 @@
+"""Build store stills and films using the golden store panels. Requires Pillow, Playwright, Chrome and FFmpeg."""
+from pathlib import Path
+from hashlib import sha256
+from tempfile import TemporaryDirectory
+import subprocess
+from io import BytesIO
+from PIL import Image
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parent
+GOLD = ROOT.parent
+THREE = Path("/tmp/deck-three.min.js")
+SOUNDS = ROOT.parents[1] / "video/assets/sfx"
+STILLS = ["remote", "keyboard", "shortcut", "scroll", "watch"]
+# Duration in seconds and local sound cues in milliseconds.
+TIMELINE = {
+    "aim": (4, [("pop", 1900), ("click", 2670)]),
+    "trackpad": (4, [("pop", 1900), ("click", 2670)]),
+    "keyboard": (4, [("click", 300)] + [("click-soft", 1000 + round(i*1000/6)) for i in range(13)]),
+    "dictation": (4, [("click", 300), ("pop", 950)]),
+    "shortcut": (4, [("click", 300), ("click-soft", 1100), ("click", 2150)]),
+    "scroll": (3, [("click-soft", 200)]),
+    "watch": (5, [("whoosh-short", 1500), ("click", 1760), ("whoosh-short", 3900), ("click", 4160)]),
+}
+THREE_SHA256 = "170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa"
+
+
+def encode(*args):
+    subprocess.run(["ffmpeg", "-v", "error", "-y", *map(str, args)], check=True)
+
+
+def frame(page, size):
+    page.evaluate("document.fonts.ready")
+    image = Image.open(BytesIO(page.screenshot())).convert("RGB")
+    return image.resize(size, Image.Resampling.LANCZOS)
+
+
+def build(browser, folder, size, video_size, tmp):
+    apple = folder == "app-store"
+    height = 2868 if apple else 2347
+    out = ROOT / folder
+    out.mkdir(exist_ok=True)
+    page = browser.new_page(viewport={"width": 1320, "height": height})
+    clips = []
+    cues = []
+    elapsed = 0
+    for scene in dict.fromkeys([*TIMELINE, *STILLS]):
+        source = GOLD / ("appstore" if apple or scene == "watch" else "play") / "index.html"
+        panel = {"remote": 1, "watch": 6}.get(scene, 2)
+        page.goto(f"{source.as_uri()}?p={panel}")
+        page.add_style_tag(content=f".panel {{height:{height}px}}")
+        page.add_style_tag(path=ROOT / "scenes.css")
+        capture = "deckhome"
+        if scene == "trackpad":
+            capture = "deckpad"
+        elif scene == "scroll":
+            capture = "deckscroll"
+        if scene in ("aim", "trackpad"):
+            page.evaluate("document.querySelector('.on').append(document.querySelector('.on .cursor'))")
+        template = scene if scene in STILLS else "keyboard"
+        page.evaluate((ROOT / "scenes.js").read_text(), {
+            "scene": template, "apple": apple,
+            "capture": (ROOT / "captures" / f"{capture}.png").as_uri(),
+        })
+        if scene == "watch":
+            product = "watch-product.png" if apple else "pixel-watch.png"
+            page.locator(".on .watch img").evaluate(
+                "async (img, url) => { img.src = url; await img.decode() }",
+                (ROOT / "captures" / product).as_uri(),
+            )
+        else:
+            if not apple:
+                page.locator(".on .phone").evaluate("n=>n.classList.add('android')")
+            page.add_script_tag(path=GOLD / "appstore/rings.js")
+        if page.locator(".on h1").evaluate("n=>n.offsetHeight > 480"):
+            page.add_style_tag(content=".on h1{font-size:200px}")
+        if scene == "scroll":
+            page.locator(".on .questions").evaluate("n=>n.scrollTop=222")
+        if scene in STILLS and scene not in ("keyboard", "shortcut"):
+            index = STILLS.index(scene)
+            frame(page, size).save(out / f"{index+1:02}-{scene}.png")
+        if scene not in TIMELINE:
+            continue
+        duration, effects = TIMELINE[scene]
+        if scene == "watch" and not apple:
+            effects = [("whoosh-short", 0)]
+        cues.extend((name, elapsed*1000 + ms) for name, ms in effects)
+        elapsed += duration
+        pattern = str(tmp / f"{folder}-{scene}-%02d.jpg")
+        if scene == "watch":
+            if apple:
+                page.add_script_tag(path=THREE)
+                page.evaluate((ROOT / "watch.js").read_text())
+            animate = "watchFrame"
+        else:
+            page.add_style_tag(path=ROOT / "demo.css")
+            page.evaluate((ROOT / "motion.js").read_text(), scene)
+            animate = "phoneFrame"
+            if scene in ("keyboard", "shortcut"):
+                still_time = 3.07 if scene == "keyboard" else 2.4
+                page.evaluate("t=>phoneFrame(t)", still_time)
+                index = STILLS.index(scene)
+                frame(page, size).save(out / f"{index+1:02}-{scene}.png")
+        for k in range(duration * 30):
+            page.evaluate(f"t=>window.{animate}(t)", k / 30)
+            Path(pattern % k).write_bytes(page.screenshot(type="jpeg", quality=95))
+        clip = tmp / f"{folder}-{scene}.mp4"
+        encode("-framerate", 30, "-i", pattern, "-vf", f"scale={video_size[0]}:{video_size[1]}:flags=lanczos",
+               "-c:v", "libx264", "-preset", "veryfast", "-crf", 16, "-pix_fmt", "yuv420p", clip)
+        clips.append(clip)
+    page.close()
+    manifest = tmp / "clips.txt"
+    manifest.write_text("".join(f"file '{p}'\n" for p in clips))
+    inputs = []
+    tracks = []
+    for i, (name, delay) in enumerate(cues, 1):
+        inputs.extend(["-i", SOUNDS / f"{name}.mp3"])
+        tracks.append(f"[{i}:a]adelay={delay}:all=1[a{i}]")
+    mix = "".join(f"[a{i}]" for i in range(1,len(cues)+1))
+    tracks.append(f"{mix}amix=inputs={len(cues)}:normalize=0,volume=0.4,apad[audio]")
+    encode("-f", "concat", "-safe", 0, "-i", manifest, *inputs,
+           "-filter_complex", ";".join(tracks), "-map", "0:v", "-map", "[audio]",
+           "-c:v", "copy", "-c:a", "aac", "-ar", 48000, "-ac", 2, "-t", elapsed,
+           "-movflags", "+faststart", out / "preview.mp4")
+
+
+def render(folder, size, video_size):
+    with TemporaryDirectory() as tmp, sync_playwright() as playwright:
+        browser = playwright.chromium.launch(channel="chrome", args=["--allow-file-access-from-files","--enable-unsafe-swiftshader"])
+        build(browser, folder, size, video_size, Path(tmp))
+        browser.close()
+
+
+if __name__ == "__main__":
+    from concurrent.futures import ThreadPoolExecutor
+    if not THREE.exists():
+        subprocess.run(["curl", "-fsSL", "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js",
+                        "-o", THREE], check=True)
+    if sha256(THREE.read_bytes()).hexdigest() != THREE_SHA256:
+        raise ValueError(f"Unexpected Three.js build at {THREE}")
+    with ThreadPoolExecutor(2) as pool:
+        jobs = [pool.submit(render, "app-store", (1320,2868), (886,1920)),
+                pool.submit(render, "google-play", (1080,1920), (1080,1920))]
+        for job in jobs:
+            job.result()

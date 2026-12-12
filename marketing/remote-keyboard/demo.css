@@ -1,0 +1,68 @@
+.on .phone { transform: none; transform-origin: 50% 80%; }
+.on .focus-key { display:none; }
+.on .touch { z-index:4; }
+.on .target {
+  display:grid; place-items:center; background:#172a26; color:white;
+  height:116px; width:386px; border-radius:58px; font-size:52px; font-weight:700;
+}
+.on .target.locked { box-shadow:0 0 0 12px #53c7a4; }
+.on .target.clicked { background:#12684e; }
+.on .cursor { z-index:2; width:78px; height:78px; }
+.key-mask { position:absolute; inset:0; border-radius:inherit; overflow:hidden; }
+.keyboard {
+  position:absolute; inset:auto 0 0; background:#252629; color:white;
+  font: 400 calc(var(--w)*.059) -apple-system, sans-serif;
+  padding:2% 1% 5%; box-sizing:border-box;
+}
+.keys { display:flex; justify-content:center; gap:1.2%; margin:2% 0; }
+.keys span, .mic {
+  display:grid; place-items:center; position:relative;
+  height:calc(var(--w)*.116); width:8.8%; background:#56575b;
+  border-radius:calc(var(--w)*.018); box-shadow:0 2px #111;
+}
+.keys .wide {width:18%; font-size:.65em; background:#404146}
+.keys .space {width:48%; font-size:.66em}
+.keys span.down { color:#111; background:#8fedcc; }
+.keys span.down:not(.space)::after {
+  content:attr(data-key); position:absolute; bottom:86%; z-index:5;
+  background:#8fedcc; width:175%; height:145%; text-align:center;
+  border-radius:22%; font-size:1.8em;
+}
+.echo { margin:1% 2% 3%; display:flex; align-items:center; gap:3%; }
+.echo output { background:#38393e; border-radius:2em; padding:3%; font-size:.73em; flex:1; }
+.system-keys { display:flex; align-items:center; justify-content:space-between; padding:1% 5% 0; }
+.globe { width:8%; margin-left:2.5%; }
+.android .globe { display:none; }
+.mic { width:13%; border-radius:50%; background:transparent; color:#fff; box-shadow:none; }
+.mic svg {width:64%}
+.mic.live {background:#8fedcc;color:#132820;}
+.android .keys span {border-radius:1em;background-color:#414448}
+.android .keys span.down {background:#8fedcc}
+.speech { height:94px; display:flex; gap:9px; align-items:center; }
+.speech i { width:11px; border-radius:8px; background:#8fedcc; }
+.selection.selected { background:#a3d4ff; }
+.on .combination { display:flex; gap:16px; align-items:center; font-size:88px; }
+.combination li:not(:nth-child(2)) {
+  background:#fff7f2; border-radius:24px; padding:20px 32px;
+  box-shadow:0 9px #b33c3a; color:#161617;
+}
+.combination li.lit { background:#151516; color:var(--mint); transform:translateY(7px); box-shadow:0 2px #b33c3a; }
+.shortcut-board {
+  position:absolute; inset:auto 0 0; aspect-ratio:920/950;
+  background:url(../remote-keyboard/captures/shortcut-keys.png) center/cover no-repeat;
+  font:400 calc(var(--w)*.046) -apple-system,sans-serif; color:white;
+}
+.shortcut-board output {
+  position:absolute; inset:3% auto auto 5%; width:53%; height:9%;
+  display:flex; align-items:center; padding-left:1%; background:#242424; color:#bbb;
+}
+.shortcut-board span { position:absolute; display:grid; place-items:center; opacity:0; }
+.shortcut-board .control-cap { left:50.6%; top:15.3%; width:11%; height:11%; border-radius:50%; }
+.shortcut-board .a-cap { left:5.8%; top:47.6%; width:8.6%; height:10.6%; border-radius:18%; font-size:1.25em; }
+.shortcut-board .down, .android .modifiers span.down { opacity:1; background:var(--mint); color:#111; }
+.shortcut-board .a-cap.down::after {
+  content:'a'; position:absolute; bottom:83%; background:inherit;
+  border-radius:20%; width:180%; height:140%; text-align:center; font-size:1.8em;
+}
+.modifiers span { width:15%; font-size:.8em; }
+.keys.modifiers span.down::after { display:none; }
