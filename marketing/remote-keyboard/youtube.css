@@ -1,0 +1,45 @@
+body.single .on { width:1920px; height:1080px; }
+.on header { top:86px; left:130px; right:auto; width:1010px; }
+.on h1 { font-size:139px; word-spacing:.015em; letter-spacing:-.025em; }
+.on header p { max-width:936px; font-size:43px; margin-top:28px; text-wrap:balance; }
+.on .phone {
+  --w:412px !important;
+  left:1260px !important;
+  top:92px !important;
+}
+.on .rings { overflow:visible; left:810px; top:-740px; transform:scale(1.32); transform-origin:50% 50%; }
+.on .laptop { top:387px !important; left:136px !important; transform:scale(.81); transform-origin:top left; }
+.on .slide { padding-top:58px; }
+.on .slide h2 {font-size:74px;}
+.on .slide::after {
+  content:""; position:absolute; bottom:0; left:0; right:0; height:125px;
+  background:#eff0f2;
+}
+.on .steps {
+  display:flex; align-items:center; gap:28px;
+  top:830px !important; left:207px; height:100px;
+  font-size:58px; color:#131922;
+}
+.on .steps:not(.combination) li + li:not(.speech)::before { content:"→"; margin-right:28px; }
+.on .steps.combination { font-size:48px; gap:18px; }
+.on .steps.combination li:not(:nth-child(2)) { border-radius:14px; padding:8px 24px; box-shadow:0 4px #999; }
+.on .steps.combination li.lit {transform:translateY(3px);box-shadow:none;}
+.on .speech i {background:#036f58;}
+.on .questions {height:317px;}
+.on .brand { position:absolute; right:34px; top:43px; font-size:36px; font-weight:800; font-stretch:75%; letter-spacing:-1.5px; }
+.on[data-shot="keyboard"] .phone, .on[data-shot="dictation"] .phone, .on[data-shot="shortcut"] .phone {
+  --w:560px !important; left:1170px !important; top:-220px !important;
+}
+.on[data-shot="dictation"] { --field:#b3c8ff; --ink:#090e1a; --band:#ffffff12; --line:#0003; }
+.on[data-shot="watch"] header { top:180px; width:790px; }
+.on[data-shot="watch"] h1 {font-size:176px;}
+.on[data-shot="watch"] header p {max-width:730px;}
+.on .watch { width:970px; left:890px !important; }
+.on .counter { top:76%; left:130px; width:650px; text-align:left; transform-origin:left; font-size:98px; }
+.on[data-shot="watch"] .rings {left:735px;top:-840px;}
+.on[data-shot="end"] header {top:195px;}
+.on[data-shot="end"] h1 {font-size:225px; display:flex; gap:44px; align-items:center;}
+.on[data-shot="end"] h1 img {width:186px; border-radius:40px;}
+.on[data-shot="end"] p {font-size:58px; max-width:870px; margin-top:54px;}
+.on .site {display:block; font-size:83px; margin-top:78px; font-stretch:75%; font-weight:750;}
+.on[data-shot="end"] .phone {transform:rotate(7deg); left:1280px!important;}

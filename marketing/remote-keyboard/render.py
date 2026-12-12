@@ -35,6 +35,38 @@ def frame(page, size):
     return image.resize(size, Image.Resampling.LANCZOS)
 
 
+def prepare_scene(page, scene, apple, height):
+    source = GOLD / ("appstore" if apple or scene == "watch" else "play") / "index.html"
+    panel = {"remote": 1, "watch": 6}.get(scene, 2)
+    page.goto(f"{source.as_uri()}?p={panel}")
+    page.add_style_tag(content=f".panel {{height:{height}px}}")
+    page.add_style_tag(path=ROOT / "scenes.css")
+    capture = "deckhome"
+    if scene == "trackpad":
+        capture = "deckpad"
+    elif scene == "scroll":
+        capture = "deckscroll"
+    if scene in ("aim", "trackpad"):
+        page.evaluate("document.querySelector('.on').append(document.querySelector('.on .cursor'))")
+    template = scene if scene in STILLS else "keyboard"
+    page.evaluate((ROOT / "scenes.js").read_text(), {
+        "scene": template, "apple": apple,
+        "capture": (ROOT / "captures" / f"{capture}.png").as_uri(),
+    })
+    if scene == "watch":
+        product = "watch-product.png" if apple else "pixel-watch.png"
+        page.locator(".on .watch img").evaluate(
+            "async (img, url) => { img.src = url; await img.decode() }",
+            (ROOT / "captures" / product).as_uri(),
+        )
+    else:
+        if not apple:
+            page.locator(".on .phone").evaluate("n=>n.classList.add('android')")
+        page.add_script_tag(path=GOLD / "appstore/rings.js")
+    if page.locator(".on h1").evaluate("n=>n.offsetHeight > 480"):
+        page.add_style_tag(content=".on h1{font-size:200px}")
+
+
 def build(browser, folder, size, video_size, tmp):
     apple = folder == "app-store"
     height = 2868 if apple else 2347
@@ -45,35 +77,7 @@ def build(browser, folder, size, video_size, tmp):
     cues = []
     elapsed = 0
     for scene in dict.fromkeys([*TIMELINE, *STILLS]):
-        source = GOLD / ("appstore" if apple or scene == "watch" else "play") / "index.html"
-        panel = {"remote": 1, "watch": 6}.get(scene, 2)
-        page.goto(f"{source.as_uri()}?p={panel}")
-        page.add_style_tag(content=f".panel {{height:{height}px}}")
-        page.add_style_tag(path=ROOT / "scenes.css")
-        capture = "deckhome"
-        if scene == "trackpad":
-            capture = "deckpad"
-        elif scene == "scroll":
-            capture = "deckscroll"
-        if scene in ("aim", "trackpad"):
-            page.evaluate("document.querySelector('.on').append(document.querySelector('.on .cursor'))")
-        template = scene if scene in STILLS else "keyboard"
-        page.evaluate((ROOT / "scenes.js").read_text(), {
-            "scene": template, "apple": apple,
-            "capture": (ROOT / "captures" / f"{capture}.png").as_uri(),
-        })
-        if scene == "watch":
-            product = "watch-product.png" if apple else "pixel-watch.png"
-            page.locator(".on .watch img").evaluate(
-                "async (img, url) => { img.src = url; await img.decode() }",
-                (ROOT / "captures" / product).as_uri(),
-            )
-        else:
-            if not apple:
-                page.locator(".on .phone").evaluate("n=>n.classList.add('android')")
-            page.add_script_tag(path=GOLD / "appstore/rings.js")
-        if page.locator(".on h1").evaluate("n=>n.offsetHeight > 480"):
-            page.add_style_tag(content=".on h1{font-size:200px}")
+        prepare_scene(page, scene, apple, height)
         if scene == "scroll":
             page.locator(".on .questions").evaluate("n=>n.scrollTop=222")
         if scene in STILLS and scene not in ("keyboard", "shortcut"):
@@ -109,6 +113,10 @@ def build(browser, folder, size, video_size, tmp):
                "-c:v", "libx264", "-preset", "veryfast", "-crf", 16, "-pix_fmt", "yuv420p", clip)
         clips.append(clip)
     page.close()
+    assemble(tmp, clips, cues, elapsed, out / "preview.mp4")
+
+
+def assemble(tmp, clips, cues, elapsed, target, music=None):
     manifest = tmp / "clips.txt"
     manifest.write_text("".join(f"file '{p}'\n" for p in clips))
     inputs = []
@@ -116,12 +124,18 @@ def build(browser, folder, size, video_size, tmp):
     for i, (name, delay) in enumerate(cues, 1):
         inputs.extend(["-i", SOUNDS / f"{name}.mp3"])
         tracks.append(f"[{i}:a]adelay={delay}:all=1[a{i}]")
-    mix = "".join(f"[a{i}]" for i in range(1,len(cues)+1))
-    tracks.append(f"{mix}amix=inputs={len(cues)}:normalize=0,volume=0.4,apad[audio]")
+    mix = "".join(f"[a{i}]" for i in range(1, len(cues)+1))
+    mastering = "volume=0.4"
+    if music:
+        inputs.extend(["-i", music])
+        tracks.append(f"[{len(cues)+1}:a]volume=2.7[bed]")
+        mix += "[bed]"
+        mastering = "volume=0.62,alimiter=limit=0.78:level=false:latency=true"
+    tracks.append(f"{mix}amix=inputs={len(tracks)}:normalize=0,{mastering},apad[audio]")
     encode("-f", "concat", "-safe", 0, "-i", manifest, *inputs,
            "-filter_complex", ";".join(tracks), "-map", "0:v", "-map", "[audio]",
-           "-c:v", "copy", "-c:a", "aac", "-ar", 48000, "-ac", 2, "-t", elapsed,
-           "-movflags", "+faststart", out / "preview.mp4")
+           "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-ar", 48000, "-ac", 2, "-t", elapsed,
+           "-movflags", "+faststart", target)
 
 
 def render(folder, size, video_size):
@@ -131,13 +145,17 @@ def render(folder, size, video_size):
         browser.close()
 
 
-if __name__ == "__main__":
-    from concurrent.futures import ThreadPoolExecutor
+def ensure_three():
     if not THREE.exists():
         subprocess.run(["curl", "-fsSL", "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js",
                         "-o", THREE], check=True)
     if sha256(THREE.read_bytes()).hexdigest() != THREE_SHA256:
         raise ValueError(f"Unexpected Three.js build at {THREE}")
+
+
+if __name__ == "__main__":
+    from concurrent.futures import ThreadPoolExecutor
+    ensure_three()
     with ThreadPoolExecutor(2) as pool:
         jobs = [pool.submit(render, "app-store", (1320,2868), (886,1920)),
                 pool.submit(render, "google-play", (1080,1920), (1080,1920))]
