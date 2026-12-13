@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Deck support: Mac not showing up, slides not changing, and more</title>
-<meta name="description" content="Fix Deck in a minute: what to check when your iPhone can't find your Mac, when slides don't change, and how the pointer, timer and Apple Watch work.">
+<title>Deck support for iPhone, Android, Mac and Windows</title>
+<meta name="description" content="Connect Deck over Bluetooth or Wi-Fi, fix slide controls, and get help with typing, scrolling and Apple Watch gestures.">
 <link rel="canonical" href="https://deck.dou.so/support/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://deck.dou.so/support/">
 <meta property="og:title" content="Deck support">
-<meta property="og:description" content="What to check when your iPhone can't find your Mac, plus answers about the pointer, timer and Apple Watch.">
+<meta property="og:description" content="Get help connecting your phone to Mac or Windows and controlling slides, the cursor and keyboard.">
 <meta property="og:image" content="https://deck.dou.so/public/web/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#8fedcc">
@@ -269,7 +269,7 @@ footer p { margin: 0; opacity: 0.6; }
   <div class="wrap top">
     <a class="brand" href="/"><img src="../public/web/logo.webp" alt="" width="42" height="42">Deck</a>
     <nav aria-label="Main">
-      <a class="wide" href="/#setup">Mac app</a>
+      <a class="wide" href="/#setup">Desktop apps</a>
       <a href="/support" aria-current="page">Support</a>
       <a class="btn small" href="https://apps.apple.com/us/app/deck/id6758130180">App Store</a>
     </nav>
@@ -279,7 +279,7 @@ footer p { margin: 0; opacity: 0.6; }
       <h1 class="display">Stuck?<br>Start<br>here.</h1>
       <p class="lead">Most problems are one switch away. Check the four things below, find your question, or write to us.</p>
       <div class="actions">
-        <a class="btn" href="#find">Mac not showing up?</a>
+        <a class="btn" href="#find">Can’t find your computer?</a>
         <a class="btn quiet" href="#contact">Contact us</a>
       </div>
     </div>
@@ -293,45 +293,44 @@ footer p { margin: 0; opacity: 0.6; }
 
 <section class="field paper" id="find" aria-labelledby="find-h">
   <div class="wrap block">
-    <h2 class="display" id="find-h">Mac not<br>showing up?</h2>
-    <p class="lead">Your iPhone lists your Mac a few seconds after both apps are open. If it keeps looking, check these in order.</p>
+    <h2 class="display" id="find-h">Can’t find your<br>computer?</h2>
+    <p class="lead">Open Deck on your phone and computer. If the computer’s name doesn’t appear, check the steps for your devices.</p>
     <ol class="steps">
       <li>
         <div>
-          <h3>Deck is open on your Mac</h3>
-          <p>Deck needs its free Mac app. It sits at the top-right of your Mac's screen, in the menu bar.</p>
+          <h3>Check the desktop app</h3>
+          <p><a href="/#setup">Install Deck on your computer</a> and open it.</p>
         </div>
         <div class="do">
-          <p>Click the Deck icon. It should say <strong>Waiting for your iPhone…</strong> If it says <strong>Deck is paused</strong>, choose <strong>Resume Deck</strong>.</p>
-          <p>Don't have it yet? <a href="/#setup">Install the Mac app</a>.</p>
+          <p>On Windows, open the Deck tray menu and choose <strong>Start Listening</strong> if paused. On Mac, click Deck in the menu bar and choose <strong>Resume Deck</strong> if paused.</p>
         </div>
       </li>
       <li>
         <div>
-          <h3>Same Wi‑Fi on both</h3>
-          <p>Your iPhone and Mac must be on the same network.</p>
+          <h3>Allow Bluetooth</h3>
+          <p>Every phone and computer pairing supports Bluetooth LE. Android and Windows require it.</p>
         </div>
         <div class="do">
-          <p>Hotel, school, office and guest Wi‑Fi often stop devices from seeing each other. Turn on <strong>Personal Hotspot</strong> on your iPhone and join it from your Mac. Deck itself needs no internet.</p>
+          <p>Turn on Bluetooth on both devices and allow Deck to use it. On Android, allow <strong>Nearby devices</strong> or, on Android 11 and earlier, <strong>Location</strong>.</p>
         </div>
       </li>
       <li>
         <div>
-          <h3>Local Network is allowed</h3>
-          <p>Both devices ask once for permission to find devices on your network. If either was declined, they can't see each other.</p>
+          <h3>On Windows, check the adapter</h3>
+          <p>The Bluetooth adapter must support the LE peripheral role to make your PC visible to your phone.</p>
         </div>
         <div class="do">
-          <p class="path"><small>On your iPhone</small>Settings → Deck → Local Network</p>
-          <p class="path"><small>On your Mac (macOS 15 or later)</small>System Settings → Privacy &amp; Security → Local Network → Deck</p>
+          <p>Look for <strong>Ready: advertising over Bluetooth</strong> in the tray menu. If Deck reports that the peripheral role is unsupported, use a compatible adapter.</p>
         </div>
       </li>
       <li>
         <div>
-          <h3>VPN is off</h3>
-          <p>A VPN on either device can hide them from each other.</p>
+          <h3>Using Wi-Fi with iPhone and Mac?</h3>
+          <p>Join the same network and allow Local Network access. If guest Wi-Fi keeps the devices apart, try Bluetooth.</p>
         </div>
         <div class="do">
-          <p>Turn it off on both while you present. Then quit Deck on your Mac (Deck icon → Quit Deck) and open it again.</p>
+          <p class="path"><small>On iPhone</small>Settings → Apps → Deck → Local Network</p>
+          <p class="path"><small>On Mac (macOS 15 or later)</small>System Settings → Privacy &amp; Security → Local Network → Deck</p>
         </div>
       </li>
     </ol>
@@ -347,17 +346,17 @@ footer p { margin: 0; opacity: 0.6; }
       <a class="btn small quiet" href="#timer">Remote and timer</a>
       <a class="btn small quiet" href="#watch">Apple Watch</a>
       <a class="btn small quiet" href="#subscription">Subscription</a>
-      <a class="btn small quiet" href="#mac">Mac app and privacy</a>
+      <a class="btn small quiet" href="#mac">Desktop apps and privacy</a>
     </nav>
 
     <div class="group" id="connecting" style="--tint: var(--mint)">
       <h3>Connecting</h3>
       <div class="qa">
         <details>
-          <summary>Do I need to install something on my Mac?</summary>
+          <summary>Do I need to install something on my computer?</summary>
           <div class="answer">
-            <p>Yes. Deck on your iPhone talks to a small free app on your Mac, which presses the keys for you. Install it with Homebrew (<code>brew tap douinc/tap</code>, then <code>brew install --cask deck</code>) or <a href="https://github.com/douinc/deck/releases/latest">download the DMG</a>.</p>
-            <p>Deck needs a Mac running macOS 14 or later, an iPhone on iOS 18 or later, and watchOS 10 or later for Apple Watch. There is no Windows version.</p>
+            <p>Yes. <a href="https://github.com/douinc/deck/releases/latest">Download the free desktop app</a>. Open the x64 executable on Windows or install the DMG on macOS 14 or later.</p>
+            <p>Install Deck on <a href="https://apps.apple.com/en/app/deck-presentation-remote/id6758130180">iPhone (iOS 18+)</a> or <a href="https://play.google.com/store/apps/details?id=com.dou.deck&amp;pcampaignid=web_share">Android (8.0+)</a>. Apple Watch (watchOS 10+) works through the paired iPhone. Wear OS support is planned.</p>
           </div>
         </details>
         <details>
@@ -379,14 +378,14 @@ footer p { margin: 0; opacity: 0.6; }
         <details>
           <summary>Does Deck need the internet?</summary>
           <div class="answer">
-            <p>No. Your iPhone connects straight to your Mac over your own Wi‑Fi or your iPhone's Personal Hotspot, and switches to Bluetooth when Wi‑Fi can't connect them, as on some hotel and guest networks. It works with no internet at all.</p>
+            <p>No. Remote commands travel directly over Bluetooth LE or, between iPhone and Mac, over local Wi-Fi. Some keyboard dictation services may need internet access.</p>
           </div>
         </details>
         <details>
           <summary>The connection dropped during my talk</summary>
           <div class="answer">
-            <p>Deck reconnects to the same Mac by itself, usually within a few seconds. Keep Deck open on your iPhone: if you lock the phone or switch apps, iOS pauses Deck and the connection ends until you open it again. The screen stays awake on its own while the remote is showing.</p>
-            <p>If it keeps dropping on venue Wi‑Fi, switch both devices to your iPhone's Personal Hotspot.</p>
+            <p>Keep Deck open on your phone and the computer awake. Check Bluetooth on both devices, then select the computer again if needed.</p>
+            <p>For iPhone and Mac on a guest network, try Bluetooth or join the iPhone’s Personal Hotspot from the Mac.</p>
           </div>
         </details>
       </div>
@@ -401,34 +400,48 @@ footer p { margin: 0; opacity: 0.6; }
             <ol>
               <li>On your Mac, click the Deck icon in the menu bar. If it says <strong>Deck can't change slides yet</strong>, click <strong>Fix: Allow Deck in System Settings…</strong> and turn on the switch next to Deck. Deck reopens by itself.</li>
               <li>Start your slideshow and click on it once, so it is the app in front. Deck controls whichever app is in front.</li>
-              <li>If the switch was already on, turn it off and on again, then quit and reopen Deck.</li>
+              <li>On Mac, if the switch was already on, turn it off and on again, then quit and reopen Deck.</li>
             </ol>
           </div>
         </details>
         <details>
           <summary>Which apps does Deck work with?</summary>
           <div class="answer">
-            <p>Keynote, PowerPoint, Google Slides, Figma, PDF viewers, and any other Mac app that moves with the arrow keys. Deck presses the right arrow for Next and the left arrow for Previous.</p>
+            <p>Keynote, PowerPoint, Google Slides, Figma, PDF viewers, and any other app that moves with the arrow keys. Deck presses the right arrow for Next and the left arrow for Previous.</p>
           </div>
         </details>
         <details>
           <summary>My slides advance on a click, not an arrow key</summary>
           <div class="answer">
-            <p>Open settings on the remote (the gear button) and turn on <strong>Next Button Left-Clicks</strong>. Next then clicks wherever the Mac's cursor is, so leave the cursor over your slides.</p>
+            <p>Open settings on the remote (the gear button) and turn on <strong>Next Button Left-Clicks</strong>. Next then clicks wherever the cursor is, so leave the cursor over your slides.</p>
           </div>
         </details>
         <details>
           <summary>How does the pointer work?</summary>
           <div class="answer">
-            <p><strong>Hold</strong> the pointer button and aim your iPhone like a laser pointer to move the Mac's cursor. <strong>Tap</strong> the button to click.</p>
-            <p>For a spotlight that dims everything but your point, turn on <strong>Spotlight</strong> in the remote's settings. <strong>Pointer Speed</strong> is in the same place.</p>
-            <p>If the cursor doesn't move, update Deck on your Mac to version 2.0 or later and check that Deck is allowed under Accessibility.</p>
+            <p>Hold <strong>Pointer</strong> and aim your phone. In <strong>Trackpad</strong> mode, hold the button and slide your thumb instead. Tap to click.</p>
+            <p>Turn on <strong>Spotlight</strong> to highlight the cursor. On Mac, <strong>Snap to Buttons</strong> helps you click small targets.</p>
+            <p>On Mac, check that Deck has Accessibility access. On Windows, check that Deck is listening in the tray.</p>
+          </div>
+        </details>
+        <details>
+          <summary>How do I scroll?</summary>
+          <div class="answer">
+            <p>Point at the page you want to scroll. Hold <strong>Scroll</strong> and slide your thumb up, down or sideways.</p>
+          </div>
+        </details>
+        <details>
+          <summary>How do I type, dictate or use shortcuts?</summary>
+          <div class="answer">
+            <p>Click a text field on your computer, then tap <strong>Keyboard</strong> on your phone. Type directly or tap the pencil to draft a message before sending.</p>
+            <p>For dictation, use the microphone at the bottom right of the iPhone keyboard or voice input on your Android keyboard, such as Samsung Keyboard on Galaxy.</p>
+            <p>To select all, tap Ctrl then A on Windows or ⌘ then A on Mac. Customize the extra keys in <strong>Settings → Keyboard Bar</strong>.</p>
           </div>
         </details>
         <details>
           <summary>Why does the Mac app ask for Accessibility?</summary>
           <div class="answer">
-            <p>Your Mac asks for your OK before any app can press keys or move the cursor for you. Deck uses that permission for three things: pressing the arrow keys, moving the cursor while you hold the pointer button, and clicking when you tap it.</p>
+            <p>Deck uses Accessibility to send keys, type text, move the pointer, click and scroll. Snap to Buttons uses it to find clickable controls in the active window.</p>
             <p>Deck does not record what you type or read what is on your screen. The source code is <a href="https://github.com/douinc/deck">on GitHub</a>.</p>
           </div>
         </details>
@@ -479,7 +492,7 @@ footer p { margin: 0; opacity: 0.6; }
         <details>
           <summary>Can I see the timer without opening the app?</summary>
           <div class="answer">
-            <p>Yes. While you are connected, the timer shows on your Lock Screen and in the Dynamic Island. If it doesn't, turn on Live Activities under Settings → Deck on your iPhone.</p>
+            <p>On iPhone, allow Live Activities for Deck to see the timer on the Lock Screen and on supported devices in the Dynamic Island. On Android, allow notifications to see the timer in the background.</p>
           </div>
         </details>
       </div>
@@ -497,7 +510,7 @@ footer p { margin: 0; opacity: 0.6; }
         <details>
           <summary>The watch says “Connect your iPhone first” or “Disconnected”</summary>
           <div class="answer">
-            <p>Your watch reaches your Mac through your iPhone. Open Deck on your iPhone, tap your Mac's name, and keep Deck open there. The controls appear on your watch by themselves.</p>
+            <p>Open Deck on your paired iPhone, select your Mac or Windows PC and keep Deck open. The watch sends commands through the phone.</p>
           </div>
         </details>
         <details>
@@ -543,19 +556,20 @@ footer p { margin: 0; opacity: 0.6; }
         <details>
           <summary>What does Deck cost?</summary>
           <div class="answer">
-            <p>The iPhone app is free for 7 days, then $19.99 a year. That includes the Apple Watch app. The Mac app is free.</p>
+            <p>Both phone apps include a 7-day trial. Check the subscription screen for your local price. Apple Watch comes with the iPhone app. The desktop apps are free.</p>
           </div>
         </details>
         <details>
           <summary>I subscribed, but Deck still asks me to</summary>
           <div class="answer">
-            <p>Tap <strong>Restore Purchases</strong> on that screen. Check that your iPhone is signed in to the same Apple Account you bought with.</p>
+            <p>Check that you’re using the account that purchased Deck. On iPhone, tap <strong>Restore Purchases</strong>. On Android, check the account in Google Play and reopen Deck.</p>
           </div>
         </details>
         <details>
           <summary>How do I cancel or get a refund?</summary>
           <div class="answer">
-            <p>To cancel, open Settings on your iPhone, tap your name, then Subscriptions, then Deck. Apple handles billing, so refunds are requested at <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a>.</p>
+            <p>On Android, open Google Play → profile → Payments &amp; subscriptions → Subscriptions → Deck. For refunds, contact Google Play support.</p>
+            <p>On iPhone, open Settings → your name → Subscriptions → Deck. Request refunds through <a href="https://reportaproblem.apple.com">Apple</a>.</p>
           </div>
         </details>
         <details>
@@ -568,8 +582,14 @@ footer p { margin: 0; opacity: 0.6; }
     </div>
 
     <div class="group" id="mac" style="--tint: var(--amber)">
-      <h3>Mac app and privacy</h3>
+      <h3>Desktop apps and privacy</h3>
       <div class="qa">
+        <details>
+          <summary>How do I update Deck on Windows?</summary>
+          <div class="answer">
+            <p>Quit Deck from the tray, <a href="https://github.com/douinc/deck/releases/latest">download the latest Windows x64 executable</a> and open it. Use <strong>Launch at Login</strong> in the tray menu to start Deck automatically.</p>
+          </div>
+        </details>
         <details>
           <summary>How do I update the Mac app?</summary>
           <div class="answer">
@@ -603,7 +623,7 @@ footer p { margin: 0; opacity: 0.6; }
         <details>
           <summary>What data does Deck collect?</summary>
           <div class="answer">
-            <p>None. There is no account, no analytics and no cloud. Commands travel from your iPhone straight to your Mac. The one thing Deck does over the internet: the Mac app asks GitHub once a day whether a newer version exists.</p>
+            <p>Commands travel directly from your phone to your computer. You don’t need a Deck account. The Mac app checks GitHub for updates. Your store handles purchases, and your phone keyboard handles dictation. See the <a href="/PRIVACY_POLICY.html">privacy policy</a>.</p>
             <p>Read the <a href="../PRIVACY_POLICY.html">Privacy Policy</a>.</p>
           </div>
         </details>
@@ -625,10 +645,10 @@ footer p { margin: 0; opacity: 0.6; }
     <div class="card">
       <h3>What helps us help you</h3>
       <ol>
-        <li>What you see on your iPhone and in the Deck menu on your Mac.</li>
-        <li>The kind of network: home, office, hotel, or hotspot.</li>
-        <li>From your iPhone: <strong>Help → Connection Diagnostics</strong>, then copy and paste it.</li>
-        <li>From your Mac: Deck icon → Settings… → <strong>Show Debug Menu</strong>, then Deck icon → Debug → <strong>Copy Debug Info</strong>.</li>
+        <li>What you see on your phone and in the Mac menu bar or Windows tray.</li>
+        <li>Whether you use Bluetooth or Wi-Fi.</li>
+        <li>On iPhone, open <strong>Help → Connection Diagnostics</strong>, then copy and paste it.</li>
+        <li>On Mac, use the Deck icon → Settings… → <strong>Show Debug Menu</strong>, then Deck icon → Debug → <strong>Copy Debug Info</strong>.</li>
       </ol>
     </div>
   </div>
@@ -700,9 +720,9 @@ footer p { margin: 0; opacity: 0.6; }
     'What happened:',
     '',
     '',
-    'Network (home, office, hotel, hotspot):',
-    'iPhone model and iOS version:',
-    'Mac model and macOS version:',
+    'Connection (Bluetooth or Wi-Fi):',
+    'Phone model and Android or iOS version:',
+    'Computer model and Windows or macOS version:',
     '',
     'Connection Diagnostics from the iPhone (Help → Connection Diagnostics):',
     '',

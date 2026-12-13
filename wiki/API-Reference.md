@@ -1,6 +1,12 @@
 # API Reference
 
-The wire protocol, the key classes in each app, and the identifiers and stored settings they use. Signatures are abbreviated; the source is the authority.
+See [[Protocol]] for the shared wire format. The class signatures and settings below describe the Apple targets.
+
+| Implementation | Where to look |
+|---|---|
+| Swift | `Shared/RemoteCommand.swift` and `Shared/BluetoothConfig.swift` |
+| Kotlin | Under `AndroidApp/app/src/main/java/com/dou/deck/`, see `protocol/` for encoding, `remote/` for controllers and `ble/BleCentral.kt` for transport |
+| Rust | Under `WindowsApp/src/`, see `protocol.rs` for parsing, `keymap.rs` for shortcuts, `motion.rs` for pointer movement and `win/input.rs` for event injection |
 
 ## Shared (`Shared/`)
 
@@ -503,7 +509,7 @@ class ExtendedSessionManager: NSObject, ObservableObject, WKExtendedRuntimeSessi
 | `ContentView` | Double Tap layout or Wrist Flick layout, timer, Crown handling |
 | `SettingsView` | Gesture mode, flick options, Invert Crown, Show Tips |
 | `WatchTipsView` | First-run cards |
-| `WatchConnectGuideView` | Shown until the iPhone is connected to a Mac |
+| `WatchConnectGuideView` | Shown until the iPhone is connected to a computer |
 
 ---
 

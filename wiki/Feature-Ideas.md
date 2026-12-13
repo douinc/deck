@@ -10,9 +10,10 @@ What has shipped from this list, and what could come next. Ideas carry a rough c
 
 | Idea | Shipped as |
 |------|------------|
-| Laser Pointer Mode | The pointer: hold a button and aim the iPhone to move the Mac's cursor, tap to click. Spotlight dims the Mac's screen around the cursor. |
-| Customizable Button Layout | Arrange Buttons: touch and hold, then drag any control. Layouts mirror with the holding hand. |
-| Typing on the Mac | The keyboard: the iPhone's own keyboard, dictation included, types on the Mac. Extra keys for esc, tab, arrows and ⌘ shortcuts. |
+| Cross-platform control | Android and iPhone remotes connect to Windows and Mac over Bluetooth LE. |
+| Pointer and scrolling | Aim or use Trackpad, tap to click, and hold Scroll to move through a page. Both receivers support Spotlight. Mac also supports Snap to Buttons. |
+| Customizable Button Layout | Arrange Buttons: touch and hold, then move or hide controls. Layouts mirror with the holding hand. |
+| Remote keyboard | Type or dictate with the phone keyboard. Combine modifiers, customize the key strip and hold arrows to repeat. |
 | Left-handed layout | Holding Hand setting |
 | Click to advance | Next Button Left-Clicks setting |
 | Live Activities | Timer on the Lock Screen and in the Dynamic Island |
@@ -84,8 +85,8 @@ A QR code or NFC tag from the Mac that connects a specific iPhone directly, skip
 ### Direct Bluetooth HID Mode 🔴
 The iPhone acts as a Bluetooth keyboard, with no Mac app. Useful on someone else's computer.
 
-### Windows and Linux Receivers 🔴
-A receiver for non-Mac computers. MultipeerConnectivity is Apple-only, so this needs a second transport.
+### Linux receiver 🔴
+Implement the Bluetooth LE receiver from [[Protocol]] and map incoming commands to Linux desktop input.
 
 ---
 
@@ -145,8 +146,8 @@ Share timing data as CSV or JSON, or through Shortcuts.
 ### VoiceOver Audit 🟢
 Labels exist. Audit the full flow with VoiceOver on, including arranging buttons and setting the time limit on the arc, which are gesture-only today.
 
-### Resize and Hide Buttons 🟡
-Arrange Buttons moves controls. Add resizing, hiding ones you never use, and saved layouts per talk.
+### Resize Buttons and Save Layouts 🟡
+Add resizing and saved layouts per talk.
 
 ### Theming Options 🟢
 Light mode for bright rooms, or custom accent colors. Dark stays the default for stage visibility.
@@ -181,7 +182,7 @@ The flick threshold is fixed at 3.0 rad/s. Offer a sensitivity setting.
 Sessions use optional MultipeerConnectivity encryption because required encryption proved less reliable on real networks. Add pairing with a shared key for corporate settings.
 
 ### Automated UI Testing 🟡
-XCUITest suites for onboarding, connection, slide control, timer and settings, run in CI on simulators. There are no automated tests today.
+XCUITest suites for onboarding, connection, slide control, timer and settings, run in CI on simulators. These would complement the existing Android and Rust tests.
 
 ### In-App Mac Updates 🟡
 The Mac app only links to the release page. Adopt Sparkle or a similar updater.

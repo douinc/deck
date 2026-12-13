@@ -24,14 +24,16 @@ git checkout -b fix/bug-description
 
 ### Make changes
 
-1. Edit Swift source files directly
-2. For build settings, targets or Info.plist keys, edit `project.yml`
+1. Edit the relevant Swift, Kotlin or Rust sources. Update [[Protocol]] and all implementations together for wire changes.
+2. For Apple build settings, targets or Info.plist keys, edit `project.yml`
 3. After editing `project.yml`, run `just generate`
 4. Never edit `Deck.xcodeproj`; it is generated and git-ignored
 
 ### Test your changes
 
-There is no automated test suite yet, so test by hand on real devices where it matters.
+Run `just test-android` for Android unit tests and lint, and `just test-windows` for Rust tests. For Windows integration, also run `cargo clippy --locked --all-targets -- -D warnings` in `WindowsApp/` on Windows. Test Bluetooth, motion input and focus on real devices.
+
+For Apple changes, generate the Xcode project and run the following checks.
 
 ```bash
 just build-mac
@@ -42,11 +44,11 @@ just run-mac
 | If you changed | Check |
 |----------------|-------|
 | Connection code | First-run discovery, reconnect after the Mac sleeps, reconnect after backgrounding the iPhone, Disconnect |
-| The remote layout | Both holding hands, a small and a large iPhone, Arrange Buttons, hiding and re-adding buttons, a saved custom layout |
+| The remote layout | Both holding hands, small and large iPhone and Android screens, Arrange Buttons, hiding and re-adding buttons, a saved custom layout |
 | The timer | A limit and no limit, each color threshold, overtime, the Live Activity |
 | The pointer | Both modes: hold, tap to click, Spotlight on two displays, letting go mid-move. Scroll, vertical and horizontal |
 | The keyboard | English, Korean and dictation into a text field; backspace past what was typed; ⌘ shortcuts and combined modifiers (⌘⇧Z, ⌃A); holding the arrow pad, alone and after ⇧; the message box: send, Return and backspace on an empty box, switching back and forth without the keyboard dropping; a Korean input source active on the Mac; Bluetooth with a long dictated sentence |
-| The wire protocol | An old Mac build with a new iPhone build, and the reverse |
+| The wire protocol | Both phones against both receivers over Bluetooth, iPhone to Mac over Wi-Fi, and older clients against new receivers |
 | The Mac app | A fresh Accessibility grant (automatic relaunch), Pause and Resume, the setup guide |
 | The watch app | Double Tap and Wrist Flick modes, the Crown, the connect guide |
 
@@ -112,7 +114,9 @@ Deck's setup screens are written for people who have never used a remote app. Ke
 
 | Code | Directory |
 |------|-----------|
-| Shared by more than one app | `Shared/` |
+| Android remote | `AndroidApp/app/src/main/java/com/dou/deck/` |
+| Windows receiver | `WindowsApp/src/` |
+| Shared Apple code | `Shared/` |
 | Mac only | `MacApp/` (`Services/`, `ViewModels/`, `Views/`) |
 | iPhone only | `iPhoneApp/` |
 | Watch only | `WatchApp/` |
@@ -128,7 +132,7 @@ The remote's arc geometry and timer colors are repeated in the landing page (`in
 
 - This wiki's source is `wiki/` in the repository. Edit it there; it syncs to GitHub on merge.
 - Update the wiki, the README and the support page (`support/index.html`) when behavior that users see changes.
-- Use `[[Page-Name]]` for links between wiki pages and Mermaid for diagrams.
+- Use `[[User-Guide]]` for links between wiki pages and Mermaid for diagrams.
 
 ## Ideas and issues
 

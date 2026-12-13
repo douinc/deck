@@ -1,6 +1,6 @@
 # Architecture
 
-Deck is three apps with no server. The iPhone talks to the Mac over MultipeerConnectivity, falling back to Bluetooth LE when the network keeps them apart, and the Apple Watch talks to the iPhone over WatchConnectivity.
+Two phone apps control two desktop receivers directly. Bluetooth LE works across all four pairings. iPhone also uses MultipeerConnectivity with Mac. Apple Watch relays through the paired iPhone.
 
 ## System overview
 
@@ -30,6 +30,12 @@ flowchart TB
         Perm[PermissionService]
     end
 
+    Android[Android · ArcRemoteScreen] --> Central[BleCentral]
+    Central -->|BLE| MCM
+    Central -->|BLE| Win[Windows GATT server]
+    ICM -->|BLE| Win
+    Win -->|SendInput| PCApp[Active Windows app]
+    PS --> Snap
     App[Frontmost app<br/>Keynote / PowerPoint / Google Slides]
 
     WUI --> WCM
@@ -40,7 +46,7 @@ flowchart TB
     Remote --> Timer
     PC --> ICM
     Timer --> LA
-    ICM <-->|MCSession| MCM
+    ICM <-->|MCSession or BLE| MCM
     MCM --> KS
     MCM --> PS
     PS --> SO
@@ -50,7 +56,14 @@ flowchart TB
     PS -->|CGEvent mouse| App
 ```
 
-## Discovery and connection
+## Bluetooth across platforms
+
+The phone scans as a central and the desktop advertises as a peripheral. See [[Protocol]] for UUIDs, write types, packet sizes and message formats.
+
+- **Android** uses Jetpack Compose. `ArcRemoteScreen` collects input, `PointerController` and `KeyboardController` translate gestures and text into messages, and `ConnectionManager` manages the link through `BleCentral`.
+- **Windows** runs a Rust tray app. The Bluetooth thread hosts the GATT service. Input is processed in order on a separate thread. The receiver maps shortcuts in `keymap.rs` and injects events with `SendInput` in `win/input.rs`. Windows implements Spotlight in `win/spotlight.rs`. Only Mac implements Snap to Buttons.
+
+## iPhone and Mac discovery
 
 Both sides use the service type `clickerremote` (`_clickerremote._tcp` and `_clickerremote._udp` in each Info.plist).
 
@@ -140,7 +153,7 @@ The iPhone app has no Bluetooth background mode, so like the Wi‑Fi link this o
 
 ## Wire protocol
 
-Messages are UTF-8 strings sent over the `MCSession` data channel, or written to the Bluetooth command characteristic when the fallback is in use. There are two families, both defined in `Shared/RemoteCommand.swift`.
+Commands, pointer events and keyboard edits are UTF-8 strings. Each message travels in one Bluetooth write or one `MCSession` packet. The tables below describe the Swift implementation in `Shared/RemoteCommand.swift`. See [[Protocol]] for differences between receivers.
 
 ### Commands
 
@@ -355,7 +368,8 @@ Not covered: content an app draws itself without accessibility (slides in a slid
 ### Relay
 
 ```
-Watch → WCSession.sendMessage → iPhone → MCSession → Mac
+Watch → WCSession.sendMessage → iPhone → Bluetooth LE → Mac or Windows
+                                     ↳ MCSession → Mac
 ```
 
 `WatchConnectionManager` sends `["command": "next"]`. The iPhone relays it as a `RemoteCommand` and replies with `connectedToMac`. The iPhone also pushes `connectedToMac` through `updateApplicationContext` whenever its connection changes. A command that fails is retried up to 3 times at 0.5 s intervals.
@@ -375,6 +389,6 @@ The watch has no direct path to the Mac, and Local Network privacy does not appl
 
 The watch timer is local to the watch and independent of the iPhone's timer.
 
-## Threading
+## Apple app threading
 
 MultipeerConnectivity and WatchConnectivity deliver delegate callbacks on background queues. The connection managers hop to the main queue before touching `@Published` state. `SubscriptionManager` is `@MainActor`. `GestureManager` processes motion on its own serial queue and publishes on the main queue.

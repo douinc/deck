@@ -1,6 +1,29 @@
 # Changelog
 
-## v1.7
+## Cross-platform additions since the v2.3.0 tag
+
+- Added an Android remote and a Windows x64 receiver. Both phones can control either desktop over Bluetooth LE.
+
+## v2.3.0
+
+- Added a customizable keyboard bar, combined modifiers and navigation keys.
+- Added Snap to Buttons on Mac to help the pointer reach nearby controls.
+
+## v2.2.0
+
+- Added remote typing, Trackpad mode, scrolling and the option to hide remote buttons.
+
+## v2.1.0
+
+- Added Bluetooth LE fallback when iPhone and Mac cannot connect over Wi-Fi.
+
+## v2.0.0
+
+- Added the thumb layout, motion pointer, Spotlight and adjustable timer arc.
+
+## v1.7 (historical)
+
+Wrist Flick is available again in the current Apple Watch app. See the [user guide](https://github.com/douinc/deck/wiki/User-Guide) for gesture settings.
 
 - Removed CoreMotion wrist flick gesture detection from Apple Watch app due to unreliable production behavior
 - Added double-tap gesture support (`handGestureShortcut(.primaryAction)`) for advancing slides on watchOS 11+ (Apple Watch Series 9+ / Ultra 2)

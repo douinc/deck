@@ -21,15 +21,10 @@
 </p>
 
 <p align="center">
-  <img src="public/readme/01-hero.webp" width="24%" alt="Your iPhone is the clicker. Runs Keynote, PowerPoint and Google Slides on your Mac. No dongle.">
-  <img src="public/readme/02-pointer.webp" width="24%" alt="Point like a laser. Hold the pointer button and aim your iPhone. Spotlight dims everything but your point.">
-  <img src="public/readme/03-thumb.webp" width="24%" alt="Built for one thumb. Every control sits on the arc your thumb already makes.">
-  <img src="public/readme/04-timer.webp" width="24%" alt="Finish on time. Slide the arc to set your limit. Your iPhone buzzes at halftime and when time's up.">
-</p>
-<p align="center">
-  <img src="public/readme/05-arrange.webp" width="24%" alt="Move any button. Touch and hold, then drag each control to where your thumb wants it.">
-  <img src="public/readme/06-watch.webp" width="24%" alt="Or use your wrist. Double tap your fingers or turn the Digital Crown to change slides from Apple Watch.">
-  <img src="public/readme/07-offline.webp" width="24%" alt="No dongle. No account. No cloud. Deck connects your iPhone straight to your Mac over your own Wi-Fi.">
+  <img src="marketing/remote-keyboard/app-store/06-aim.png" width="24%" alt="Aim your iPhone to move the cursor">
+  <img src="marketing/remote-keyboard/google-play/07-trackpad.png" width="24%" alt="Use your Android phone as a trackpad">
+  <img src="marketing/remote-keyboard/app-store/03-shortcut.png" width="24%" alt="Combine modifier keys and letters for shortcuts">
+  <img src="marketing/remote-keyboard/google-play/08-dictation.png" width="24%" alt="Dictate text with your Android keyboard">
 </p>
 
 ---
@@ -64,33 +59,34 @@ The first time Deck opens, a short setup guide asks you to allow it under **Syst
 ### 2. Install Deck on your phone
 
 - **Android** — [Get Deck on Google Play](https://play.google.com/store/apps/details?id=com.dou.deck&pcampaignid=web_share).
-- **iPhone** — [Download Deck on the App Store](https://apps.apple.com/en/app/deck-presentation-remote/id6758130180). Includes Apple Watch support and a 7-day free trial, then $19.99 a year.
+- **iPhone** — [Download Deck on the App Store](https://apps.apple.com/en/app/deck-presentation-remote/id6758130180). Includes the Apple Watch app.
 
-### 3. Open both apps and select your computer
+Both phone apps include a 7-day trial. Check your store for local subscription pricing. The desktop apps are free.
 
-Turn on Bluetooth on both devices and tap your computer’s name in Deck. An iPhone can also find a Mac on the same Wi-Fi network. Tap **Allow** when your iPhone asks to find devices on your local network.
+### 3. Connect and try it
 
-The Apple apps require macOS 14, iOS 18 and watchOS 10 or later. Computer not showing up? [Get help](https://deck.dou.so/support).
+Open Deck on both devices. Allow Bluetooth access when asked, then tap your computer’s name on the phone. For Wi-Fi between iPhone and Mac, allow Local Network access. Click your slideshow or a text field on the computer to give it focus.
 
----
+| Phone | Mac (macOS 14+) | Windows (x64) |
+|---|---|---|
+| iPhone (iOS 18+) | Local Wi-Fi with Bluetooth LE fallback | Bluetooth LE |
+| Android (8.0+) | Bluetooth LE | Bluetooth LE |
+
+For Bluetooth connections, turn on Bluetooth on both devices. The Windows adapter must support the Bluetooth LE peripheral role so Deck can advertise the PC to nearby phones. Apple Watch (watchOS 10+) connects through a paired iPhone. Wear OS support is planned.
 
 ## What it does
 
-### On iPhone
+### On iPhone and Android
 
-| | |
+| To do this | Use these controls |
 |---|---|
-| **Built for one thumb** | Next, Previous and the pointer sit on the arc your thumb already makes. Timer and settings are one stretch further out. |
-| **Finish on time** | Slide the timer arc to set a limit of up to 30 minutes. The readout counts down, shifts from mint to amber to orange as time runs out, then turns coral and counts the overrun. |
-| **Haptic pacing** | Your iPhone buzzes at an interval you choose (30 seconds to 10 minutes), three times at halftime, and with one long buzz when time's up. |
-| **Point like a laser** | Hold the pointer button and aim your iPhone to move the Mac's cursor. Tap it to click. |
-| **Type from the stage** | Point, click, then type or dictate with your iPhone's own keyboard. The text appears on the Mac as you go. |
-| **Spotlight** | Optionally dims the Mac's screen around the cursor while you hold, so the room follows your point. |
-| **Move any button** | Touch and hold a button, then drag each control to where your thumb wants it. |
-| **Left or right hand** | Flip the whole layout for the hand that holds the phone. |
-| **Click to advance** | Next can send a left click instead of the right arrow, for slides and apps that advance on click. |
-| **Lock Screen timer** | The countdown also shows on your Lock Screen and in the Dynamic Island. |
-| **Stays awake** | The screen stays on while the remote is open, and the app reconnects to your Mac on its own if the link drops. |
+| Present | Tap Next or Previous to send the right or left arrow. For click-driven slides, enable **Next Button Left-Clicks**. |
+| Move and click | Hold **Pointer** and aim the phone, or choose **Trackpad** and slide your thumb. Tap to click. **Spotlight** highlights the cursor. On Mac, **Snap to Buttons** helps hit small targets. |
+| Scroll | Move the cursor over the page, hold **Scroll** and slide vertically or horizontally. |
+| Type or dictate | Tap **Keyboard** to type directly into the focused field. Use the microphone on your phone’s keyboard for iPhone Dictation or Android voice typing. Tap the pencil to compose before sending. |
+| Use shortcuts | Tap a modifier and then a key. Try **Ctrl → A** on Windows or **⌘ → A** on Mac to select all. Customize the key strip or hold the arrow pad to repeat. |
+| Track time | Set a limit up to 30 minutes or count up. Follow the timer on the iPhone Lock Screen or in an Android notification. |
+| Arrange controls | Stop the timer, then hold a button such as Next to move or hide controls. Switch hands to mirror the layout. |
 
 ### On Apple Watch
 
@@ -99,7 +95,7 @@ The Apple apps require macOS 14, iOS 18 and watchOS 10 or later. Computer not sh
 | **Tap** | A large Next button and a smaller Previous button. |
 | **Double tap** | Tap your index finger and thumb together twice for the next slide. Needs Apple Watch Series 9 or later, or Ultra 2, on watchOS 11, with your wrist raised. |
 | **Wrist flick** | Flick forward for next, backward for previous. Options: a 3-second gesture lock, forward-only "No Going Back", inverted directions, and auto-toggle with wrist raise. |
-| **Digital Crown** | One click of the Crown moves one slide. The direction can be inverted. |
+| **Digital Crown** | Turn the Crown one notch to move one slide. The direction can be inverted. |
 | **Timer** | Tap the time to start or pause. Press and hold to reset. |
 
 ### On Mac
@@ -111,96 +107,49 @@ The Apple apps require macOS 14, iOS 18 and watchOS 10 or later. Computer not sh
 | **Setup guide** | Walks through the Accessibility permission and connecting your iPhone, with a QR code for the App Store. Reopen it from the menu any time. |
 | **Launch at login** | Optional, in Settings. |
 
----
+### On Windows
+
+Open the Deck tray menu to check the connection, choose **Stop Listening** or **Start Listening**, or enable **Launch at Login**.
 
 ## How it works
 
 ```mermaid
-graph LR
-    W[Apple Watch<br/>DeckWatch] -->|WatchConnectivity| P[iPhone<br/>Deck]
-    P -->|MultipeerConnectivity| M[Mac<br/>Deck menu bar app]
-    M -->|Arrow keys, cursor, clicks| S[Keynote / PowerPoint /<br/>Google Slides / Figma]
+flowchart LR
+    Watch[Apple Watch] -->|WatchConnectivity| iPhone
+    iPhone -->|Wi-Fi or Bluetooth LE| Mac
+    iPhone -->|Bluetooth LE| Windows
+    Android -->|Bluetooth LE| Mac
+    Android -->|Bluetooth LE| Windows
 ```
 
-The Mac advertises itself on the local network and the iPhone browses for it. Slide commands and pointer movement travel straight from iPhone to Mac. The Mac turns them into key presses and mouse events for whichever app is in front. The Apple Watch talks to the iPhone, which relays its commands.
+Commands go directly to your computer. No Deck account or internet connection is needed to control it. Store purchases, update checks and some keyboard dictation services may use the internet. Avoid entering sensitive text over an untrusted connection.
 
----
-
-## No dongle. No account. No cloud.
-
-Deck connects your iPhone straight to your Mac over your own Wi‑Fi. It works with no internet at all.
-
-- No sign-up and no account
-- No analytics and no tracking
-- Nothing about your slides is read, stored or sent anywhere
-- The one network request Deck makes outside your Wi‑Fi: the Mac app asks GitHub once a day whether a newer version exists
-
-Read the [Privacy Policy](https://deck.dou.so/PRIVACY_POLICY.html) and the [Terms of Service](https://deck.dou.so/TERMS_OF_SERVICE.html).
-
----
+[Privacy policy](https://deck.dou.so/PRIVACY_POLICY.html) · [Terms of service](https://deck.dou.so/TERMS_OF_SERVICE.html)
 
 ## Troubleshooting
 
-| Problem | What to check |
-|---|---|
-| iPhone can't find the Mac | Deck is open on the Mac (icon in the menu bar) and not paused. Both devices are on the same Wi‑Fi. Local Network is on for Deck on the iPhone (Settings → Deck) and on the Mac (System Settings → Privacy & Security → Local Network, macOS 15 or later). |
-| Hotel, school or office Wi‑Fi | These networks often block devices from seeing each other. Turn on Bluetooth on both devices and Deck connects without Wi‑Fi, or turn on Personal Hotspot on your iPhone and join it from your Mac. |
-| Using a VPN | Turn it off on both devices while presenting. |
-| Connected, but slides don't change | Click the Deck icon in the Mac menu bar. If it shows a warning, click the Fix item and allow Deck under Accessibility. Then click your slideshow once so it is in front. |
-| Watch says Disconnected | The watch works through your iPhone. Open Deck on the iPhone and connect to your Mac first. |
+- **Computer missing?** Check the Mac menu bar or Windows tray and resume Deck if paused. On Android, allow Nearby devices (Location on Android 11 and earlier). On a guest network, try Bluetooth.
+- **Connected but nothing happens?** Click the target window on the computer. On Mac, check **System Settings → Privacy & Security → Accessibility → Deck**.
+- **Watch disconnected?** Keep Deck open on the paired iPhone and connect it to the computer first.
 
-More answers on the [support page](https://deck.dou.so/support) and in the wiki's [Troubleshooting](https://github.com/douinc/deck/wiki/Troubleshooting) page. Still stuck? Email [team@dou.so](mailto:team@dou.so) or [open an issue](https://github.com/douinc/deck/issues).
+[Support](https://deck.dou.so/support) · [User guide](https://github.com/douinc/deck/wiki/User-Guide) · [Troubleshooting](https://github.com/douinc/deck/wiki/Troubleshooting)
 
----
+Still stuck? [Email support](mailto:team@dou.so) or [open an issue](https://github.com/douinc/deck/issues).
 
 ## Build from source
 
-<details>
-<summary>Developer instructions</summary>
+Choose a phone and a receiver. Run the recipes from the repository root with [just](https://github.com/casey/just).
 
-### Prerequisites
+| Platform | Source | Tools and commands |
+|---|---|---|
+| Mac | `MacApp/` | On macOS with Xcode and XcodeGen, run `just generate` then `just run-mac`. |
+| iPhone and Apple Watch | `iPhoneApp/`, `WatchApp/`, `LiveActivityWidget/` | Run `just generate`, then select your device and scheme in Xcode. |
+| Android | `AndroidApp/` | With JDK 21 and Android SDK 36, run `just build-android` and `just test-android`. |
+| Windows | `WindowsApp/` | In `WindowsApp/`, run `cargo test --locked`. On Windows with Rust and MSVC, run `cargo build --release --locked`. |
 
-- macOS 14 or later with Xcode 16 or later
-- [XcodeGen](https://github.com/yonaskolb/XcodeGen) and [just](https://github.com/casey/just): `brew install xcodegen just`
+The [wire protocol](wiki/Protocol.md) connects the Swift (`Shared/`), Kotlin and Rust implementations. Current store screenshots and promo renderers live in [marketing/remote-keyboard](marketing/remote-keyboard/).
 
-### Build
-
-```bash
-git clone https://github.com/douinc/deck.git
-cd deck
-just generate     # Create Deck.xcodeproj from project.yml
-just run-mac      # Build and open the Mac app
-just run-sim      # Build and run the iPhone app in the simulator
-```
-
-Run `just` to list every command. To build with your own Apple Developer team, replace `HD35YQ72U4` in `project.yml` and run `just generate` again.
-
-### Project structure
-
-```
-deck/
-├── MacApp/              # macOS menu bar app
-├── iPhoneApp/           # iOS remote
-├── WatchApp/            # watchOS companion
-├── LiveActivityWidget/  # Lock Screen and Dynamic Island timer
-├── Shared/              # Wire protocol and Local Network checks
-├── wiki/                # Developer documentation (synced to the GitHub wiki)
-├── index.html           # Landing page (deck.dou.so)
-├── support/             # Support page (deck.dou.so/support)
-├── marketing/appstore/  # App Store panels and their renderer
-├── video/               # The 30-second film
-├── public/              # Logos, web captures and README images
-├── project.yml          # XcodeGen configuration
-└── justfile             # Build and release commands
-```
-
-### Documentation
-
-The [wiki](https://github.com/douinc/deck/wiki) covers the [architecture](https://github.com/douinc/deck/wiki/Architecture), the [wire protocol and key classes](https://github.com/douinc/deck/wiki/API-Reference), and [building and releasing](https://github.com/douinc/deck/wiki/Building).
-
-</details>
-
----
+[Getting started](https://github.com/douinc/deck/wiki/Getting-Started) · [Architecture](https://github.com/douinc/deck/wiki/Architecture) · [API reference](https://github.com/douinc/deck/wiki/API-Reference) · [Building and distribution](https://github.com/douinc/deck/wiki/Building)
 
 ## Contributing
 

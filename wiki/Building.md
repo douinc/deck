@@ -2,7 +2,21 @@
 
 Development builds, release pipelines, the Homebrew cask, and the website and marketing assets. Run `just` to list every command.
 
-## Development builds
+## Android and Windows builds
+
+See [[Getting-Started]] for prerequisites. The Gradle and Cargo commands below run inside their respective project directories.
+
+| Platform | Verify | Package |
+|---|---|---|
+| Android (`AndroidApp/`) | `./gradlew testDebugUnitTest lintDebug` | `./gradlew bundleRelease` produces an Android App Bundle. Configure release signing for Google Play. |
+| Windows (`WindowsApp/`) | `cargo test --locked` and on Windows `cargo clippy --locked --all-targets -- -D warnings` | On Windows run `cargo build --release --locked` for `target/release/Deck.exe`. |
+
+- `.github/workflows/android-app.yml` sets the version code from the workflow run number and uploads `app-release.aab` as the `Deck-android-aab` artifact. Verify signing and the version code before uploading to Google Play.
+- `.github/workflows/windows-app.yml` builds the executable and MSIX package. A `v*` tag triggers the workflow to attach `Deck-{version}-windows-x64.exe` to the GitHub release. Check that both the executable and Mac DMG are present.
+
+From a Bash shell with just installed, the corresponding recipes include `just test-android`, `just bundle-android`, `just test-windows` and `just build-windows`.
+
+## Apple development builds
 
 Regenerate the Xcode project after any change to `project.yml`:
 
@@ -30,7 +44,9 @@ just generate
 
 ## Versioning
 
-All four targets carry the same version. To bump it, change `CFBundleShortVersionString` and `MARKETING_VERSION` for every target in `project.yml`, then run `just generate`. The justfile reads the version for DMG names from `MacApp/Info.plist`.
+Android uses `versionName` in `AndroidApp/app/build.gradle.kts`. Set `ANDROID_VERSION_CODE` to a new increasing integer for each Play upload. Windows uses the package version in `WindowsApp/Cargo.toml`. Keep the Cargo lockfile in sync.
+
+All four Apple targets carry the same version. To bump it, change `CFBundleShortVersionString` and `MARKETING_VERSION` for every target in `project.yml`, then run `just generate`. The justfile reads the version for DMG names from `MacApp/Info.plist`.
 
 ## iPhone and Apple Watch: App Store
 
@@ -145,26 +161,22 @@ The landing page, the App Store panels and the film share one look: Archivo set 
 | Support page | `support/index.html` | [deck.dou.so/support](https://deck.dou.so/support) |
 | Privacy and terms | `PRIVACY_POLICY.html`, `TERMS_OF_SERVICE.html` | Linked from the site and the paywall |
 | Web captures and font | `public/web/` | Used by the site |
-| App Store panels | `marketing/appstore/index.html`, `style.css`, `rings.js`, `captures/` | `marketing/appstore/out/iphone-6.9`, `-6.5`, `-6.3`, `overview.png` |
-| README images | `marketing/appstore/out/iphone-6.9/*.png` | `public/readme/*.webp` |
-| Film | `marketing/remote-keyboard/` | [youtu.be/OWpumppCfY8](https://youtu.be/OWpumppCfY8) |
+| Store screenshots and previews | `marketing/remote-keyboard/render.py` | Eight PNGs and `preview.mp4` in each of `app-store/` and `google-play/` under `marketing/remote-keyboard/` |
+| README gallery | Selected PNGs from those two directories | Referenced directly in `README.md` |
+| YouTube film | `marketing/remote-keyboard/youtube.py` | `Deck-YouTube.mp4` · [Published video](https://youtu.be/OWpumppCfY8) |
 | App icons and logos | `deck-logo.png` | `just regen-icons` |
 
-The site is static and served from the repository root; `CNAME` maps it to `deck.dou.so`.
+GitHub Pages serves the repository root on `main`. Keep the store links in `index.html` current before rendering the film. The end card uses them for its QR codes.
 
-Render the App Store panels (needs Google Chrome and ImageMagick):
-
-```bash
-marketing/appstore/render.sh
-```
-
-Refresh the README images after re-rendering the panels:
+Install Chrome and FFmpeg. From the repository root, run these commands in a Python 3 virtual environment. The renderer downloads and verifies Three.js on first use.
 
 ```bash
-for f in marketing/appstore/out/iphone-6.9/*.png; do
-  magick "$f" -resize 600x -quality 86 "public/readme/$(basename "${f%.png}").webp"
-done
+python3 -m pip install Pillow playwright numpy qrcode
+python3 marketing/remote-keyboard/render.py
+python3 marketing/remote-keyboard/youtube.py
 ```
+
+Keep `marketing/appstore/` and `marketing/play/` as design references. Check the regenerated images, video and QR destinations before publishing.
 
 ## Wiki
 

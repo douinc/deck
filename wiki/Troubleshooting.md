@@ -4,6 +4,17 @@ Problems and fixes, for people using Deck first and for developers after. The sh
 
 ## Connection
 
+### My computer is missing over Bluetooth
+
+1. Open Deck on both devices. Turn on Bluetooth and keep the phone near the computer.
+2. On Android, allow **Nearby devices** on Android 12 or newer, or **Location** on older versions. On iPhone, check Bluetooth permission for Deck.
+3. On Windows, open the Deck tray menu. Choose **Start Listening** if paused. Look for **Ready: advertising over Bluetooth**. If Deck reports that the peripheral role is unsupported, use a compatible Bluetooth adapter. Wi-Fi discovery is available only between iPhone and Mac.
+4. On Mac, check Bluetooth access for Deck and choose **Resume Deck** if paused. Return to the phone and select your computer.
+
+### Google Play opens only while signed in
+
+Check which Google account is active on the phone. If you received a testing invitation, open it with the invited account. Availability can depend on the release track, country and device. A signed-out error alone does not identify which restriction applies.
+
 ### The iPhone can't find the Mac
 
 The Mac advertises as soon as Deck launches, whether or not Accessibility is allowed or the setup guide is finished. The iPhone restarts its search every time it returns to the foreground and every 12 seconds while no Mac is visible. After about 10 seconds with nothing found it shows a checklist.
@@ -26,7 +37,7 @@ The Mac was found but did not answer the invitation within 15 seconds, and it wa
 2. On the Mac: System Settings → Privacy & Security → Local Network → turn on Deck.
 3. Quit and reopen Deck on the Mac, then tap **Try Again** on the iPhone.
 
-### The connection drops
+### The iPhone connection to Mac drops
 
 Deck notices a dead link within about 15 seconds and reconnects to the same Mac on its own, backing off from 1 to 8 seconds between attempts.
 
@@ -43,10 +54,14 @@ On the iPhone: **Help → Connection Diagnostics** shows session state and a log
 
 ### Connected, but slides don't change
 
+On Windows, check that Deck is listening in the tray and click the slideshow to focus it. Test the left and right arrow keys on the PC. If the app expects a mouse click, turn on **Next Button Left-Clicks**.
+
+On Mac, check these settings.
+
 1. **Accessibility.** Click the Deck icon in the Mac menu bar. If it says "Deck can't change slides yet", click **Fix: Allow Deck in System Settings…** and turn on Deck under Privacy & Security → Accessibility. Deck relaunches itself when the switch goes on.
 2. **Already on but still not working?** This happens after an update or reinstall: the list still holds the old copy's entry, which no longer counts. Click **Switch Already On? Reset and Allow Again…** in the same menu. Deck removes its old entry, lists itself again with the switch off, and opens the pane; turn the switch on. If Deck was set up on this Mac before, the Fix item does this by itself the first time you click it. By hand, the same thing is `tccutil reset Accessibility com.dou.clicker-mac` in Terminal.
 3. **Bring the slideshow to the front.** Deck sends keys to the frontmost app. Click the slideshow once.
-4. **Check the menu.** With the iPhone connected, the Mac's menu shows "Last: Next slide ▶" when a command arrives. If that line updates and the slides don't move, the problem is Accessibility or focus. If it doesn't update, the problem is the connection.
+4. **Check the menu.** With the phone connected, the Mac's menu shows "Last: Next slide ▶" when a command arrives. If that line updates and the slides don't move, the problem is Accessibility or focus. If it doesn't update, the problem is the connection.
 
 ### Next does nothing in one particular app
 
@@ -60,7 +75,7 @@ Something else is also sending input: a second remote, a hardware clicker, or a 
 
 ### The cursor doesn't move
 
-- The pointer needs the same Accessibility permission as slide control. See above.
+- On Mac, the pointer needs the same Accessibility permission as slide control. See above.
 - The pointer needs Deck 2.0 or later on the Mac. An older Mac app ignores pointer messages while slides still work. Update with `brew upgrade --cask deck` or download the latest DMG.
 - Hold the button. A press shorter than about a fifth of a second is a click, not a move.
 - In Trackpad mode the cursor follows your thumb, not the phone: keep holding and slide away from the button.
@@ -69,9 +84,9 @@ Something else is also sending input: a second remote, a hardware clicker, or a 
 
 Change **Pointer Speed** in the iPhone's settings.
 
-### The Mac's screen stays dimmed
+### The screen stays dimmed
 
-Spotlight lifts when you release the pointer button, and by itself about 2 seconds after the Mac stops hearing from the iPhone. If it remains, quit and reopen Deck on the Mac.
+Spotlight lifts when you release the pointer button, and by itself about 2 seconds after the computer stops hearing from your phone. If it remains, quit and reopen the desktop app.
 
 ### No dimming when I hold the pointer
 
@@ -79,7 +94,9 @@ Check that **Spotlight** is on in Deck's settings under Pointer. It is on by def
 
 ### The cursor doesn't snap to buttons
 
-- Turn on **Snap to Buttons** in the iPhone's settings under Pointer, and update Deck on the Mac: an older Mac app ignores the setting.
+Snap to Buttons requires a Mac. Windows supports regular pointer movement and Spotlight.
+
+- Turn on **Snap to Buttons** in the phone app under Pointer, and update Deck on the Mac: an older Mac app ignores the setting.
 - Snapping only sees what the frontmost app reports to macOS accessibility. Slides in a slideshow, canvases, the Dock, and pop-up and context menus are not covered, and some Chromium-based apps report nothing until an assistive app has asked them to.
 - After the window changes or scrolls, targets take up to half a second to catch up.
 
@@ -89,11 +106,12 @@ Keep moving and it comes free. To point freely at text or a slide, turn off **Sn
 
 ## Keyboard
 
-### Nothing appears on the Mac
+### Nothing appears on the computer
 
-- Typing needs the same Accessibility permission as slide control. See above.
+Click a text field in the active window. If you used the pencil to open the message box, tap Send or Return. For dictation, check that voice input works in the phone’s own keyboard.
+
+- On Mac, typing needs the same Accessibility permission as slide control. See above.
 - The keyboard and the scroll button need Deck 2.2 or later on the Mac. An older Mac app ignores typed text and scrolling while slides and the pointer still work. Update with `brew upgrade --cask deck` or download the latest DMG.
-- Click the text field first: tap the pointer button with the cursor over it.
 
 ### The wrong characters appear
 
@@ -133,9 +151,9 @@ Live Activities must be allowed: Settings → Deck → Live Activities. The acti
 
 ### The watch shows "Connect your iPhone first" or "Disconnected"
 
-The watch reaches the Mac through the iPhone.
+The watch reaches the computer through the iPhone.
 
-1. Open Deck on the iPhone and connect to the Mac.
+1. Open Deck on the iPhone and connect to the computer.
 2. Keep Deck in the foreground on the iPhone.
 3. Return to the watch. The controls appear by themselves.
 
@@ -175,15 +193,16 @@ Press and hold the time. A tap only starts or pauses it.
 
 ### The paywall appears right away
 
-The 7-day trial starts the first time Deck opens on a device and is stored in the Keychain, so deleting and reinstalling does not restart it.
+On iPhone, the 7-day trial starts the first time Deck opens on a device and is stored in the Keychain, so deleting and reinstalling does not restart it.
 
 ### I subscribed but still see the paywall
 
-Tap **Restore Purchases** on the paywall and check that the iPhone is signed in to the Apple Account that bought the subscription.
+On Android, check that Google Play is using the account that purchased Deck and reopen the app. On iPhone, tap **Restore Purchases** on the paywall and check that the iPhone is signed in to the Apple Account that bought the subscription.
 
 ### Cancel or manage
 
-iPhone Settings → your name → Subscriptions → Deck.
+- Android → Google Play → profile → Payments & subscriptions → Subscriptions → Deck.
+- iPhone → Settings → your name → Subscriptions → Deck.
 
 ## Mac app
 
@@ -286,4 +305,4 @@ codesign -dv --verbose=4 /path/to/Deck.app    # Signature details
 ## Still stuck?
 
 - Email [team@dou.so](mailto:team@dou.so)
-- Search or open a [GitHub issue](https://github.com/douinc/deck/issues) with your macOS, iOS and Deck versions, what you did, and the diagnostics from both apps
+- Search or open a [GitHub issue](https://github.com/douinc/deck/issues) with your phone and computer operating systems, Deck versions and connection type, what you did, and the diagnostics from both apps

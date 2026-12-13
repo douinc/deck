@@ -1,8 +1,39 @@
 # Getting Started
 
-Set up a development environment and run all three apps from source.
+To test a connection, build one phone remote and one desktop receiver. Use real devices for Bluetooth and motion input. See [[User-Guide]] for connection steps.
 
-## Prerequisites
+```bash
+git clone https://github.com/douinc/deck.git
+cd deck
+```
+
+Run each platform’s commands from the repository root.
+
+## Android
+
+Install JDK 21 and Android SDK Platform 36. Set the SDK location in Android Studio or through `ANDROID_HOME`. Open `AndroidApp/` in Android Studio or use the Gradle wrapper.
+
+```bash
+cd AndroidApp
+./gradlew assembleDebug testDebugUnitTest lintDebug
+./gradlew installDebug
+```
+
+For the install step, connect an Android 8+ device with USB debugging enabled. Open Deck and allow Bluetooth discovery.
+
+## Windows
+
+Install Rust with the x64 MSVC toolchain and Visual Studio Build Tools with Desktop development with C++. Use a Windows PC with Bluetooth LE peripheral support.
+
+```powershell
+cd WindowsApp
+cargo test --locked
+cargo run --locked
+```
+
+Check the tray for the Bluetooth advertising status. The protocol tests also run on non-Windows hosts.
+
+## Apple prerequisites
 
 | Requirement | Version | Install |
 |-------------|---------|---------|
@@ -12,11 +43,9 @@ Set up a development environment and run all three apps from source.
 | just | Latest | `brew install just` |
 | Apple Developer account | — | Needed to run on a physical iPhone or Apple Watch |
 
-## Clone and generate
+## Generate the Apple project
 
 ```bash
-git clone https://github.com/douinc/deck.git
-cd deck
 just generate          # xcodegen generate → Deck.xcodeproj
 open Deck.xcodeproj    # optional
 ```
@@ -47,11 +76,12 @@ The Mac app appears in the menu bar and opens its setup guide on first launch. I
 just run-sim
 ```
 
-The pointer needs real motion sensors, so test it on a device. To work on the remote's layout without a Mac, pass launch arguments to a Debug build:
+Aim mode needs real motion sensors, so test it on a device. Complete onboarding once, then use these Debug launch arguments to preview the remote without a receiver.
 
 | Launch argument | Effect |
 |-----------------|--------|
 | `-previewRemote` | Open straight into the remote, without a connection |
+| `-previewRemote -previewTyping` | Open the remote with the keyboard visible |
 | `-previewArranging` | Open the remote in Arrange Buttons mode |
 | `-previewLimit <seconds>` | Stage a time limit |
 | `-previewElapsed <seconds>` | Stage elapsed time |
@@ -95,9 +125,9 @@ Find your Team ID:
 security find-identity -v -p codesigning
 ```
 
-## Testing purchases
+## Testing App Store purchases
 
-The `DeckiOS` scheme points at `iPhoneApp/Deck.storekit` as its StoreKit configuration. That file is git-ignored, so create your own in Xcode with a yearly auto-renewable subscription whose product ID is `com.dou.clicker_ios.subscription.yearly`.
+The `DeckiOS` scheme points at `iPhoneApp/Deck.storekit` as its StoreKit configuration. That file is git-ignored, so copy `iPhoneApp/Deck.storekit.template` to `iPhoneApp/Deck.storekit` or create your own in Xcode with a yearly auto-renewable subscription whose product ID is `com.dou.clicker_ios.subscription.yearly`.
 
 The trial start date lives in the Keychain and survives deleting the app. See [[Troubleshooting]] for resetting it.
 

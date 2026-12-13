@@ -2,20 +2,20 @@
 
 ## Project Overview
 
-This is a SwiftUI-based presentation remote system with three apps:
+Deck has two phone remotes, two desktop receivers and an Apple Watch companion.
 - Mac App (`Deck` v2.3.0): Menu bar app that receives commands and sends keystrokes to presentation software
-- iPhone App (`Deck` v2.3.0): Remote control with vertical slide navigation and presentation timer
-- Apple Watch App (`DeckWatch` v2.3.0): Companion watch app with gesture-based slide control using double tap motion for next slide
+- iPhone App (`Deck` v2.3.0): Arc remote with slide, pointer, scroll, keyboard and timer controls
+- Apple Watch App (`DeckWatch` v2.3.0): Companion watch app with tap, double tap, wrist flick and Digital Crown controls
 - Android App (`Deck`, `AndroidApp/`): Remote control, Kotlin + Jetpack Compose, Bluetooth LE only
 - Windows App (`Deck.exe`, `WindowsApp/`): Tray app receiver, Rust (`windows` crate), Bluetooth LE only
 
 Any remote (iPhone, Android) works with any receiver (Mac, Windows): they share one wire protocol, specified in `wiki/Protocol.md`. Change the protocol there and in `Shared/RemoteCommand.swift` together, and keep the Kotlin (`AndroidApp/app/src/main/java/com/dou/deck/protocol/`) and Rust (`WindowsApp/src/protocol.rs`, `keymap.rs`) ports in step.
 
-## Tech Stack
+## Apple tech stack
 
 - Language: Swift 5.9
 - UI Framework: SwiftUI
-- Networking: MultipeerConnectivity (Mac↔iPhone), WatchConnectivity (iPhone↔Watch)
+- Networking: Bluetooth LE (all phone and desktop pairings), MultipeerConnectivity (Mac↔iPhone), WatchConnectivity (iPhone↔Watch)
 - Build System: XcodeGen + xcodebuild (CLI-based, no Xcode GUI required)
 - Platforms: macOS 14.0+, iOS 18.0+, watchOS 10.0+
 - Design: Apple liquid glass aesthetic (dark mode, translucent materials)
@@ -33,6 +33,8 @@ deck/
 ├── WatchApp/            # Apple Watch companion app
 ├── AndroidApp/          # Android remote (Gradle, Kotlin, Compose)
 ├── WindowsApp/          # Windows receiver (Cargo, Rust)
+├── LiveActivityWidget/  # iPhone timer Live Activity
+├── marketing/remote-keyboard/ # Current store panels and films
 ├── Shared/              # Shared code (RemoteCommand.swift)
 ├── wiki/                # GitHub wiki documentation
 ├── public/              # Logos, web captures and README images
@@ -44,9 +46,13 @@ deck/
 
 ## Build Commands
 
-Reference @justfile
+Reference @justfile and `wiki/Building.md` for platform-specific commands.
 
 ## Distribution
+
+### Android and Windows
+
+The Android workflow produces an AAB for Google Play. The Windows workflow attaches the x64 executable to GitHub releases on `v*` tag pushes. See `.github/workflows/android-app.yml` and `.github/workflows/windows-app.yml`.
 
 ### iOS and Apple Watch App (App Store)
 
@@ -106,7 +112,7 @@ brew trust douinc/tap
 ## Key Architecture Decisions
 
 ### XcodeGen Configuration
-- `project.yml` defines all three targets (Mac, iOS, Watch) in a single unified project
+- `project.yml` defines four Apple targets (Mac, iOS, Watch, Live Activity) in a single unified project
 - Info.plist keys are specified in `info.properties` section (not just `info.path`)
 - This is critical for Multipeer Connectivity which requires `NSBonjourServices` and `NSLocalNetworkUsageDescription`
 - The Watch app is embedded in the iOS target via `dependencies`
@@ -114,7 +120,7 @@ brew trust douinc/tap
 ### Multipeer Connectivity (Mac↔iPhone)
 - Service type: `_clickerremote._tcp` and `_clickerremote._udp`
 - Mac acts as advertiser, iPhone acts as browser
-- Commands are sent as JSON-encoded `RemoteCommand` enum values
+- Commands are sent as UTF-8 strings using `RemoteCommand` raw values
 - Shared config in `Shared/RemoteCommand.swift`
 
 ### Bluetooth LE fallback (Mac↔iPhone)
@@ -141,7 +147,7 @@ brew trust douinc/tap
 - An older copy of Deck can leave an Accessibility entry whose switch is on but no longer counts. `PermissionService.fixPermission()` clears it with `tccutil reset Accessibility <bundle id>` before prompting; `resetPermission()` is the explicit menu/setup-guide action
 
 ### WatchConnectivity (iPhone↔Watch)
-- iPhone relays Watch commands to Mac via MultipeerConnectivity
+- iPhone relays Watch commands to the connected receiver via Bluetooth LE or, for Mac, MultipeerConnectivity
 - Watch sends commands using `WCSession.default.sendMessage`
 
 ### Mac App Specifics
