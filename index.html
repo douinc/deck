@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Deck: your iPhone is the clicker</title>
-<meta name="description" content="Deck turns your iPhone and Apple Watch into a presentation remote for Keynote, PowerPoint and Google Slides on your Mac. No dongle, no account, no cloud.">
+<title>Deck — Remote keyboard and presentation clicker for Mac and Windows</title>
+<meta name="description" content="Turn your iPhone or Android phone into a presentation remote, trackpad and keyboard for Mac or Windows. Control slides, scroll and type from across the room.">
 <link rel="canonical" href="https://deck.dou.so/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://deck.dou.so/">
-<meta property="og:title" content="Deck: your iPhone is the clicker">
-<meta property="og:description" content="A presentation remote for iPhone and Apple Watch. Runs Keynote, PowerPoint and Google Slides on your Mac. No dongle.">
+<meta property="og:title" content="Deck — Remote keyboard and presentation clicker for Mac and Windows">
+<meta property="og:description" content="Turn your iPhone or Android phone into a presentation remote, trackpad and keyboard for Mac or Windows. Control slides, scroll and type from across the room.">
 <meta property="og:image" content="https://deck.dou.so/public/web/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#8fedcc">
@@ -94,7 +94,7 @@ h1.display { font-size: clamp(4.4rem, 11.2vw, 10.25rem); }
   margin: clamp(20px, 2.4vw, 34px) 0 0;
   max-width: 27em;
   font-size: clamp(1.1875rem, 1.75vw, 1.5rem);
-  line-height: 1.24;
+  line-height: 1.5;
   font-weight: 500;
   font-stretch: 96%;
   letter-spacing: -0.012em;
@@ -104,7 +104,6 @@ h1.display { font-size: clamp(4.4rem, 11.2vw, 10.25rem); }
 .note { margin: 18px 0 0; max-width: 34em; font-size: 0.9375rem; opacity: 0.72; }
 
 /* ── Buttons ──────────────────────────────────────────────────────────── */
-.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: clamp(26px, 3vw, 40px); }
 .btn {
   display: inline-flex; align-items: center; justify-content: center;
   min-height: 54px; padding: 0 26px;
@@ -113,7 +112,6 @@ h1.display { font-size: clamp(4.4rem, 11.2vw, 10.25rem); }
   font: inherit; font-weight: 700; font-size: 1.0625rem; text-decoration: none;
   cursor: pointer;
 }
-.btn.quiet { background: transparent; color: var(--ink); }
 .btn:hover { opacity: 0.86; }
 .btn.small { min-height: 42px; padding: 0 18px; font-size: 0.9375rem; }
 
@@ -163,6 +161,15 @@ h1.display { font-size: clamp(4.4rem, 11.2vw, 10.25rem); }
   border-radius: 999px;
   background: #000;
 }
+.film img, .film iframe { width: 100%; height: 100%; display: block; border: 0; }
+.film a::after {
+  content: "▶";
+  position: absolute; top: 50%; left: 58%; transform: translate(-50%, -50%);
+  display: grid; place-items: center; width: clamp(44px, 7vw, 92px); aspect-ratio: 1;
+  border-radius: 50%; background: #000; color: white; font-size: clamp(20px, 3vw, 40px);
+}
+.film a:hover::after { background: #222; }
+.film-link { display: inline-block; margin-top: 16px; }
 /* Timer section keeps three captures stacked and shows one */
 .phone.stack img { position: absolute; inset: 0; opacity: 0; transition: opacity 0.35s ease; }
 .phone.stack img.on { opacity: 1; }
@@ -177,22 +184,18 @@ h1.display { font-size: clamp(4.4rem, 11.2vw, 10.25rem); }
   aspect-ratio: 16 / 9;
   border-radius: clamp(16px, 2.4vw, 32px);
   overflow: hidden;
-  background: #2f6fed;
+  width: 100%;
+  height: auto;
+  background: #000;
 }
-.film img, .film iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; }
-.film .play { /* the app's white Next button, pointing at the film */
-  position: absolute; left: 60.5%; top: 50%; /* the gap between the wordmark and the watch on the poster */
-  width: clamp(48px, 9vw, 116px); aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-  display: grid; place-items: center;
-  border-radius: 50%;
-  background: #f2f2f2; color: #000;
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
-  transition: transform 0.18s ease;
-}
-.film .play svg { width: 34%; margin-left: 6%; }
-.film:hover .play { transform: translate(-50%, -50%) scale(1.06); }
-.film:active .play { transform: translate(-50%, -50%) scale(0.92); }
+.stores { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-top:28px; }
+.stores a { height:clamp(40px, 6vw, 54px); display:block; }
+.stores a:hover { opacity:.84; }
+.stores img { height:100%; width:auto; }
+.stores a:last-child { overflow:hidden; aspect-ratio:564/168; }
+.stores a:last-child img { height:148.81%; max-width:none; transform:translate(-6.347%, -16.4%); }
+.steps .stores { margin-top:0; }
+.hero h1 { font-size:clamp(3.4rem, 10.2vw, 9.6rem); }
 
 /* ── Timer stops ──────────────────────────────────────────────────────── */
 .stops { margin: clamp(26px, 3vw, 40px) 0 0; padding: 0; border: 0; }
@@ -264,42 +267,7 @@ h1.display { font-size: clamp(4.4rem, 11.2vw, 10.25rem); }
 .pair .phone:last-child { right: 2cqw; top: 28cqw; }
 
 /* ── Apple Watch ──────────────────────────────────────────────────────── */
-.watch-wrap {
-  --w: clamp(190px, 21vw, 280px);
-  position: relative;
-  flex: none;
-  width: var(--w);
-  height: calc(var(--w) * 496 / 416);
-  margin: calc(var(--w) * 0.5) clamp(0px, 4vw, 56px) calc(var(--w) * 0.56);
-}
-.watch-wrap .band {
-  position: absolute;
-  left: 13%; right: 13%; top: -64%; bottom: -70%;
-  border-radius: calc(var(--w) * 0.1);
-  background: linear-gradient(90deg, #17171a, #2a2a2e 22%, #2a2a2e 78%, #17171a);
-  -webkit-mask-image: linear-gradient(transparent, #000 24%, #000 76%, transparent);
-          mask-image: linear-gradient(transparent, #000 24%, #000 76%, transparent);
-}
-.watch {
-  position: absolute; inset: calc(var(--w) * -0.075);
-  padding: calc(var(--w) * 0.075);
-  border-radius: calc(var(--w) * 0.27);
-  background: #000;
-  box-shadow:
-    inset 0 0 0 calc(var(--w) * 0.012) #3a3b3f,
-    0 0 0 calc(var(--w) * 0.012) #5a5b60;
-}
-.watch img { width: 100%; height: 100%; border-radius: calc(var(--w) * 0.19); }
-.watch::after { /* Digital Crown */
-  content: "";
-  position: absolute;
-  right: calc(var(--w) * -0.052);
-  top: 26%;
-  width: calc(var(--w) * 0.05);
-  height: calc(var(--w) * 0.17);
-  border-radius: calc(var(--w) * 0.02);
-  background: repeating-linear-gradient(#7c7d82 0 2px, #4a4b50 2px 4px);
-}
+.watch-wrap { width:min(100%, 520px); height:auto; }
 
 /* ── Set up ───────────────────────────────────────────────────────────── */
 .setup { padding-block: clamp(72px, 9vw, 128px); }
@@ -361,7 +329,7 @@ footer p { margin: 0; opacity: 0.6; }
   .phone { --w: min(70vw, 300px); }
   .stage > .phone { margin-left: 12%; }
   .pointer-stage, .pair { max-width: 440px; }
-  .watch-wrap { --w: min(52vw, 230px); }
+  .watch-wrap { width:min(90vw, 440px); }
   .icon { --w: min(42vw, 180px); margin-block: calc(var(--w) * 0.45); }
   .steps > li { grid-template-columns: 52px minmax(0, 1fr); }
   .steps > li::before { font-size: 3.5rem; }
@@ -370,7 +338,11 @@ footer p { margin: 0; opacity: 0.6; }
   .term .btn { position: static; margin: 0 0 14px 18px; }
 }
 @media (max-width: 560px) {
+  .stops span { padding: 11px clamp(8px, 3vw, 16px); font-size: 0.9375rem; }
   .top nav .wide { display: none; }
+  .top, .top nav, .brand { gap: 10px; }
+  .top .btn { padding-inline: 12px; white-space: nowrap; }
+  .top nav { font-size: .94rem; }
 }
 
 /* One orchestrated moment: the hero arcs open out from the thumb's pivot */
@@ -390,40 +362,54 @@ footer p { margin: 0; opacity: 0.6; }
   <div class="wrap top">
     <a class="brand" href="/"><img src="public/web/logo.webp" alt="" width="42" height="42">Deck</a>
     <nav aria-label="Main">
-      <a class="wide" href="#setup">Mac app</a>
+      <a class="wide" href="#demo">Watch demo</a>
       <a href="/support">Support</a>
-      <a class="btn small" href="https://apps.apple.com/us/app/deck/id6758130180">App Store</a>
+      <a class="btn small" href="#setup">Get Deck</a>
     </nav>
   </div>
   <div class="wrap split">
     <div>
-      <h1 class="display">Your iPhone<br>is the<br>clicker.</h1>
-      <p class="lead">Runs Keynote, PowerPoint and Google Slides on your Mac. No dongle.</p>
-      <div class="actions">
-        <a class="btn" href="https://apps.apple.com/us/app/deck/id6758130180">Download on the App Store</a>
-        <a class="btn quiet" href="#setup">Get the Mac app</a>
-      </div>
-      <p class="note">7-day free trial, then $19.99 a year. The Mac app is free and open source.</p>
+      <h1 class="display">Your phone.<br>Your remote.</h1>
+      <p class="lead">Control your Mac or Windows PC from iPhone or Android. Change slides, point, scroll and type from anywhere in the room.</p>
+      <div class="stores">
+          <a href="https://apps.apple.com/en/app/deck-presentation-remote/id6758130180"><img src="public/web/app-store.svg" width="120" height="40" alt="Download on the App Store"></a>
+          <a href="https://play.google.com/store/apps/details?id=com.dou.deck&amp;pcampaignid=web_share"><img src="public/web/google-play.png" width="646" height="250" alt="Get it on Google Play"></a>
+        </div>
+      <p class="note">Pair your phone with the <a href="#setup">free Mac or Windows app</a>.</p>
     </div>
     <div class="stage">
-      <div class="phone" id="p-hero"><img src="public/web/run-mint.webp" width="720" height="1564" alt="Deck on iPhone. A timer reads 12:18 left of 20 minutes, above an arc of round buttons with one large white Next button."></div>
+      <div class="phone" id="p-hero"><img src="public/web/remote.webp" width="720" height="1564" alt="Deck’s slide controls, keyboard, pointer, scroll button and timer."></div>
     </div>
   </div>
 </header>
 
 <main>
 
-<section class="field night" aria-labelledby="film-h">
+<section class="field night" id="demo" aria-labelledby="film-h">
   <div class="wrap film-block">
     <div class="film-head">
-      <h2 class="display" id="film-h">Watch it<br>run a talk.</h2>
-      <p class="lead">Thirty seconds. Every slide change in the film comes from a real tap, double tap or wrist flick.</p>
+      <h2 class="display" id="film-h">See Deck<br>in action.</h2>
+      <p class="lead">Watch a tap on your phone start a presentation, a swipe move the cursor and a shortcut select text.</p>
     </div>
-    <a class="film" href="https://youtu.be/bQY4ZfCDE-s" data-yt="bQY4ZfCDE-s">
-      <img src="public/web/film-poster.webp" width="1280" height="720" loading="lazy" alt="">
-      <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3.2v17.6L20.5 12z" fill="currentColor"/></svg></span>
-      <span class="sr-only">Play the Deck film, 30 seconds</span>
-    </a>
+    <div class="film">
+      <a href="https://youtu.be/OWpumppCfY8" aria-label="Play the Deck v2.3.0 demo">
+        <img src="public/web/remote-poster.webp" width="1280" height="720" loading="lazy" alt="">
+      </a>
+    </div>
+    <a class="film-link" href="https://youtu.be/OWpumppCfY8">Watch on YouTube</a>
+  </div>
+</section>
+
+<section class="field coral" data-rings="p-keys" aria-labelledby="keys-h">
+  <div class="wrap split">
+    <div>
+      <h2 class="display" id="keys-h">Type from<br>the stage.</h2>
+      <p class="lead">Click a text field on your computer. Type on your phone or speak using iPhone Dictation or Samsung voice input.</p>
+      <p class="lead">Tap Ctrl, then A to select all on Windows. On Mac, use Command and A.</p>
+    </div>
+    <div class="stage">
+      <div class="phone" id="p-keys"><img src="public/web/shortcut.webp" width="720" height="1564" loading="lazy" alt="Deck keyboard with Control and A highlighted together."></div>
+    </div>
   </div>
 </section>
 
@@ -431,10 +417,10 @@ footer p { margin: 0; opacity: 0.6; }
   <div class="wrap split">
     <div>
       <h2 class="display" id="thumb-h">Built for<br>one thumb.</h2>
-      <p class="lead">Every control sits on the arc your thumb already makes, so your eyes stay on the room.</p>
+      <p class="lead">Advance slides with a tap. Hold the scroll button and slide your thumb to browse questions or notes.</p>
     </div>
     <div class="stage">
-      <div class="phone" id="p-thumb"><img src="public/web/run-amber.webp" width="720" height="1564" loading="lazy" alt="The Deck remote with 4:00 left. Dotted lines trace the two arcs the buttons sit on."></div>
+      <div class="phone" id="p-thumb"><img src="public/web/scroll.webp" width="720" height="1564" loading="lazy" alt="The active scroll button at the bottom of the Deck remote."></div>
     </div>
   </div>
 </section>
@@ -443,7 +429,7 @@ footer p { margin: 0; opacity: 0.6; }
   <div class="wrap split">
     <div>
       <h2 class="display" id="timer-h">Finish<br>on time.</h2>
-      <p class="lead">Slide the arc to set your limit. Your iPhone buzzes at halftime and when time’s up.</p>
+      <p class="lead">Slide the arc to set your limit. Your phone buzzes at halftime and when time’s up.</p>
       <fieldset class="stops">
         <legend>See a 20-minute talk with</legend>
         <div class="seg">
@@ -452,7 +438,7 @@ footer p { margin: 0; opacity: 0.6; }
           <label><input type="radio" name="stop" value="orange" checked><span>1:15 left</span></label>
         </div>
       </fieldset>
-      <p class="note">The countdown also shows on your Lock Screen and in the Dynamic Island.</p>
+      <p class="note">On iPhone, follow the countdown on the Lock Screen and in the Dynamic Island.</p>
     </div>
     <div class="stage">
       <div class="phone stack" id="p-timer" role="img" aria-label="The Deck timer. Its digits and arc shift from mint to amber to orange as time runs out.">
@@ -468,7 +454,7 @@ footer p { margin: 0; opacity: 0.6; }
   <div class="wrap split">
     <div>
       <h2 class="display" id="pointer-h">Point like<br>a laser.</h2>
-      <p class="lead">Hold the pointer button and aim your iPhone. Spotlight dims everything but your point.</p>
+      <p class="lead">Aim your phone or slide your thumb in trackpad mode. On Mac, the cursor snaps to nearby buttons and links.</p>
       <ul class="aim">
         <li>Hold to aim.</li>
         <li>Tap to click.</li>
@@ -516,13 +502,10 @@ footer p { margin: 0; opacity: 0.6; }
     <div>
       <h2 class="display" id="watch-h">Or use<br>your wrist.</h2>
       <p class="lead">Double tap your fingers, flick your wrist or turn the Digital Crown to change slides from Apple Watch.</p>
-      <p class="note">Double tap needs Apple Watch Series 9 or later, or Ultra 2.</p>
+      <p class="note">Double tap needs Apple Watch Series 9 or later, or Ultra 2. Wear OS support is coming soon.</p>
     </div>
     <div class="stage">
-      <div class="watch-wrap" id="w-watch">
-        <div class="band"></div>
-        <div class="watch"><img src="public/web/watch.webp" width="416" height="496" loading="lazy" alt="Deck on Apple Watch: a large round Next button, a smaller Previous button and the talk timer."></div>
-      </div>
+      <img class="watch-wrap" id="w-watch" src="public/web/watch-product.webp" width="720" height="720" loading="lazy" alt="Deck on Apple Watch with the slide controls and timer.">
     </div>
   </div>
 </section>
@@ -533,8 +516,8 @@ footer p { margin: 0; opacity: 0.6; }
     <ol class="steps">
       <li>
         <div>
-          <h3>Install Deck on your Mac</h3>
-          <p>It sits in the menu bar and presses the arrow keys for you. Allow Accessibility the first time it asks.</p>
+          <h3>Install Deck on your computer</h3>
+          <p>On Windows, download Deck.exe and open it. On Mac, install the DMG or use Homebrew, then allow Accessibility access.</p>
         </div>
         <div class="do">
           <div class="term">
@@ -542,27 +525,29 @@ footer p { margin: 0; opacity: 0.6; }
 brew install --cask deck</code></pre>
             <button class="btn small" type="button" data-copy="brew">Copy</button>
           </div>
-          <p>No Homebrew? <a href="https://github.com/douinc/deck/releases/latest">Download the DMG</a>. If Homebrew calls the tap untrusted, run <code>brew trust douinc/tap</code> once.</p>
+          <p><a href="https://github.com/douinc/deck/releases/latest">Get the Mac or Windows app</a>. If Homebrew calls the tap untrusted, run <code>brew trust douinc/tap</code> once.</p>
         </div>
       </li>
       <li>
         <div>
-          <h3>Install Deck on your iPhone</h3>
-          <p>The Apple Watch app comes with it.</p>
+          <h3>Install Deck on your phone</h3>
+          <p>The iPhone app includes Deck for Apple Watch. Try it free for 7 days, then $19.99 a year on iPhone.</p>
         </div>
         <div class="do">
-          <a class="btn" href="https://apps.apple.com/us/app/deck/id6758130180">Download on the App Store</a>
-          <p>7-day free trial, then $19.99 a year.</p>
+          <div class="stores">
+          <a href="https://apps.apple.com/en/app/deck-presentation-remote/id6758130180"><img src="public/web/app-store.svg" width="120" height="40" alt="Download on the App Store"></a>
+          <a href="https://play.google.com/store/apps/details?id=com.dou.deck&amp;pcampaignid=web_share"><img src="public/web/google-play.png" width="646" height="250" alt="Get it on Google Play"></a>
+        </div>
         </div>
       </li>
       <li>
         <div>
-          <h3>Open both and tap your Mac</h3>
-          <p>Your iPhone finds the Mac on the same Wi‑Fi. Deck then drives whatever app is in front: Keynote, PowerPoint, Google Slides, Figma.</p>
+          <h3>Choose your computer</h3>
+          <p>Turn on Bluetooth, open Deck on both devices and tap your computer’s name on your phone.</p>
         </div>
         <div class="do">
-          <p>Needs macOS 14, iOS 18 and watchOS 10 or later.</p>
-          <p>Mac not showing up? <a href="/support">Get help</a>.</p>
+          <p>You can also connect an iPhone and Mac on the same Wi-Fi network.</p>
+          <p>Need help pairing? <a href="/support">Get support</a>.</p>
         </div>
       </li>
     </ol>
@@ -573,11 +558,11 @@ brew install --cask deck</code></pre>
   <div class="wrap split">
     <div>
       <h2 class="display" id="close-h">No dongle.<br>No account.<br>No cloud.</h2>
-      <p class="lead">Deck connects your iPhone straight to your Mac over your own Wi‑Fi. It works with no internet at all.</p>
-      <div class="actions">
-        <a class="btn" href="https://apps.apple.com/us/app/deck/id6758130180">Download on the App Store</a>
-        <a class="btn quiet" href="https://github.com/douinc/deck">Read the source</a>
-      </div>
+      <p class="lead">Deck connects your phone directly to your computer. You can present without internet access.</p>
+      <div class="stores">
+          <a href="https://apps.apple.com/en/app/deck-presentation-remote/id6758130180"><img src="public/web/app-store.svg" width="120" height="40" alt="Download on the App Store"></a>
+          <a href="https://play.google.com/store/apps/details?id=com.dou.deck&amp;pcampaignid=web_share"><img src="public/web/google-play.png" width="646" height="250" alt="Get it on Google Play"></a>
+        </div>
     </div>
     <div class="stage">
       <div class="icon" id="i-close"><img src="public/web/logo.webp" width="320" height="320" loading="lazy" alt="The Deck app icon"></div>
@@ -690,24 +675,19 @@ brew install --cask deck</code></pre>
   }
 })();
 
-// Film: the poster links to YouTube; with JS it plays in place
-(function () {
-  const film = document.querySelector('.film');
-  film.addEventListener('click', event => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey) return;
-    event.preventDefault();
-    const frame = document.createElement('iframe');
-    frame.src = `https://www.youtube-nocookie.com/embed/${film.dataset.yt}?autoplay=1&rel=0&playsinline=1`;
-    frame.title = 'Deck film';
-    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-    frame.allowFullscreen = true;
-    const holder = document.createElement('div');
-    holder.className = 'film';
-    holder.append(frame);
-    film.replaceWith(holder);
-    frame.focus();
-  });
-})();
+// Load the player only when requested. Local files lack YouTube's required referrer.
+const promo = document.querySelector('.film a');
+promo.addEventListener('click', event => {
+  if (location.protocol === 'file:' || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  const player = document.createElement('iframe');
+  player.src = 'https://www.youtube-nocookie.com/embed/' + new URL(promo.href).pathname.slice(1) + '?autoplay=1&playsinline=1';
+  player.title = 'Deck v2.3.0 demo';
+  player.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+  player.referrerPolicy = 'strict-origin-when-cross-origin';
+  promo.replaceWith(player);
+  player.focus();
+});
 
 // Timer: each stop shows its capture on its own tint
 (function () {

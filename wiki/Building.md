@@ -147,7 +147,7 @@ The landing page, the App Store panels and the film share one look: Archivo set 
 | Web captures and font | `public/web/` | Used by the site |
 | App Store panels | `marketing/appstore/index.html`, `style.css`, `rings.js`, `captures/` | `marketing/appstore/out/iphone-6.9`, `-6.5`, `-6.3`, `overview.png` |
 | README images | `marketing/appstore/out/iphone-6.9/*.png` | `public/readme/*.webp` |
-| Film | `video/` | [youtu.be/bQY4ZfCDE-s](https://youtu.be/bQY4ZfCDE-s) |
+| Film | `marketing/remote-keyboard/` | [youtu.be/OWpumppCfY8](https://youtu.be/OWpumppCfY8) |
 | App icons and logos | `deck-logo.png` | `just regen-icons` |
 
 The site is static and served from the repository root; `CNAME` maps it to `deck.dou.so`.

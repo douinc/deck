@@ -1,9 +1,10 @@
 """Render the landscape film with the store assets and an original 120 BPM score.
-Requires the render.py dependencies and NumPy.
+Requires the render.py dependencies plus NumPy and qrcode.
 """
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import wave
+import qrcode
 
 import numpy as np
 from playwright.sync_api import sync_playwright
@@ -38,7 +39,7 @@ def score(path, duration):
         root, *chord = harmony[bar%4] if bar<14 else harmony[0]
         for pitch in chord:
             note(start,pitch,2.3,.045)
-        if bar == 15:
+        if bar == duration//2 - 1:
             break
         note(start,root,1.15,.26,voice="bass")
         note(start+.86,root+12,.53,.13,voice="bass")
@@ -62,7 +63,23 @@ def score(path, duration):
         output.writeframes((np.tanh(track)*32767).astype('<i2').tobytes())
 
 
-def setup(page, scene):
+def end_card(page, tmp):
+    # Encode the actual download destinations used in the landing page.
+    page.goto((GOLD.parent/'index.html').as_uri())
+    stores = page.locator('.hero .stores a').evaluate_all(
+        "links => links.map(a => ({href:a.href, badge:a.querySelector('img').src}))")
+    if len(stores) != 2:
+        raise ValueError('Expected both store links in the hero')
+    for index, store in enumerate(stores):
+        path = tmp / f'store-{index}.png'
+        code = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_Q, box_size=8)
+        code.add_data(store['href'])
+        code.make_image().save(path)
+        store['qr'] = path.as_uri()
+    return stores
+
+
+def setup(page, scene, stores):
     apple = scene not in ('trackpad','dictation','scroll')
     prepare_scene(page, 'remote' if scene == 'end' else scene, apple, 1080)
     page.add_style_tag(path=ROOT/'demo.css')
@@ -73,19 +90,20 @@ def setup(page, scene):
     elif scene != 'end':
         page.evaluate((ROOT/'motion.js').read_text(), scene)
     page.evaluate((ROOT/'youtube.js').read_text(), {
-        'scene': scene, 'logo': (GOLD/'appstore/captures/logo.png').as_uri()
+        'scene': scene, 'stores': stores, 'logo': (GOLD/'appstore/captures/logo.png').as_uri()
     })
 
 
 def film(tmp):
-    shots = {**TIMELINE, 'end': (4, [('whoosh-short',0)])}
+    shots = {**TIMELINE, 'end': (8, [('whoosh-short',0)])}
     cues, clips = [], []
     elapsed = 0
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel='chrome', args=['--allow-file-access-from-files','--enable-unsafe-swiftshader'])
         page = browser.new_page(viewport={'width':1920,'height':1080})
+        stores = end_card(page, tmp)
         for scene,(duration,sounds) in shots.items():
-            setup(page,scene)
+            setup(page,scene,stores)
             cues.extend((name,elapsed*1000+ms) for name,ms in sounds)
             elapsed += duration
             for k in range(duration*30):

@@ -95,7 +95,7 @@ The iPhone app has a 7-day free trial, then costs $19.99 a year. The Mac app is 
 
 - Website: [deck.dou.so](https://deck.dou.so)
 - Support: [deck.dou.so/support](https://deck.dou.so/support)
-- Film: [youtu.be/bQY4ZfCDE-s](https://youtu.be/bQY4ZfCDE-s)
+- Film: [youtu.be/OWpumppCfY8](https://youtu.be/OWpumppCfY8)
 - License: [MIT](https://github.com/douinc/deck/blob/main/LICENSE)
 
 ---

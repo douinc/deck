@@ -11,7 +11,8 @@ ROOT = Path(__file__).resolve().parent
 GOLD = ROOT.parent
 THREE = Path("/tmp/deck-three.min.js")
 SOUNDS = ROOT.parents[1] / "video/assets/sfx"
-STILLS = ["remote", "keyboard", "shortcut", "scroll", "watch"]
+STILLS = ["remote", "keyboard", "shortcut", "scroll", "watch", "aim", "trackpad", "dictation"]
+DEMO_FRAMES = {"keyboard": 3.07, "shortcut": 2.4, "aim": 2.08, "trackpad": 1.94, "dictation": 3.32}
 # Duration in seconds and local sound cues in milliseconds.
 TIMELINE = {
     "aim": (4, [("pop", 1900), ("click", 2670)]),
@@ -48,7 +49,7 @@ def prepare_scene(page, scene, apple, height):
         capture = "deckscroll"
     if scene in ("aim", "trackpad"):
         page.evaluate("document.querySelector('.on').append(document.querySelector('.on .cursor'))")
-    template = scene if scene in STILLS else "keyboard"
+    template = "keyboard" if scene in ("aim", "trackpad", "dictation") else scene
     page.evaluate((ROOT / "scenes.js").read_text(), {
         "scene": template, "apple": apple,
         "capture": (ROOT / "captures" / f"{capture}.png").as_uri(),
@@ -80,7 +81,7 @@ def build(browser, folder, size, video_size, tmp):
         prepare_scene(page, scene, apple, height)
         if scene == "scroll":
             page.locator(".on .questions").evaluate("n=>n.scrollTop=222")
-        if scene in STILLS and scene not in ("keyboard", "shortcut"):
+        if scene in STILLS and scene not in DEMO_FRAMES:
             index = STILLS.index(scene)
             frame(page, size).save(out / f"{index+1:02}-{scene}.png")
         if scene not in TIMELINE:
@@ -100,8 +101,8 @@ def build(browser, folder, size, video_size, tmp):
             page.add_style_tag(path=ROOT / "demo.css")
             page.evaluate((ROOT / "motion.js").read_text(), scene)
             animate = "phoneFrame"
-            if scene in ("keyboard", "shortcut"):
-                still_time = 3.07 if scene == "keyboard" else 2.4
+            if scene in DEMO_FRAMES:
+                still_time = DEMO_FRAMES[scene]
                 page.evaluate("t=>phoneFrame(t)", still_time)
                 index = STILLS.index(scene)
                 frame(page, size).save(out / f"{index+1:02}-{scene}.png")

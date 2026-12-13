@@ -1,9 +1,8 @@
-async ({scene, logo}) => {
+async ({scene, logo, stores}) => {
   const panel = document.querySelector('.on');
   panel.dataset.shot = scene;
   const title = panel.querySelector('h1');
   const copy = panel.querySelector('header p');
-  const phone = panel.querySelector('.phone');
   const titles = {
     aim: ['Aim your phone.', 'Hold the pointer to aim. On Mac, the cursor snaps to buttons and links. Tap to click.'],
     trackpad: ['Or slide your thumb.', 'Use your phone as a trackpad. Tap the pointer to start presenting.'],
@@ -13,14 +12,33 @@ async ({scene, logo}) => {
     scroll: ['Take the next question.', 'Hold the scroll button and slide your thumb to browse the audience Q&A.'],
     watch: ['Present from<br>your wrist.', 'Double tap to advance. Flick your wrist to move forward or back.']
   };
+  const icon = new Image();
+  icon.alt = '';
+  icon.src = logo;
+  await icon.decode();
   if (scene === 'end') {
-    title.innerHTML = '<img alt="">Deck';
-    title.firstChild.src = logo;
-    await title.firstChild.decode();
+    panel.querySelector('.phone').remove();
+    const downloads = document.createElement('div');
+    downloads.className = 'downloads';
+    for (const store of stores) {
+      const column = document.createElement('div');
+      const qr = new Image();
+      qr.src = store.qr;
+      const badge = new Image();
+      badge.src = store.badge;
+      await Promise.all([qr.decode(), badge.decode()]);
+      column.append(qr, badge);
+      downloads.append(column);
+    }
+    panel.append(downloads);
+    title.replaceChildren(icon, 'Deck');
     copy.innerHTML = 'Control your Mac or Windows PC<br>from iPhone or Android.';
     panel.querySelector('header').insertAdjacentHTML('beforeend','<span class="site">deck.dou.so</span>');
   } else {
-    panel.insertAdjacentHTML('beforeend','<div class="brand">Deck</div>');
+    const brand = document.createElement('div');
+    brand.className = 'brand';
+    brand.append(icon, 'Deck');
+    panel.append(brand);
     [title.innerHTML,copy.textContent] = titles[scene];
   }
   if (scene === 'watch') {
@@ -37,6 +55,5 @@ async ({scene, logo}) => {
     else if (scene !== 'end') window.phoneFrame(t);
     const reveal = 1-Math.pow(1-Math.min(1,t/.36),3);
     header.style.transform = 'translateY('+(1-reveal)*24+'px)';
-    if (scene === 'end') phone.style.transform = 'translateX('+(1-reveal)*140+'px) rotate(7deg)';
   };
 }

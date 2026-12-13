@@ -2,15 +2,19 @@
   <a href="https://deck.dou.so"><img src="public/logo/ios-logo.png" alt="Deck" height="120"></a>
 </p>
 
-<h1 align="center">Deck: your iPhone is the clicker</h1>
+<h1 align="center">Deck — Your phone is the remote</h1>
 
 <p align="center">
-  <strong>A presentation remote for iPhone and Apple Watch.<br>Runs Keynote, PowerPoint and Google Slides on your Mac. No dongle.</strong>
+  <strong>Control your Mac or Windows PC from iPhone or Android.<br>Change slides, move the cursor, scroll and type from across the room.</strong>
 </p>
 
 <p align="center">
-  <a href="https://apps.apple.com/us/app/deck/id6758130180"><img src="https://img.shields.io/badge/App_Store-Download-000000?logo=apple" alt="Download on the App Store"></a>
-  <a href="https://github.com/douinc/deck/releases/latest"><img src="https://img.shields.io/badge/Mac_app-Download_DMG-000000?logo=apple" alt="Download the Mac app"></a>
+  <a href="https://apps.apple.com/en/app/deck-presentation-remote/id6758130180"><img src="public/web/app-store.svg" height="48" align="middle" alt="Download on the App Store"></a>
+  <a href="https://play.google.com/store/apps/details?id=com.dou.deck&amp;pcampaignid=web_share"><img src="public/web/google-play.png" height="71" align="middle" alt="Get it on Google Play"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/douinc/deck/releases/latest"><img src="https://img.shields.io/badge/Mac_and_Windows-Download-000000" alt="Download Deck for Mac or Windows"></a>
   <a href="https://deck.dou.so"><img src="https://img.shields.io/badge/Website-deck.dou.so-8fedcc" alt="Website"></a>
   <a href="https://deck.dou.so/support"><img src="https://img.shields.io/badge/Help-Support-ffd17a" alt="Support"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-ff9e5c" alt="MIT license"></a>
@@ -30,21 +34,23 @@
 
 ---
 
-## Watch it run a talk
+## See Deck in action
 
-Thirty seconds. Every slide change in the film comes from a real tap, double tap or wrist flick.
+See how to aim, scroll, type and use keyboard shortcuts from your phone.
 
 <p align="center">
-  <a href="https://youtu.be/bQY4ZfCDE-s"><img src="public/web/film-poster.webp" width="720" alt="Play the Deck film on YouTube (30 seconds)"></a>
+  <a href="https://youtu.be/OWpumppCfY8"><img src="public/web/remote-poster.webp" width="720" alt="Watch Deck v2.3.0 on YouTube"></a>
 </p>
 
 ---
 
 ## Two installs, then present
 
-### 1. Install Deck on your Mac
+### 1. Install Deck on your computer
 
-It sits in the menu bar and presses the arrow keys for you. It is free and open source.
+**Windows** — [Download the Windows x64 executable](https://github.com/douinc/deck/releases/latest) and open it.
+
+**Mac** — Install the menu bar app with Homebrew.
 
 ```bash
 brew tap douinc/tap
@@ -55,17 +61,16 @@ No Homebrew? [Download the DMG](https://github.com/douinc/deck/releases/latest),
 
 The first time Deck opens, a short setup guide asks you to allow it under **System Settings → Privacy & Security → Accessibility**. Deck reopens by itself once you turn the switch on.
 
-### 2. Install Deck on your iPhone
+### 2. Install Deck on your phone
 
-[Download Deck on the App Store](https://apps.apple.com/us/app/deck/id6758130180). The Apple Watch app comes with it.
+- **Android** — [Get Deck on Google Play](https://play.google.com/store/apps/details?id=com.dou.deck&pcampaignid=web_share).
+- **iPhone** — [Download Deck on the App Store](https://apps.apple.com/en/app/deck-presentation-remote/id6758130180). Includes Apple Watch support and a 7-day free trial, then $19.99 a year.
 
-7-day free trial, then $19.99 a year.
+### 3. Open both apps and select your computer
 
-### 3. Open both and tap your Mac
+Turn on Bluetooth on both devices and tap your computer’s name in Deck. An iPhone can also find a Mac on the same Wi-Fi network. Tap **Allow** when your iPhone asks to find devices on your local network.
 
-Your iPhone finds the Mac on the same Wi‑Fi. Tap **Allow** when your iPhone asks to find devices on your local network, then tap your Mac's name. Deck then drives whatever app is in front: Keynote, PowerPoint, Google Slides, Figma, a PDF viewer.
-
-Needs macOS 14, iOS 18 and watchOS 10 or later. Mac not showing up? [Get help](https://deck.dou.so/support).
+The Apple apps require macOS 14, iOS 18 and watchOS 10 or later. Computer not showing up? [Get help](https://deck.dou.so/support).
 
 ---
 

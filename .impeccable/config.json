@@ -11,6 +11,24 @@
         ],
         "createdAt": "2026-12-12T14:52:54.910Z",
         "reason": "Codex verified that the .query span draws the insertion caret following each typed character in the search demo, as animated by render.py."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-12T18:19:39.056Z",
+        "reason": "Codex measured the rendered field gutters, slide padding and setup separators at 320, 390 and 1280px. Inner wrappers, calc() and padding-block provide 16px or more of clearance."
+      },
+      {
+        "rule": "buried-raster",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-12T18:19:43.027Z",
+        "reason": "Codex tested the timer selector at three viewport widths. Each hidden screenshot reaches full opacity when its countdown option is selected."
       }
     ]
   }
