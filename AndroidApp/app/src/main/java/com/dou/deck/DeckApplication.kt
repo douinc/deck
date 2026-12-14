@@ -20,7 +20,7 @@ class DeckApplication : Application() {
         super.onCreate()
         instance = this
         prefs = Prefs(this)
-        haptics = Haptics(this)
+        haptics = Haptics(this, prefs)
         connection = ConnectionManager(this, haptics)
         timer = PresentationTimer(haptics)
         subscriptions = SubscriptionManager(this)

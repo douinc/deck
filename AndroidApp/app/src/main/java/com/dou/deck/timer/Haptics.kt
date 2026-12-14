@@ -5,12 +5,19 @@ import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
+import com.dou.deck.HapticStrength
+import com.dou.deck.Prefs
 
 /**
  * Small vocabulary of vibrations, standing in for UIKit's feedback generators
  * and Core Haptics patterns on iOS.
+ *
+ * The control taps follow the strength settings in [Prefs] (Settings →
+ * Haptics). Medium is the predefined effect Deck always played; Light and
+ * Strong step to a weaker or stronger one. How far apart they feel depends on
+ * the phone's vibration motor. Timer pulses ignore the settings.
  */
-class Haptics(context: Context) {
+class Haptics(context: Context, private val prefs: Prefs) {
     private val vibrator: Vibrator? =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             context.getSystemService(VibratorManager::class.java)?.defaultVibrator
@@ -34,20 +41,69 @@ class Haptics(context: Context) {
         vibrator?.vibrate(vibration)
     }
 
+    /** A tap too faint for a predefined effect, where the motor can do it. */
+    private fun faint(ms: Long, intensity: Float) {
+        if (!canVibrate) return
+        if (vibrator?.hasAmplitudeControl() == true) {
+            vibrator?.vibrate(VibrationEffect.createOneShot(ms, amplitude(intensity)))
+        } else {
+            predefined(EFFECT_TICK, ms, intensity)
+        }
+    }
+
+    /** A thump past the heaviest predefined effect. */
+    private fun thump() {
+        if (!canVibrate) return
+        vibrator?.vibrate(VibrationEffect.createOneShot(40, amplitude(1f)))
+    }
+
     /** A slide command or a click went out (UIImpactFeedbackGenerator .medium). */
-    fun impact() = predefined(EFFECT_CLICK, 20, 0.6f)
+    fun impact(strength: HapticStrength = prefs.hapticStrength) = when (strength) {
+        HapticStrength.OFF -> Unit
+        HapticStrength.LIGHT -> predefined(EFFECT_TICK, 12, 0.4f)
+        HapticStrength.MEDIUM -> predefined(EFFECT_CLICK, 20, 0.6f)
+        HapticStrength.STRONG -> predefined(EFFECT_HEAVY_CLICK, 25, 0.9f)
+    }
 
     /** A light key tap. */
-    fun light() = predefined(EFFECT_TICK, 10, 0.35f)
+    fun light() = when (prefs.hapticStrength) {
+        HapticStrength.OFF -> Unit
+        HapticStrength.LIGHT -> faint(6, 0.2f)
+        HapticStrength.MEDIUM -> predefined(EFFECT_TICK, 10, 0.35f)
+        HapticStrength.STRONG -> predefined(EFFECT_CLICK, 20, 0.6f)
+    }
 
     /** A firm tap (pointer click, .rigid). */
-    fun rigid() = predefined(EFFECT_HEAVY_CLICK, 25, 0.9f)
+    fun rigid() = when (prefs.hapticStrength) {
+        HapticStrength.OFF -> Unit
+        HapticStrength.LIGHT -> predefined(EFFECT_CLICK, 20, 0.6f)
+        HapticStrength.MEDIUM -> predefined(EFFECT_HEAVY_CLICK, 25, 0.9f)
+        HapticStrength.STRONG -> thump()
+    }
 
     /** A soft tap (pointer engaged, .soft). */
-    fun soft() = predefined(EFFECT_TICK, 12, 0.4f)
+    fun soft() = when (prefs.hapticStrength) {
+        HapticStrength.OFF -> Unit
+        HapticStrength.LIGHT -> faint(6, 0.2f)
+        HapticStrength.MEDIUM -> predefined(EFFECT_TICK, 12, 0.4f)
+        HapticStrength.STRONG -> predefined(EFFECT_CLICK, 20, 0.6f)
+    }
 
     /** A selection tick (timer arc minutes). */
-    fun selection() = predefined(EFFECT_TICK, 8, 0.3f)
+    fun selection() = when (prefs.hapticStrength) {
+        HapticStrength.OFF -> Unit
+        HapticStrength.LIGHT -> faint(5, 0.15f)
+        HapticStrength.MEDIUM -> predefined(EFFECT_TICK, 8, 0.3f)
+        HapticStrength.STRONG -> predefined(EFFECT_CLICK, 20, 0.6f)
+    }
+
+    /** The receiver's cursor snapped onto a button (Snap to Buttons). */
+    fun snap(strength: HapticStrength = prefs.snapHapticStrength) = when (strength) {
+        HapticStrength.OFF -> Unit
+        HapticStrength.LIGHT -> faint(5, 0.15f)
+        HapticStrength.MEDIUM -> predefined(EFFECT_TICK, 8, 0.3f)
+        HapticStrength.STRONG -> predefined(EFFECT_HEAVY_CLICK, 25, 0.9f)
+    }
 
     /** `count` short pulses, like a Core Haptics transient pattern. */
     fun pulses(count: Int, intensity: Float, intervalMs: Long = 200, pulseMs: Long = 40) {

@@ -73,7 +73,7 @@ The pointer has two modes, chosen under Settings → Pointer.
 - **Trackpad**: **hold** the pointer button and slide your thumb across the screen. The cursor follows your thumb; a quick swipe carries it further than a slow one. The phone can stay still, which suits a lectern or a table.
 - **Tap** the pointer button to left-click where the cursor is.
 - **Spotlight** (Settings → Pointer) dims the screen around the cursor while you hold the button. It covers every display and lifts when you let go.
-- **Snap to Buttons** (Settings → Pointer) pulls the cursor onto nearby buttons, links and menu items in the Mac's frontmost window, so small targets are easier to hit. Keep moving to pull away. It is on by default and needs Deck 2.3 or later on the Mac. In 2.3.1, a ring tightens around the cursor as it eases toward a control. Update both the Mac and your iPhone or Android phone to 2.3.1 to feel a light tap when the cursor snaps into place.
+- **Snap to Buttons** (Settings → Pointer) pulls the cursor onto nearby buttons, links and menu items in the Mac's frontmost window, so small targets are easier to hit. Keep moving to pull away. It is on by default and needs Deck 2.3 or later on the Mac. In 2.3.1, a ring tightens around the cursor as it eases toward a control. Update both the Mac and your iPhone or Android phone to 2.3.1 to feel a light tap when the cursor snaps into place. Set how hard that tap is, or turn it off, under Settings → Haptics.
 - **Pointer Speed** (Settings → Pointer) makes the cursor travel less or more for the same movement.
 
 The pointer needs Deck 2.0 or later on the Mac.
@@ -120,6 +120,8 @@ Your layout is saved and mirrors itself when you switch holding hand. Arranging 
 | **Spotlight** | Dim the screen around the cursor while the pointer button is held |
 | **Snap to Buttons** | Pull the cursor onto nearby buttons and links on the Mac |
 | **Pointer Speed** | Cursor travel per movement |
+| **Haptics → Controls** | Off, Light, Medium or Strong: how hard buttons, keys and the pointer tap back. Timer buzzes are not affected. |
+| **Haptics → Snap to Buttons** | Off, Light, Medium or Strong: the tap when the cursor snaps onto a button. On Android, how different the levels feel depends on the phone. |
 | **Haptic Alerts** | Turn timer buzzes on or off |
 | **Interval** | How often the regular pulse fires |
 | **Duration** | Time limit presets |

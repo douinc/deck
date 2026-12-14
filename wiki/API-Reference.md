@@ -527,6 +527,8 @@ class ExtendedSessionManager: NSObject, ObservableObject, WKExtendedRuntimeSessi
 | `pointerSensitivity` | Double | 0.4 to 2.5, default 1.0 |
 | `pointerSpotlight` | Bool | Spotlight while the pointer is held |
 | `pointerSnap` | Bool | Snap to Buttons |
+| `hapticStrength` | String | Control haptics: `off`, `light`, `medium` (default) or `strong` |
+| `pointerSnapHapticStrength` | String | Snap haptic, same values |
 | `pointerMode` | String | `aim` (default) or `trackpad` |
 | `arcHiddenButtons` | [String] | Buttons hidden in Arrange mode |
 | `DeckCachedPeerIDData`, `DeckCachedPeerIDName` | Data, String | Persistent `MCPeerID` |
