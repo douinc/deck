@@ -282,6 +282,7 @@ struct ArcRemoteView: View {
         }
         .onAppear {
             UIApplication.shared.isIdleTimerDisabled = true
+            connectionManager.onSnap = { [weak pointer] in pointer?.didSnap() }
             pointer.send = { [weak connectionManager, weak keyboard] message in
                 connectionManager?.sendPointer(message)
                 // A click can move the Mac's caret out from under what was typed
@@ -305,6 +306,7 @@ struct ArcRemoteView: View {
             #endif
         }
         .onDisappear {
+            connectionManager.onSnap = nil
             UIApplication.shared.isIdleTimerDisabled = false
             pointer.cancel()
             scroll.pressEnded()

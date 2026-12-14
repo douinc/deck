@@ -9,9 +9,9 @@ import CoreBluetooth
 /// All callbacks are delivered on the main queue.
 final class BluetoothPeripheralTransport: NSObject {
 
-    /// A wire string arrived. Call `reply` to send a keepalive ack back to the
+    /// A wire string arrived. Call `reply` to send a notification to the
     /// iPhone that sent it.
-    var onMessage: ((_ wireString: String, _ deviceName: String, _ reply: @escaping () -> Void) -> Void)?
+    var onMessage: ((_ wireString: String, _ deviceName: String, _ reply: @escaping (String) -> Void) -> Void)?
     /// Names of the iPhones currently connected over Bluetooth.
     var onDevicesChanged: (([String]) -> Void)?
     /// Human-readable state for the debug window.
@@ -162,11 +162,10 @@ final class BluetoothPeripheralTransport: NSObject {
         publishDevices()
     }
 
-    private func sendAck(to central: CBCentral) {
+    private func sendReply(_ message: String, to central: CBCentral) {
         guard let manager, let ackCharacteristic,
-              let data = RemoteCommand.keepaliveAck.rawValue.data(using: .utf8) else { return }
-        // Returns false when the transmit queue is full; a missed ack is fine,
-        // the write response already told the iPhone the keepalive landed.
+              let data = message.data(using: .utf8) else { return }
+        // Drop stale feedback if the transmit queue is full.
         _ = manager.updateValue(data, for: ackCharacteristic, onSubscribedCentrals: [central])
     }
 }
@@ -252,8 +251,8 @@ extension BluetoothPeripheralTransport: CBPeripheralManagerDelegate {
             }
 
             let deviceName = devices[central.identifier]?.name ?? "iPhone"
-            onMessage?(string, deviceName) { [weak self] in
-                self?.sendAck(to: central)
+            onMessage?(string, deviceName) { [weak self] message in
+                self?.sendReply(message, to: central)
             }
         }
 

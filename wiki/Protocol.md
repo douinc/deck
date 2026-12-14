@@ -14,7 +14,7 @@ Every Deck remote (iPhone, Android) talks to every Deck receiver (Mac, Windows) 
 | MultipeerConnectivity (Wi-Fi, Apple only) | iPhone | Mac |
 | Bluetooth LE GATT | iPhone, Android | Mac, Windows |
 
-Each message is one string. Over MultipeerConnectivity it is one `MCSession` data packet; over Bluetooth it is one GATT write. Nothing is framed, length-prefixed or reassembled.
+Each message is one string. Over MultipeerConnectivity it is one `MCSession` data packet; over Bluetooth it is one GATT write or notification. Nothing is framed, length-prefixed or reassembled.
 
 ## Bluetooth LE
 
@@ -84,6 +84,7 @@ An unknown string is ignored. That is how old receivers stay compatible with new
 | `ptr:sc:<dx>,<dy>` | Scroll so the content under the cursor moves by (dx, dy) points, y down (natural scrolling: positive dy moves content down) |
 | `ptr:spot:1` / `ptr:spot:0` | Spotlight on/off (Mac and Windows): dim every display except a circle around the cursor. While held the remote re-sends `ptr:spot:1` every 0.5 s; the receiver lifts the spotlight on its own after 2 s without any pointer traffic. |
 | `ptr:snap:1` / `ptr:snap:0` | Snap to buttons (Mac only, ignored on Windows). Sent as each hold begins. Receivers that can't find clickable elements ignore it. |
+| `ptr:snapped` | Mac → originating remote only, over MCSession or a Bluetooth `ack` notification. One selection haptic when a target engages during a snap-enabled hold. Optional, ignored by older remotes. |
 
 Numbers match `-?\d+(\.\d+)?`. Points are logical points: the Mac uses them as is, Windows scales them by the display's DPI. Receivers keep sub-point remainders between moves, so slow motion doesn't round to zero, and clamp the cursor to the displays.
 

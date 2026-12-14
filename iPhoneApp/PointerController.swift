@@ -63,6 +63,7 @@ final class PointerController: ObservableObject {
     private var smoothedYaw: Double = 0
     private var smoothedPitch: Double = 0
     private let clickHaptic = UIImpactFeedbackGenerator(style: .rigid)
+    private let snapHaptic = UISelectionFeedbackGenerator()
     private let engageHaptic = UIImpactFeedbackGenerator(style: .soft)
 
     // MARK: - Button Events
@@ -121,7 +122,14 @@ final class PointerController: ObservableObject {
         stopTracking()
     }
 
+    func didSnap() {
+        guard isActive, tracking, snap else { return }
+        snapHaptic.selectionChanged()
+        snapHaptic.prepare()
+    }
+
     private func beginTracking() {
+        if snap { snapHaptic.prepare() }
         tracking = true
         framesSinceSpotlightPing = 0
         engageHaptic.impactOccurred()

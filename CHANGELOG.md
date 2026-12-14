@@ -1,6 +1,10 @@
 # Changelog
 
-## Cross-platform additions since the v2.3.0 tag
+## v2.3.1
+
+- The Mac pointer eases toward nearby controls. A ring around the cursor tightens as the pull grows stronger and fades when you pause.
+- iPhone and Android give a light tap when the Mac pointer snaps to a control. Update both devices to 2.3.1 for haptic feedback.
+
 
 - Added an Android remote and a Windows x64 receiver. Both phones can control either desktop over Bluetooth LE.
 

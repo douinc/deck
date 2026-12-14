@@ -6,8 +6,8 @@ import ApplicationServices
 /// The frontmost app's focused window and menu bar are read through the
 /// Accessibility API on a background queue, and the frames of their buttons,
 /// links and similar controls are cached. `pull(_:)` then bends a cursor
-/// position toward the nearest one. It is a pure function of the position, so
-/// moving on always breaks free and nothing jumps.
+/// position toward the nearest one. The receiver eases changes in the pull
+/// when the nearest control changes.
 final class PointerSnapService {
     static let shared = PointerSnapService()
 
@@ -77,7 +77,7 @@ final class PointerSnapService {
     }
 
     /// Where the cursor should be drawn for a free-moving position `point`
-    func pull(_ point: CGPoint) -> CGPoint {
+    func pull(_ point: CGPoint) -> (position: CGPoint, strength: CGFloat, target: CGRect?) {
         refreshIfNeeded()
 
         lock.lock()
@@ -99,7 +99,7 @@ final class PointerSnapService {
                 bestArea = area
             }
         }
-        guard let rect = best else { return point }
+        guard let rect = best else { return (point, 0, nil) }
 
         // A small element holds the cursor at its centre. A big one only keeps
         // it off the edges, so a wide button or a text field stays aimable.
@@ -110,8 +110,9 @@ final class PointerSnapService {
         // Full strength on the element, fading smoothly to nothing at the radius
         let t = 1 - bestDistance / pullRadius
         let strength = t * t * (3 - 2 * t)
-        return CGPoint(x: point.x + (anchor.x - point.x) * strength,
-                       y: point.y + (anchor.y - point.y) * strength)
+        let position = CGPoint(x: point.x + (anchor.x - point.x) * strength,
+                               y: point.y + (anchor.y - point.y) * strength)
+        return (position, strength, rect)
     }
 
     // MARK: - Scanning

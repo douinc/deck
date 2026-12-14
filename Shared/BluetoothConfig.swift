@@ -19,8 +19,7 @@ enum BluetoothServiceConfig {
     /// response for high-frequency pointer moves.
     static let commandUUID = CBUUID(string: "232B5B42-120F-4649-AF36-3137E01105B2")
 
-    /// Mac → iPhone notifications (keepalive acks), so the phone can tell the
-    /// link is alive in both directions.
+    /// Mac → iPhone notifications for keepalive replies and pointer snaps.
     static let ackUUID = CBUUID(string: "5AF8FB1C-DD88-4886-8C51-5A2805DCB3F3")
 
     /// Read-only. The Mac's full display name — the same string it uses as its

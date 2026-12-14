@@ -39,6 +39,8 @@ sealed class PointerMessage {
         }
 
     companion object {
+        // Receiver → remote notification, never sent as a pointer command.
+        const val SNAPPED = "ptr:snapped"
         const val PREFIX = "ptr:"
 
         /** Wire numbers must match this (wiki/Protocol.md): no exponent, no NaN or infinity. */

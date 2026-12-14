@@ -143,6 +143,7 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
     private let searchTakingLongThreshold: TimeInterval = 10.0
 
     // MARK: - Haptic Feedback
+    var onSnap: (() -> Void)?
     private let feedbackGenerator = UIImpactFeedbackGenerator(style: .medium)
 
     // MARK: - Watch Connectivity
@@ -303,6 +304,10 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
             if self.transport == .bluetooth || self.lastConnectedMacName == name {
                 self.handleLinkLost()
             }
+        }
+        bluetooth.onSnap = { [weak self] in
+            guard let self, self.transport == .bluetooth else { return }
+            self.onSnap?()
         }
         bluetooth.onAlive = { [weak self] in
             self?.lastReceivedTime = Date()
@@ -907,7 +912,9 @@ extension iPhoneConnectionManager: MCSessionDelegate {
         // is still alive — feed the watchdog so it doesn't tear down a healthy
         // but quiet connection.
         DispatchQueue.main.async {
+            guard self.session === session, self.transport == .wifi else { return }
             self.lastReceivedTime = Date()
+            if data == Data(PointerMessage.snapped.utf8) { self.onSnap?() }
         }
     }
     

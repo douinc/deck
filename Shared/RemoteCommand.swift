@@ -31,6 +31,9 @@ enum RemoteCommand: String, Codable {
 // strings. Older Mac builds fail to decode them as a RemoteCommand and drop them,
 // so a new iPhone build stays compatible with an old Mac (minus the pointer).
 enum PointerMessage: Equatable {
+    /// Receiver → remote notification, never sent as a pointer command.
+    static let snapped = "ptr:snapped"
+
     case move(dx: Double, dy: Double)   // Relative cursor motion in points (y grows downward)
     case click                          // Left click at the current cursor position
     case scroll(dx: Double, dy: Double) // Move the content under the cursor by this many points (y grows downward)

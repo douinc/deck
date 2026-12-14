@@ -104,8 +104,8 @@ final class MenuBarViewModel: ObservableObject {
         connectionManager.onCommandReceived = { [weak self] command in
             self?.keystrokeService.sendCommand(command)
         }
-        connectionManager.onPointerReceived = { message in
-            PointerService.shared.handle(message)
+        connectionManager.onPointerReceived = { message, onSnap in
+            PointerService.shared.handle(message, onSnap: onSnap)
         }
         connectionManager.onKeyboardReceived = { [weak self] message in
             self?.keystrokeService.handle(message)

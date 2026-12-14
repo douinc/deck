@@ -21,6 +21,9 @@ pub mod uuids {
 pub const HELLO_PREFIX: &str = "hello:";
 /// Receiver → remote reply to a keepalive.
 pub const KEEPALIVE_ACK: &str = "keepalive_ack";
+/// Optional receiver notification. Windows does not implement button snapping.
+#[allow(dead_code)]
+pub const POINTER_SNAPPED: &str = "ptr:snapped";
 /// A remote unheard from for this long is dropped from the connected list.
 pub const STALE_TIMEOUT_SECS: u64 = 15;
 /// Cap on `kbd:e:` backspaces, so one message can't wipe a document.
