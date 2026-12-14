@@ -11,7 +11,7 @@ What has shipped from this list, and what could come next. Ideas carry a rough c
 | Idea | Shipped as |
 |------|------------|
 | Cross-platform control | Android and iPhone remotes connect to Windows and Mac over Bluetooth LE. |
-| Pointer and scrolling | Aim or use Trackpad, tap to click, and hold Scroll to move through a page. Both receivers support Spotlight. Mac also supports Snap to Buttons. |
+| Pointer and scrolling | Aim or use Trackpad, tap to click, and hold Scroll to move through a page. Both receivers support Spotlight. Both receivers can snap to accessible buttons and links. |
 | Customizable Button Layout | Arrange Buttons: touch and hold, then move or hide controls. Layouts mirror with the holding hand. |
 | Remote keyboard | Type or dictate with the phone keyboard. Combine modifiers, customize the key strip and hold arrows to repeat. |
 | Left-handed layout | Holding Hand setting |

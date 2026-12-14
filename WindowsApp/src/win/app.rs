@@ -77,8 +77,9 @@ pub fn run() {
     shared.set_hwnd(hwnd);
 
     let (spotlight, link) = Spotlight::new(hwnd, shared.clone());
-    let (input_tx, input_thread) = input::spawn(shared.clone(), link);
+    let (input_tx, input_rx) = std::sync::mpsc::channel();
     let ble = Ble::spawn(shared.clone(), input_tx.clone());
+    let input_thread = input::spawn(shared.clone(), link, input_rx, ble.feedback());
 
     let app = App {
         shared,
@@ -182,6 +183,10 @@ unsafe extern "system" fn window_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lpar
         }
         WM_APP_STATE => {
             with_app(|app| app.update_tooltip());
+            LRESULT(0)
+        }
+        super::WM_APP_HALO => {
+            with_app(|app| app.spotlight.halo.update(wparam.0 as u8));
             LRESULT(0)
         }
         WM_APP_SPOTLIGHT => {

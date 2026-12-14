@@ -6,10 +6,10 @@
 //! Deck itself runs elevated (UIPI); the input is silently dropped there,
 //! as it is on the secure desktop (UAC prompts, the lock screen).
 
-use std::sync::mpsc::{channel, Receiver, Sender};
+use std::sync::mpsc::{Receiver, RecvTimeoutError};
 use std::sync::Arc;
 use std::thread::{self, JoinHandle};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use windows::Win32::Foundation::POINT;
 use windows::Win32::Graphics::Gdi::{
@@ -28,12 +28,15 @@ use windows::Win32::UI::WindowsAndMessaging::{
     SM_CYVIRTUALSCREEN, SM_SWAPBUTTON, SM_XVIRTUALSCREEN, SM_YVIRTUALSCREEN,
 };
 
+use super::ble::Feedback;
 use super::ime::ImeGuard;
 use super::spotlight::SpotlightLink;
+use super::targets::Targets;
 use super::{lock, Shared};
 use crate::keymap::{self, plan_text, Stroke, TypePiece, WinMods};
 use crate::motion::{self, Accumulator, Rect};
 use crate::protocol::{KeyboardMessage, Message, PointerMessage, SlideCommand, MAX_DELETE};
+use crate::snap::{Motion, Pixel};
 
 /// Key hold for commands and shortcuts.
 const KEY_HOLD: Duration = Duration::from_millis(10);
@@ -43,22 +46,34 @@ const TYPING_HOLD: Duration = Duration::from_millis(3);
 const CLICK_HOLD: Duration = Duration::from_millis(10);
 
 pub enum Job {
-    Apply(Message),
+    Apply(Message, String),
     /// Every remote is gone: give the IME back.
     AllDisconnected,
     Quit,
 }
 
-pub fn spawn(shared: Arc<Shared>, spotlight: SpotlightLink) -> (Sender<Job>, JoinHandle<()>) {
-    let (tx, rx) = channel();
-    let handle = thread::Builder::new()
+pub fn spawn(shared: Arc<Shared>, spotlight: SpotlightLink, rx: Receiver<Job>, feedback: Feedback) -> JoinHandle<()> {
+    thread::Builder::new()
         .name("deck-input".into())
-        .spawn(move || Worker::new(shared, spotlight).run(rx))
-        .expect("spawn input thread");
-    (tx, handle)
+        .spawn(move || Worker::new(shared, spotlight, feedback).run(rx))
+        .expect("spawn input thread")
+}
+
+const FRAME: Duration = Duration::from_millis(16);
+
+struct Animation {
+    motion: Motion,
+    last_pixel: Pixel,
+    halo_visible: bool,
+    last_move: Instant,
+    last_frame: Instant,
 }
 
 struct Worker {
+    feedback: Feedback,
+    owner: Option<String>,
+    targets: Targets,
+    animation: Option<Animation>,
     shared: Arc<Shared>,
     spotlight: SpotlightLink,
     ime: ImeGuard,
@@ -67,8 +82,12 @@ struct Worker {
 }
 
 impl Worker {
-    fn new(shared: Arc<Shared>, spotlight: SpotlightLink) -> Self {
+    fn new(shared: Arc<Shared>, spotlight: SpotlightLink, feedback: Feedback) -> Self {
         Worker {
+            feedback,
+            owner: None,
+            targets: Targets::new(),
+            animation: None,
             shared,
             spotlight,
             ime: ImeGuard::default(),
@@ -78,10 +97,31 @@ impl Worker {
     }
 
     fn run(mut self, rx: Receiver<Job>) {
-        for job in rx {
+        loop {
+            // A continuous stream of input must not starve the animation.
+            let job = if let Some(a) = &self.animation {
+                let wait = FRAME.saturating_sub(a.last_frame.elapsed());
+                if wait.is_zero() {
+                    self.tick();
+                    continue;
+                }
+                match rx.recv_timeout(wait) {
+                    Ok(job) => job,
+                    Err(RecvTimeoutError::Timeout) => continue,
+                    Err(RecvTimeoutError::Disconnected) => break,
+                }
+            } else if let Ok(job) = rx.recv() {
+                job
+            } else {
+                break;
+            };
             match job {
-                Job::Apply(message) => self.apply(message),
-                Job::AllDisconnected => self.ime.release(),
+                Job::Apply(message, device) => self.apply(message, device),
+                Job::AllDisconnected => {
+                    self.owner = None;
+                    self.stop_motion();
+                    self.ime.release();
+                }
                 Job::Quit => break,
             }
         }
@@ -89,14 +129,14 @@ impl Worker {
         self.spotlight.set(false);
     }
 
-    fn apply(&mut self, message: Message) {
+    fn apply(&mut self, message: Message, device: String) {
         match message {
             Message::Slide(command) => {
                 press(Stroke::plain(keymap::slide_vk(command)), KEY_HOLD);
                 *lock(&self.shared.last_command) = Some(friendly_name(command));
                 self.shared.post(super::WM_APP_STATE, 0);
             }
-            Message::Pointer(pointer) => self.pointer(pointer),
+            Message::Pointer(pointer) => self.pointer(pointer, device),
             Message::Keyboard(keyboard) => self.keyboard(keyboard),
             // Link-level messages are handled by the Bluetooth layer.
             Message::Keepalive | Message::KeepaliveAck | Message::Hello(_) => {}
@@ -105,19 +145,35 @@ impl Worker {
 
     // MARK: Pointer
 
-    fn pointer(&mut self, message: PointerMessage) {
+    fn pointer(&mut self, message: PointerMessage, device: String) {
         if let PointerMessage::Spotlight(on) = message {
             self.spotlight.set(on);
             return;
         }
         // Any pointer traffic proves the remote is still holding the button.
         self.spotlight.keep_alive();
+        if self.owner.as_ref().is_some_and(|owner| owner != &device) {
+            self.stop_motion();
+            self.owner = None;
+        }
         match message {
             PointerMessage::Move { dx, dy } => self.move_by(dx, dy),
-            PointerMessage::Click => click(),
-            PointerMessage::Scroll { dx, dy } => self.scroll_by(dx, dy),
-            // Snap to buttons needs UI Automation hit-testing; not in v1.
-            PointerMessage::Snap(_) | PointerMessage::Spotlight(_) => {}
+            PointerMessage::Click => {
+                self.stop_motion();
+                click();
+            }
+            PointerMessage::Scroll { dx, dy } => {
+                self.stop_motion();
+                self.scroll_by(dx, dy);
+            }
+            PointerMessage::Snap(on) => {
+                self.stop_motion();
+                self.owner = on.then_some(device);
+                if on {
+                    self.targets.refresh();
+                }
+            }
+            PointerMessage::Spotlight(_) => {}
         }
     }
 
@@ -131,9 +187,87 @@ impl Worker {
         if step_x == 0 && step_y == 0 {
             return;
         }
-        let wanted = (current.x.saturating_add(step_x), current.y.saturating_add(step_y));
-        let target = clamp_to_monitors(wanted, (current.x, current.y));
-        move_to(target);
+        let here = (current.x, current.y);
+        if self.owner.is_none() {
+            let wanted = (current.x.saturating_add(step_x), current.y.saturating_add(step_y));
+            move_to(clamp_to_monitors(wanted, here));
+            return;
+        }
+        if self.interrupted(here) {
+            self.stop_motion();
+        }
+        self.targets.refresh();
+        let now = Instant::now();
+        let a = self.animation.get_or_insert_with(|| Animation {
+            motion: Motion::new(here),
+            last_pixel: here,
+            halo_visible: false,
+            last_move: now,
+            last_frame: now,
+        });
+        a.last_move = now;
+        let (x, y) = a.motion.free;
+        let free = clamp_to_monitors((x.saturating_add(step_x), y.saturating_add(step_y)), here);
+        self.render(here, free, scale, now, false);
+    }
+
+    fn interrupted(&self, here: Pixel) -> bool {
+        self.animation.as_ref().is_some_and(|a| {
+            self.targets.foreground_changed()
+                || a.last_pixel.0.abs_diff(here.0) > 2
+                || a.last_pixel.1.abs_diff(here.1) > 2
+        })
+    }
+
+    fn stop_motion(&mut self) {
+        if self.animation.take().is_some() {
+            self.shared.post(super::WM_APP_HALO, 0);
+        }
+        self.targets.invalidate();
+        self.pointer = Accumulator::default();
+    }
+
+    fn tick(&mut self) {
+        let Some(p) = cursor_pos() else { return self.stop_motion() };
+        let here = (p.x, p.y);
+        let Some(a) = &self.animation else { return };
+        if self.interrupted(here) || a.last_move.elapsed() >= Duration::from_secs(1) {
+            return self.stop_motion();
+        }
+        let free = a.motion.free;
+        self.render(here, free, dpi_scale(p), Instant::now(), true);
+    }
+
+    fn render(&mut self, here: Pixel, free: Pixel, scale: f64, now: Instant, tick: bool) {
+        let Some(a) = &mut self.animation else { return };
+        let idle = now.duration_since(a.last_move) > Duration::from_millis(350);
+        if !idle {
+            // The first snapshot may arrive after the last move.
+            if tick {
+                self.targets.refresh();
+            }
+            if a.motion.update(free, scale, self.targets.rects(), now) {
+                if let Some(device) = &self.owner {
+                    self.feedback.snapped(device);
+                }
+            }
+        }
+        if tick {
+            a.motion.step(now.duration_since(a.last_frame).as_secs_f64(), idle);
+            a.last_frame = now;
+        }
+        let target = clamp_to_monitors(a.motion.pixel(), here);
+        if target != here {
+            move_to(target);
+        }
+        a.last_pixel = target;
+        if tick {
+            let opacity = (a.motion.intensity * 255.0).round() as usize;
+            if opacity != 0 || a.halo_visible {
+                self.shared.post(super::WM_APP_HALO, opacity);
+                a.halo_visible = opacity != 0;
+            }
+        }
     }
 
     fn scroll_by(&mut self, dx: f64, dy: f64) {
@@ -288,7 +422,7 @@ fn cursor_pos() -> Option<POINT> {
     unsafe { GetCursorPos(&mut p) }.ok().map(|_| p)
 }
 
-fn dpi_scale(at: POINT) -> f64 {
+pub(super) fn dpi_scale(at: POINT) -> f64 {
     unsafe {
         let monitor = MonitorFromPoint(at, MONITOR_DEFAULTTONEAREST);
         let (mut x, mut y) = (0u32, 0u32);

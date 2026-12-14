@@ -61,7 +61,7 @@ flowchart TB
 The phone scans as a central and the desktop advertises as a peripheral. See [[Protocol]] for UUIDs, write types, packet sizes and message formats.
 
 - **Android** uses Jetpack Compose. `ArcRemoteScreen` collects input, `PointerController` and `KeyboardController` translate gestures and text into messages, and `ConnectionManager` manages the link through `BleCentral`.
-- **Windows** runs a Rust tray app. The Bluetooth thread hosts the GATT service. Input is processed in order on a separate thread. The receiver maps shortcuts in `keymap.rs` and injects events with `SendInput` in `win/input.rs`. Windows implements Spotlight in `win/spotlight.rs`. Only Mac implements Snap to Buttons.
+- **Windows** runs a Rust tray app. The Bluetooth thread hosts the GATT service. Input is processed in order on a separate thread. The receiver maps shortcuts in `keymap.rs` and injects events with `SendInput` in `win/input.rs`. Windows implements Spotlight in `win/spotlight.rs`. For Snap to Buttons, a separate COM thread in `win/targets.rs` caches foreground controls from UI Automation. The input worker eases the cursor toward them using `snap.rs` and asks the Bluetooth worker to notify only the originating device.
 
 ## iPhone and Mac discovery
 
@@ -267,7 +267,7 @@ Aim (the default) turns the phone into an air mouse:
 - Rates are smoothed, passed through a small deadzone to hide tremor, and scaled by `1800 × sensitivity` points per radian.
 - With Spotlight on, `spot:1` is re-sent twice a second as a heartbeat.
 
-Either mode sends `ptr:snap:1` or `ptr:snap:0` when tracking begins, from the Snap to Buttons setting. The snapping itself happens on the Mac.
+Either mode sends `ptr:snap:1` or `ptr:snap:0` when tracking begins, from the Snap to Buttons setting. The desktop receiver handles snapping and sends `ptr:snapped` for haptic feedback.
 
 Trackpad follows the thumb instead:
 

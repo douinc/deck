@@ -94,10 +94,10 @@ Check that **Spotlight** is on in Deck's settings under Pointer. It is on by def
 
 ### The cursor doesn't snap to buttons
 
-Snap to Buttons requires a Mac. Windows supports regular pointer movement and Spotlight.
+Use Deck 2.3 or later on Mac or 2.3.2 or later on Windows.
 
-- Turn on **Snap to Buttons** in the phone app under Pointer, and update Deck on the Mac: an older Mac app ignores the setting.
-- Snapping only sees what the frontmost app reports to macOS accessibility. Slides in a slideshow, canvases, the Dock, and pop-up and context menus are not covered, and some Chromium-based apps report nothing until an assistive app has asked them to.
+- Turn on **Snap to Buttons** in the phone app under Pointer. On Windows, try a standard button in the active window. Custom controls that do not expose their bounds to Windows UI Automation cannot attract the cursor.
+- On Mac, snapping only sees what the frontmost app reports to macOS accessibility. Slides in a slideshow, canvases, the Dock, and pop-up and context menus are not covered, and some Chromium-based apps report nothing until an assistive app has asked them to.
 - After the window changes or scrolls, targets take up to half a second to catch up.
 
 ### The cursor sticks where I don't want it

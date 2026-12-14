@@ -73,7 +73,7 @@ The pointer has two modes, chosen under Settings → Pointer.
 - **Trackpad**: **hold** the pointer button and slide your thumb across the screen. The cursor follows your thumb; a quick swipe carries it further than a slow one. The phone can stay still, which suits a lectern or a table.
 - **Tap** the pointer button to left-click where the cursor is.
 - **Spotlight** (Settings → Pointer) dims the screen around the cursor while you hold the button. It covers every display and lifts when you let go.
-- **Snap to Buttons** (Settings → Pointer) pulls the cursor onto nearby buttons, links and menu items in the Mac's frontmost window, so small targets are easier to hit. Keep moving to pull away. It is on by default and needs Deck 2.3 or later on the Mac. In 2.3.1, a ring tightens around the cursor as it eases toward a control. Update both the Mac and your iPhone or Android phone to 2.3.1 to feel a light tap when the cursor snaps into place.
+- **Snap to Buttons** (Settings → Pointer) gently pulls the cursor toward nearby buttons and links in the active window. Keep moving to pull away. Snapping is on by default and requires Deck 2.3 or later on Mac or 2.3.2 or later on Windows. With Mac 2.3.1 or Windows 2.3.2 and later, a ring tightens around the cursor as it approaches a control. iPhone and Android remotes running 2.3.1 or later give a light tap when the cursor snaps into place.
 - **Pointer Speed** (Settings → Pointer) makes the cursor travel less or more for the same movement.
 
 The pointer needs Deck 2.0 or later on the Mac.
@@ -118,7 +118,7 @@ Your layout is saved and mirrors itself when you switch holding hand. Arranging 
 | **Next Button Left-Clicks** | Next sends a left click at the cursor instead of the right arrow key. For slides and apps that advance on click. |
 | **Pointer Mode** | Aim moves the cursor by pointing the phone; Trackpad moves it by sliding your thumb |
 | **Spotlight** | Dim the screen around the cursor while the pointer button is held |
-| **Snap to Buttons** | Pull the cursor onto nearby buttons and links on the Mac |
+| **Snap to Buttons** | Pull the cursor onto nearby buttons and links on supported receivers |
 | **Pointer Speed** | Cursor travel per movement |
 | **Haptic Alerts** | Turn timer buzzes on or off |
 | **Interval** | How often the regular pulse fires |
@@ -176,7 +176,7 @@ With **Show Debug Menu** on, a Debug submenu adds Test Previous, Test Next, Show
 
 ## Windows app
 
-Open the tray menu to see the connection status, choose **Start Listening** or **Stop Listening**, or turn on **Launch at Login**. Windows accepts typing, shortcuts, pointer movement, clicks and scrolling. Spotlight works on both desktops. Snap to Buttons requires a Mac.
+Open the tray menu to see the connection status, choose **Start Listening** or **Stop Listening**, or turn on **Launch at Login**. Windows accepts typing, shortcuts, pointer movement, clicks and scrolling. Spotlight works on both desktops. Snap to Buttons uses Windows UI Automation to find controls in the active window.
 
 ## Subscription
 

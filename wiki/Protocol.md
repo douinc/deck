@@ -36,7 +36,7 @@ No pairing, bonding or encryption is required on any characteristic.
 2. For each new receiver, connect briefly, read `name` (the receiver's full display name, e.g. "Donny's MacBook Pro"), then disconnect. List it by that name. Back off 5 s before retrying a receiver that failed.
 
 **Connecting (remote).**
-1. Connect. Where the remote negotiates the MTU itself (Android: `requestMtu(517)`, plus high connection priority), do it now, before anything else, so `hello` isn't cut to 20 bytes. iOS negotiates on its own.
+1. Connect. Where the remote negotiates the MTU itself (Android: `requestMtu(517)`, plus high connection priority), do it now, before anything else, so `hello` isn't cut to 20 bytes. If Android receives no MTU callback within 1.5 seconds, it proceeds with service discovery using the default packet limit until a successful callback arrives. iOS negotiates on its own.
 2. Discover the service and the `command`, `ack` and `name` characteristics.
 3. Subscribe to `ack` notifications (write the CCCD). The link is ready when the subscription succeeds. Give up after 10 s from step 1.
 4. Write `hello:<remote's device name>` to `command`, truncated to fit one packet. A peripheral can't otherwise learn the central's name.
@@ -83,8 +83,8 @@ An unknown string is ignored. That is how old receivers stay compatible with new
 | `ptr:click` | Left click at the cursor |
 | `ptr:sc:<dx>,<dy>` | Scroll so the content under the cursor moves by (dx, dy) points, y down (natural scrolling: positive dy moves content down) |
 | `ptr:spot:1` / `ptr:spot:0` | Spotlight on/off (Mac and Windows): dim every display except a circle around the cursor. While held the remote re-sends `ptr:spot:1` every 0.5 s; the receiver lifts the spotlight on its own after 2 s without any pointer traffic. |
-| `ptr:snap:1` / `ptr:snap:0` | Snap to buttons (Mac only, ignored on Windows). Sent as each hold begins. Receivers that can't find clickable elements ignore it. |
-| `ptr:snapped` | Mac → originating remote only, over MCSession or a Bluetooth `ack` notification. One selection haptic when a target engages during a snap-enabled hold. Optional, ignored by older remotes. |
+| `ptr:snap:1` / `ptr:snap:0` | Snap to buttons (Mac and Windows). Windows support starts in 2.3.2. Sent as each hold begins. Receivers that can't find clickable elements ignore it. |
+| `ptr:snapped` | Receiver → originating remote only, over MCSession (Mac) or a Bluetooth `ack` notification. One selection haptic when a target engages during a snap-enabled hold. Optional, ignored by older remotes. |
 
 Numbers match `-?\d+(\.\d+)?`. Points are logical points: the Mac uses them as is, Windows scales them by the display's DPI. Receivers keep sub-point remainders between moves, so slow motion doesn't round to zero, and clamp the cursor to the displays.
 
