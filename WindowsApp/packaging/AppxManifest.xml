@@ -20,7 +20,7 @@
   <Identity Name="$(MSIX_IDENTITY_NAME)" Publisher="$(MSIX_PUBLISHER)" Version="$(VERSION)" ProcessorArchitecture="x64" />
 
   <Properties>
-    <DisplayName>Deck</DisplayName>
+    <DisplayName>Deck - Presentation Remote</DisplayName>
     <PublisherDisplayName>$(MSIX_PUBLISHER_DISPLAY)</PublisherDisplayName>
     <Logo>Images\StoreLogo.png</Logo>
     <Description>Receiver for the Deck presentation remote on iPhone and Android.</Description>
@@ -38,7 +38,7 @@
   <Applications>
     <Application Id="Deck" Executable="Deck.exe" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
-        DisplayName="Deck"
+        DisplayName="Deck - Presentation Remote"
         Description="Receiver for the Deck presentation remote"
         BackgroundColor="transparent"
         Square150x150Logo="Images\Square150x150Logo.png"
@@ -48,7 +48,7 @@
       <Extensions>
         <!-- Launch at Login (src/win/autostart.rs). Off until the user turns it on in the tray menu. -->
         <uap5:Extension Category="windows.startupTask">
-          <uap5:StartupTask TaskId="DeckStartup" Enabled="false" DisplayName="Deck" />
+          <uap5:StartupTask TaskId="DeckStartup" Enabled="false" DisplayName="Deck - Presentation Remote" />
         </uap5:Extension>
       </Extensions>
     </Application>
