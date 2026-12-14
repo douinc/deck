@@ -51,7 +51,16 @@ const TICK: Duration = Duration::from_secs(3);
 /// Shown until a remote says its name with `hello:`.
 const DEFAULT_REMOTE_NAME: &str = "Phone";
 
+pub struct Feedback(Sender<Control>);
+
+impl Feedback {
+    pub fn snapped(&self, device: &str) {
+        let _ = self.0.send(Control::Snapped(device.to_owned()));
+    }
+}
+
 enum Control {
+    Snapped(String),
     Start,
     Stop,
     Quit,
@@ -79,6 +88,10 @@ impl Ble {
             .spawn(move || control_loop(rx, link))
             .expect("spawn bluetooth thread");
         Ble { tx, thread: Some(thread) }
+    }
+
+    pub fn feedback(&self) -> Feedback {
+        Feedback(self.tx.clone())
     }
 
     pub fn set_listening(&self, listening: bool) {
@@ -178,24 +191,22 @@ impl Link {
             }
         }
         match protocol::parse(text) {
-            Some(Message::Keepalive) => self.send_ack(device),
+            Some(Message::Keepalive) => self.notify(device, KEEPALIVE_ACK),
             Some(Message::KeepaliveAck) | Some(Message::Hello(_)) | None => {}
             Some(message) => {
-                let _ = self.input.send(Job::Apply(message));
+                let _ = self.input.send(Job::Apply(message, device.to_owned()));
             }
         }
     }
 
-    /// Notifies `keepalive_ack` to the subscribed client that sent the
-    /// keepalive. Not awaited: a missed ack is fine, the write response
-    /// already told the remote the keepalive landed.
-    fn send_ack(&self, device: &str) {
+    /// Send replies only to the subscriber that generated the input.
+    fn notify(&self, device: &str, message: &str) {
         let Some(ack) = lock(&self.ack).clone() else { return };
         let Ok(clients) = ack.SubscribedClients() else { return };
         for client in clients {
             let matches = client.Session().ok().and_then(|s| device_id(&s)).is_some_and(|id| id == device);
             if matches {
-                if let Ok(buffer) = buffer_from(KEEPALIVE_ACK.as_bytes()) {
+                if let Ok(buffer) = buffer_from(message.as_bytes()) {
                     let _ = ack.NotifyValueForSubscribedClientAsync(&buffer, &client);
                 }
                 break;
@@ -228,8 +239,17 @@ impl Link {
 fn control_loop(rx: Receiver<Control>, link: Arc<Link>) {
     let mut wanted = true;
     let mut server: Option<Server> = None;
+    let mut next_check = Instant::now() + TICK;
     loop {
-        match rx.recv_timeout(TICK) {
+        match rx.recv_timeout(next_check.saturating_duration_since(Instant::now())) {
+            Ok(Control::Snapped(device)) => {
+                if wanted && !device.is_empty() && lock(&link.clients).contains_key(&device) {
+                    link.notify(&device, protocol::POINTER_SNAPPED);
+                }
+                if Instant::now() < next_check {
+                    continue;
+                }
+            }
             Ok(Control::Start) => wanted = true,
             Ok(Control::Stop) => {
                 wanted = false;
@@ -246,6 +266,7 @@ fn control_loop(rx: Receiver<Control>, link: Arc<Link>) {
             server = ensure_running(server, &link);
         }
         link.prune();
+        next_check = Instant::now() + TICK;
     }
     if let Some(s) = server.take() {
         s.stop(&link);

@@ -11,7 +11,7 @@ pub mod uuids {
     pub const SERVICE: u128 = 0x5B855ADD_EC3F_4473_B0C1_1F0FB7C6777A;
     /// Remote → receiver. Write and write without response.
     pub const COMMAND: u128 = 0x232B5B42_120F_4649_AF36_3137E01105B2;
-    /// Receiver → remote. Notify (`keepalive_ack`).
+    /// Receiver → remote. Notify (`keepalive_ack` or `ptr:snapped`).
     pub const ACK: u128 = 0x5AF8FB1C_DD88_4886_8C51_5A2805DCB3F3;
     /// Read only. The receiver's full display name.
     pub const NAME: u128 = 0xFB618688_1A02_413C_84E1_696CAA06FC69;
@@ -21,8 +21,7 @@ pub mod uuids {
 pub const HELLO_PREFIX: &str = "hello:";
 /// Receiver → remote reply to a keepalive.
 pub const KEEPALIVE_ACK: &str = "keepalive_ack";
-/// Optional receiver notification. Windows does not implement button snapping.
-#[allow(dead_code)]
+/// Optional receiver notification sent only to the originating remote.
 pub const POINTER_SNAPPED: &str = "ptr:snapped";
 /// A remote unheard from for this long is dropped from the connected list.
 pub const STALE_TIMEOUT_SECS: u64 = 15;
@@ -75,7 +74,7 @@ pub enum PointerMessage {
     Scroll { dx: f64, dy: f64 },
     /// Spotlight on/off; "on" is re-sent every 0.5 s while held.
     Spotlight(bool),
-    /// Snap to buttons. Accepted and ignored by this receiver.
+    /// Enable or disable magnetic attraction for this hold.
     Snap(bool),
 }
 

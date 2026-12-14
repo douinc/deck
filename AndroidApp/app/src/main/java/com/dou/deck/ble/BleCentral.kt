@@ -451,7 +451,15 @@ class BleCentral(private val context: Context, private val deviceName: String) {
         }
         // Ask for room before anything else, so `hello:` and long edits fit.
         entry.step = Step.MTU
-        if (!gatt.requestMtu(BluetoothConfig.REQUESTED_MTU)) discover(entry)
+        if (!gatt.requestMtu(BluetoothConfig.REQUESTED_MTU)) return discover(entry)
+        // Some phones accept the request but never call onMtuChanged.
+        // Keep the default packet limit until a successful callback arrives.
+        main.postDelayed({
+            if (entryFor(gatt) === entry && entry.step == Step.MTU) {
+                log("No MTU response, continuing service discovery")
+                discover(entry)
+            }
+        }, MTU_TIMEOUT)
     }
 
     private fun discover(entry: Entry) {
@@ -818,6 +826,7 @@ class BleCentral(private val context: Context, private val deviceName: String) {
 
     companion object {
         private const val CONNECT_TIMEOUT = 10_000L
+        private const val MTU_TIMEOUT = 1_500L
         private const val RESOLVE_TIMEOUT = 8_000L
         private const val RESOLVE_BACKOFF = 5_000L
         private const val LOST_AFTER = 10_000L

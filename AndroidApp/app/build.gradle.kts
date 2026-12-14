@@ -16,7 +16,7 @@ android {
         targetSdk = 36
         // Every Play upload needs a higher code; CI passes its run number
         versionCode = System.getenv("ANDROID_VERSION_CODE")?.toIntOrNull() ?: 1
-        versionName = "2.3.1"
+        versionName = "2.3.2"
     }
 
     // Upload key for Play (Play App Signing holds the app signing key).

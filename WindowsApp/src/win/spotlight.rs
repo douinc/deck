@@ -76,6 +76,7 @@ struct Overlay {
 }
 
 pub struct Spotlight {
+    pub halo: Halo,
     host: HWND,
     ping: Arc<AtomicU64>,
     overlays: Vec<Overlay>,
@@ -96,6 +97,7 @@ impl Spotlight {
         let ping = Arc::new(AtomicU64::new(0));
         let link = SpotlightLink { ping: ping.clone(), shared };
         let spotlight = Spotlight {
+            halo: Halo::default(),
             host,
             ping,
             overlays: Vec::new(),
@@ -324,4 +326,89 @@ fn monitor_rects() -> Vec<RECT> {
         let _ = EnumDisplayMonitors(None, None, Some(collect), LPARAM(&mut rects as *mut Vec<RECT> as isize));
     }
     rects
+}
+
+/// Independent of the spotlight setting. Like the dimmer, never activates,
+/// receives clicks or draws over the system cursor.
+#[derive(Default)]
+pub struct Halo {
+    hwnd: Option<HWND>,
+    radius: i32,
+}
+
+impl Halo {
+    pub fn update(&mut self, opacity: u8) {
+        use windows::Win32::Graphics::Gdi::{GetSysColorBrush, COLOR_HIGHLIGHT};
+        unsafe {
+            if opacity == 0 {
+                if let Some(hwnd) = self.hwnd {
+                    let _ = ShowWindow(hwnd, SW_HIDE);
+                }
+                return;
+            }
+            let mut p = POINT::default();
+            if GetCursorPos(&mut p).is_err() {
+                return;
+            }
+            let scale = super::input::dpi_scale(p);
+            let radius = ((23. - 9. * opacity as f64 / 255.) * scale).round() as i32;
+            let size = 2 * radius + 1;
+            let hwnd = if let Some(hwnd) = self.hwnd {
+                hwnd
+            } else {
+                let instance = GetModuleHandleW(None).unwrap_or_default();
+                let class = WNDCLASSW {
+                    lpfnWndProc: Some(overlay_proc),
+                    hInstance: instance.into(),
+                    lpszClassName: w!("DeckPointerHalo"),
+                    hbrBackground: GetSysColorBrush(COLOR_HIGHLIGHT),
+                    ..Default::default()
+                };
+                RegisterClassW(&class);
+                let Ok(hwnd) = CreateWindowExW(
+                    WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
+                    class.lpszClassName,
+                    w!("Deck Pointer"),
+                    WS_POPUP,
+                    0,
+                    0,
+                    size,
+                    size,
+                    None,
+                    None,
+                    Some(instance.into()),
+                    None,
+                ) else {
+                    return;
+                };
+                self.hwnd = Some(hwnd);
+                hwnd
+            };
+            if self.radius != radius {
+                let border = (2. * scale).round() as i32;
+                let ring = CreateEllipticRgn(0, 0, size, size);
+                let hole = CreateEllipticRgn(border, border, size - border, size - border);
+                CombineRgn(Some(ring), Some(ring), Some(hole), RGN_DIFF);
+                let _ = DeleteObject(hole.into());
+                if SetWindowRgn(hwnd, Some(ring), true) == 0 {
+                    let _ = DeleteObject(ring.into());
+                    return;
+                }
+                self.radius = radius;
+            }
+            let _ = SetLayeredWindowAttributes(hwnd, COLORREF(0), opacity, LWA_ALPHA);
+            let _ = SetWindowPos(hwnd, Some(HWND_TOPMOST), p.x - radius, p.y - radius, size, size, SWP_NOACTIVATE);
+            let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
+        }
+    }
+}
+
+impl Drop for Halo {
+    fn drop(&mut self) {
+        if let Some(hwnd) = self.hwnd {
+            unsafe {
+                let _ = DestroyWindow(hwnd);
+            }
+        }
+    }
 }

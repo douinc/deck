@@ -76,7 +76,7 @@ fun SettingsScreen(onDone: () -> Unit, onKeyboardBar: () -> Unit, onSubscription
 
         SettingsSection(
             "Haptics",
-            "Controls sets how hard buttons, keys and the pointer tap back. Snap to Buttons sets the tap you feel when the Mac's cursor snaps onto a button or link. How different the levels feel depends on your phone. Timer alerts keep their own strength."
+            "Controls sets how hard buttons, keys and the pointer tap back. Snap to Buttons sets the tap you feel when the cursor snaps onto a button or link. How different the levels feel depends on your phone. Timer alerts keep their own strength."
         ) {
             SettingsRow { Text("Controls", color = Color.White, fontSize = 17.sp) }
             Box(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp)) {

@@ -9,6 +9,8 @@
 //!   input queue.
 //! - **Input thread** (`input`): applies decoded messages with `SendInput`,
 //!   one at a time in arrival order, so typing never blocks Bluetooth.
+//! - **Accessibility thread** (`targets`): queries UI Automation independently
+//!   so a slow provider never blocks input or Bluetooth.
 
 pub mod app;
 pub mod autostart;
@@ -17,6 +19,7 @@ pub mod ime;
 pub mod input;
 pub mod spotlight;
 pub mod system;
+mod targets;
 
 use std::sync::atomic::{AtomicIsize, Ordering};
 use std::sync::{Arc, Mutex};
@@ -30,6 +33,8 @@ pub const WM_APP_STATE: u32 = WM_APP + 1;
 pub const WM_APP_SPOTLIGHT: u32 = WM_APP + 2;
 /// Tray icon callback message.
 pub const WM_APP_TRAY: u32 = WM_APP + 3;
+/// Ring opacity (0–255) around the current cursor.
+pub const WM_APP_HALO: u32 = WM_APP + 4;
 
 /// Bluetooth state as shown in the tray menu.
 #[derive(Debug, Clone, PartialEq, Eq)]

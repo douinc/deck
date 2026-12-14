@@ -11,6 +11,7 @@
 mod keymap;
 mod motion;
 mod protocol;
+mod snap;
 #[cfg(windows)]
 mod win;
 

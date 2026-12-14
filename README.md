@@ -81,7 +81,7 @@ For Bluetooth connections, turn on Bluetooth on both devices. The Windows adapte
 | To do this | Use these controls |
 |---|---|
 | Present | Tap Next or Previous to send the right or left arrow. For click-driven slides, enable **Next Button Left-Clicks**. |
-| Move and click | Hold **Pointer** and aim the phone, or choose **Trackpad** and slide your thumb. Tap to click. **Spotlight** highlights the cursor. On Mac, **Snap to Buttons** helps hit small targets. |
+| Move and click | Hold **Pointer** and aim the phone, or choose **Trackpad** and slide your thumb. Tap to click. **Spotlight** highlights the cursor. **Snap to Buttons** helps hit small targets on Mac and Windows (Windows receiver 2.3.2 or later). |
 | Scroll | Move the cursor over the page, hold **Scroll** and slide vertically or horizontally. |
 | Type or dictate | Tap **Keyboard** to type directly into the focused field. Use the microphone on your phone’s keyboard for iPhone Dictation or Android voice typing. Tap the pencil to compose before sending. |
 | Use shortcuts | Tap a modifier and then a key. Try **Ctrl → A** on Windows or **⌘ → A** on Mac to select all. Customize the key strip or hold the arrow pad to repeat. |

@@ -2,7 +2,7 @@ import UIKit
 
 // MARK: - Haptic Strength
 /// How hard the phone taps back. Two settings use it (Settings → Haptics):
-/// one for the controls, one for the tap when the Mac's cursor snaps onto a
+/// one for the controls, one for the tap when the receiver's cursor snaps onto a
 /// button. Timer alerts are not affected: they have their own switch.
 enum HapticStrength: String, CaseIterable, Identifiable {
     case off, light, medium, strong
@@ -41,7 +41,7 @@ final class Haptics {
         case command    // A slide command or click went out
         case click      // The pointer button was tapped
         case tick       // A step while dragging (timer arc minutes)
-        case snap       // The Mac's cursor snapped onto a button
+        case snap       // The receiver's cursor snapped onto a button
     }
 
     private let selection = UISelectionFeedbackGenerator()

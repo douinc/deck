@@ -742,8 +742,8 @@ struct RemoteSettingsView: View {
                     Text("Pointer")
                 } footer: {
                     Text(pointerMode == .aim
-                         ? "Hold the pointer button and aim the phone to move the Mac cursor. Tap it to click. Spotlight dims the Mac's screen around the cursor while you hold. Snap to Buttons pulls the cursor onto nearby buttons and links; keep moving to pull away."
-                         : "Hold the pointer button and slide your thumb across the screen to move the Mac cursor, like a trackpad. Tap it to click. Spotlight dims the Mac's screen around the cursor while you hold. Snap to Buttons pulls the cursor onto nearby buttons and links; keep moving to pull away.")
+                         ? "Hold the pointer button and aim the phone to move the cursor. Tap it to click. Spotlight dims the screen around the cursor while you hold. Snap to Buttons pulls the cursor onto nearby buttons and links. Keep moving to pull away."
+                         : "Hold the pointer button and slide your thumb across the screen to move the cursor, like a trackpad. Tap it to click. Spotlight dims the screen around the cursor while you hold. Snap to Buttons pulls the cursor onto nearby buttons and links. Keep moving to pull away.")
                 }
 
                 // Haptic strength
@@ -767,7 +767,7 @@ struct RemoteSettingsView: View {
                 } header: {
                     Text("Haptics")
                 } footer: {
-                    Text("Controls sets how hard buttons, keys and the pointer tap back. Snap to Buttons sets the tap you feel when the Mac's cursor snaps onto a button or link. Timer alerts keep their own strength.")
+                    Text("Controls sets how hard buttons, keys and the pointer tap back. Snap to Buttons sets the tap you feel when the cursor snaps onto a button or link. Timer alerts keep their own strength.")
                 }
 
                 // Keyboard bar
