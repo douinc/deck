@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dou.deck.DeckApplication
 import com.dou.deck.Handedness
+import com.dou.deck.HapticStrength
 import com.dou.deck.PointerMode
 import com.dou.deck.billing.SubscriptionStatus
 import com.dou.deck.protocol.StripKey
@@ -71,6 +72,27 @@ fun SettingsScreen(onDone: () -> Unit, onKeyboardBar: () -> Unit, onSubscription
             ToggleRow("Snap to Buttons", prefs.pointerSnap) { prefs.pointerSnap = it }
             SettingsDivider()
             SliderRow(prefs.pointerSensitivity.toFloat(), 0.4f..2.5f, "Slow", "Fast") { prefs.pointerSensitivity = it.toDouble() }
+        }
+
+        SettingsSection(
+            "Haptics",
+            "Choose how strong taps feel for buttons, keys and pointer gestures. Adjust the tap when the cursor snaps to a button or link separately. How different the levels feel depends on your phone. These settings leave timer alerts unchanged."
+        ) {
+            SettingsRow { Text("Controls", color = Color.White, fontSize = 17.sp) }
+            Box(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp)) {
+                SegmentedControl(HapticStrength.entries, prefs.hapticStrength, { it.label }, {
+                    prefs.hapticStrength = it
+                    app.haptics.impact(it)
+                })
+            }
+            SettingsDivider()
+            SettingsRow { Text("Snap to Buttons", color = Color.White, fontSize = 17.sp) }
+            Box(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp)) {
+                SegmentedControl(HapticStrength.entries, prefs.snapHapticStrength, { it.label }, {
+                    prefs.snapHapticStrength = it
+                    app.haptics.snap(it)
+                })
+            }
         }
 
         SettingsSection("Keyboard", "Choose the keys in the strip above the phone keyboard and their order.") {

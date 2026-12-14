@@ -2,6 +2,7 @@
 
 ## v2.3.2
 
+- On iPhone and Android, choose separate haptic strengths for controls and snapping under Settings → Haptics. Both default to Medium. Timer alerts keep their existing settings.
 - Windows now supports Snap to Buttons. The cursor glides toward accessible controls, a ring tightens around it, and the connected phone gives a light tap.
 - Android continues looking for the receiver when Bluetooth packet-size negotiation stalls.
 - Updated the iPhone pointer instructions to cover both Mac and Windows.

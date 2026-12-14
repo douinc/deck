@@ -144,7 +144,7 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
 
     // MARK: - Haptic Feedback
     var onSnap: (() -> Void)?
-    private let feedbackGenerator = UIImpactFeedbackGenerator(style: .medium)
+    private let haptics = Haptics.shared
 
     // MARK: - Watch Connectivity
     private var watchSession: WCSession?
@@ -198,7 +198,7 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
         debugLog("Initializing with peer ID: \(myPeerID.displayName)", level: .info)
         setupSession()
         setupWatchConnectivity()
-        feedbackGenerator.prepare()
+        haptics.prepare(.command)
         setupLocalNetworkMonitor()
         setupBluetooth()
         if UserDefaults.standard.bool(forKey: Self.onboardingCompletedKey) {
@@ -802,7 +802,7 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
 
     func sendCommand(_ command: RemoteCommand) {
         if transmit(command.rawValue) {
-            feedbackGenerator.impactOccurred()
+            haptics.play(.command)
             print("📤 Sent command: \(command.rawValue)")
         } else {
             print("⚠️ Not connected to any Mac")
@@ -843,7 +843,7 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
     /// Left click at the Mac's cursor, with the same haptic as a slide command
     func click() {
         if transmit(PointerMessage.click.wireString) {
-            feedbackGenerator.impactOccurred()
+            haptics.play(.command)
         }
     }
 

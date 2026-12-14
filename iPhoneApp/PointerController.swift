@@ -62,9 +62,7 @@ final class PointerController: ObservableObject {
     private var holdTimer: Timer?
     private var smoothedYaw: Double = 0
     private var smoothedPitch: Double = 0
-    private let clickHaptic = UIImpactFeedbackGenerator(style: .rigid)
-    private let snapHaptic = UISelectionFeedbackGenerator()
-    private let engageHaptic = UIImpactFeedbackGenerator(style: .soft)
+    private let haptics = Haptics.shared
 
     // MARK: - Button Events
 
@@ -87,8 +85,8 @@ final class PointerController: ObservableObject {
         lastTranslation = .zero
         lastDragTime = nil
 
-        clickHaptic.prepare()
-        engageHaptic.prepare()
+        haptics.prepare(.click)
+        haptics.prepare(.engage)
 
         switch mode {
         case .aim:
@@ -112,7 +110,7 @@ final class PointerController: ObservableObject {
         stopTracking()
         if isTap {
             send?(.click)
-            clickHaptic.impactOccurred()
+            haptics.play(.click)
         }
     }
 
@@ -124,15 +122,15 @@ final class PointerController: ObservableObject {
 
     func didSnap() {
         guard isActive, tracking, snap else { return }
-        snapHaptic.selectionChanged()
-        snapHaptic.prepare()
+        haptics.play(.snap)
+        haptics.prepare(.snap)
     }
 
     private func beginTracking() {
-        if snap { snapHaptic.prepare() }
+        if snap { haptics.prepare(.snap) }
         tracking = true
         framesSinceSpotlightPing = 0
-        engageHaptic.impactOccurred()
+        haptics.play(.engage)
         // Every hold says which it wants, so turning the setting off reaches
         // the Mac too, and a Mac that just reconnected learns it.
         send?(.snap(snap))
@@ -273,7 +271,7 @@ final class ScrollController: ObservableObject {
     private var engaged = false
     private var lastTranslation = CGSize.zero
     private var lastDragTime: Date?
-    private let engageHaptic = UIImpactFeedbackGenerator(style: .soft)
+    private let haptics = Haptics.shared
 
     func pressBegan() {
         guard !isActive else { return }
@@ -281,7 +279,7 @@ final class ScrollController: ObservableObject {
         engaged = false
         lastTranslation = .zero
         lastDragTime = nil
-        engageHaptic.prepare()
+        haptics.prepare(.engage)
     }
 
     func pressEnded() {
@@ -301,7 +299,7 @@ final class ScrollController: ObservableObject {
         if !engaged {
             guard hypot(translation.width, translation.height) >= slop else { return }
             engaged = true
-            engageHaptic.impactOccurred()
+            haptics.play(.engage)
             return
         }
 

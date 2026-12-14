@@ -113,7 +113,7 @@ class PointerController(context: Context, private val prefs: Prefs, private val 
     }
 
     fun didSnap() {
-        if (isActive && tracking && snap) haptics.selection()
+        if (isActive && tracking && snap) haptics.snap()
     }
 
     private fun beginTracking() {

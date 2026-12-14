@@ -490,7 +490,7 @@ struct ArcRemoteView: View {
     private var arrangeGesture: some Gesture {
         LongPressGesture(minimumDuration: 0.8)
             .onEnded { _ in
-                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                Haptics.shared.play(.command)
                 isArranging = true
             }
     }
@@ -797,7 +797,6 @@ struct TimerArc: View {
 
     static let maxMinutes = 30
 
-    private let tick = UISelectionFeedbackGenerator()
 
     // Line weights step up by φ² from the hairline
     private let hairline: CGFloat = 1
@@ -854,7 +853,7 @@ struct TimerArc: View {
                 .onChanged { value in
                     let minutes = minutes(at: value.location, start: start, end: end)
                     if minutes != pickingMinutes {
-                        tick.selectionChanged()
+                        Haptics.shared.play(.tick)
                         pickingMinutes = minutes
                     }
                 }

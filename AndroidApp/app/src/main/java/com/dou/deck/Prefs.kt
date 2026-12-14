@@ -30,6 +30,18 @@ enum class PointerMode(val raw: String, val label: String) {
 }
 
 /**
+ * How hard the phone taps back. One setting covers the controls, another the
+ * tap when the cursor snaps onto a button. Timer alerts are not affected.
+ */
+enum class HapticStrength(val raw: String, val label: String) {
+    OFF("off", "Off"), LIGHT("light", "Light"), MEDIUM("medium", "Medium"), STRONG("strong", "Strong");
+
+    companion object {
+        fun from(raw: String?): HapticStrength = entries.firstOrNull { it.raw == raw } ?: MEDIUM
+    }
+}
+
+/**
  * User settings, persisted in SharedPreferences and mirrored in Compose state
  * so screens update as soon as a value changes. Keys match the iOS
  * `@AppStorage` names.
@@ -44,6 +56,8 @@ class Prefs(context: Context) {
     var pointerSensitivity by stored(prefs.getFloat("pointerSensitivity", 1f).toDouble()) { prefs.edit { putFloat("pointerSensitivity", it.toFloat()) } }
     var pointerSpotlight by stored(prefs.getBoolean("pointerSpotlight", true)) { prefs.edit { putBoolean("pointerSpotlight", it) } }
     var pointerSnap by stored(prefs.getBoolean("pointerSnap", true)) { prefs.edit { putBoolean("pointerSnap", it) } }
+    var hapticStrength by stored(HapticStrength.from(prefs.getString("hapticStrength", null))) { prefs.edit { putString("hapticStrength", it.raw) } }
+    var snapHapticStrength by stored(HapticStrength.from(prefs.getString("pointerSnapHapticStrength", null))) { prefs.edit { putString("pointerSnapHapticStrength", it.raw) } }
     var stripKeys by stored(prefs.getString(StripKey.STORAGE_KEY, null) ?: StripKey.DEFAULT_STORED) { prefs.edit { putString(StripKey.STORAGE_KEY, it) } }
     var hasSeenRemoteTips by stored(prefs.getBoolean("hasSeenRemoteTips", false)) { prefs.edit { putBoolean("hasSeenRemoteTips", it) } }
 

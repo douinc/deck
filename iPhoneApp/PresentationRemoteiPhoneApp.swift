@@ -691,6 +691,8 @@ struct RemoteSettingsView: View {
     @AppStorage(PointerController.snapKey) private var pointerSnap = true
     @AppStorage(PointerMode.storageKey) private var pointerMode: PointerMode = .aim
     @AppStorage(ArcRemoteView.nextClicksKey) private var nextClicks = false
+    @AppStorage(HapticStrength.controlsKey) private var controlHaptics: HapticStrength = .medium
+    @AppStorage(HapticStrength.snapKey) private var snapHaptics: HapticStrength = .medium
     @Environment(\.dismiss) var dismiss
 
     var body: some View {
@@ -742,6 +744,30 @@ struct RemoteSettingsView: View {
                     Text(pointerMode == .aim
                          ? "Hold the pointer button and aim the phone to move the cursor. Tap it to click. Spotlight dims the screen around the cursor while you hold. Snap to Buttons pulls the cursor onto nearby buttons and links. Keep moving to pull away."
                          : "Hold the pointer button and slide your thumb across the screen to move the cursor, like a trackpad. Tap it to click. Spotlight dims the screen around the cursor while you hold. Snap to Buttons pulls the cursor onto nearby buttons and links. Keep moving to pull away.")
+                }
+
+                // Haptic strength
+                Section {
+                    Picker("Controls", selection: $controlHaptics) {
+                        ForEach(HapticStrength.allCases) { strength in
+                            Text(strength.label).tag(strength)
+                        }
+                    }
+                    .onChange(of: controlHaptics) { _, strength in
+                        Haptics.shared.play(.command, strength: strength)
+                    }
+                    Picker("Snap to Buttons", selection: $snapHaptics) {
+                        ForEach(HapticStrength.allCases) { strength in
+                            Text(strength.label).tag(strength)
+                        }
+                    }
+                    .onChange(of: snapHaptics) { _, strength in
+                        Haptics.shared.play(.snap, strength: strength)
+                    }
+                } header: {
+                    Text("Haptics")
+                } footer: {
+                    Text("Choose how strong taps feel for buttons, keys and pointer gestures. Adjust the tap when the cursor snaps to a button or link separately. These settings leave timer alerts unchanged.")
                 }
 
                 // Keyboard bar

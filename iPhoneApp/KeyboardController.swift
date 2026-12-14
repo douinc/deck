@@ -33,7 +33,7 @@ final class KeyboardController: ObservableObject {
     fileprivate weak var field: UITextField?
     fileprivate weak var composeField: UITextField?
 
-    private let keyHaptic = UIImpactFeedbackGenerator(style: .light)
+    private let haptics = Haptics.shared
 
     // MARK: - Session
 
@@ -43,7 +43,7 @@ final class KeyboardController: ObservableObject {
         armed = []
         isComposing = false
         isActive = true
-        keyHaptic.prepare()
+        haptics.prepare(.key)
         send?(.session(true))
     }
 
@@ -65,7 +65,7 @@ final class KeyboardController: ObservableObject {
         send?(.key(key, modifiers: armed))
         if !keepModifiers { armed = [] }
         resetDraft()
-        keyHaptic.impactOccurred()
+        haptics.play(.key)
     }
 
     func toggle(_ modifier: KeyboardMessage.Modifiers) {
@@ -73,7 +73,7 @@ final class KeyboardController: ObservableObject {
         // Start clean so the next character arrives on its own rather than
         // merged into a syllable that is still composing.
         if !armed.isEmpty { resetDraft() }
-        keyHaptic.impactOccurred()
+        haptics.play(.key)
     }
 
     func releaseModifiers() {
@@ -103,7 +103,7 @@ final class KeyboardController: ObservableObject {
         // Take the keyboard straight back so it never drops in between.
         // Going the other way, the message box takes it as it appears.
         if !isComposing { field?.becomeFirstResponder() }
-        keyHaptic.impactOccurred()
+        haptics.play(.key)
     }
 
     /// Types the message on the Mac in one go. With nothing written, it is Return.
@@ -116,7 +116,7 @@ final class KeyboardController: ObservableObject {
             message = ""
             composeField?.text = ""
         }
-        keyHaptic.impactOccurred()
+        haptics.play(.key)
     }
 
     // MARK: - Text field events
