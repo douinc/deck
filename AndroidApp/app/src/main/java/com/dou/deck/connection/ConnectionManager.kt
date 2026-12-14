@@ -56,6 +56,7 @@ class ConnectionManager(context: Context, private val haptics: Haptics) {
     var isSearchTakingLong by mutableStateOf(false); private set
     val logs = mutableStateListOf<LogEntry>()
 
+    var onSnap: (() -> Unit)? = null
     /** Called with (connected, receiver name) whenever the link comes up or goes away. */
     var onLinkChanged: ((Boolean, String?) -> Unit)? = null
 
@@ -122,6 +123,7 @@ class ConnectionManager(context: Context, private val haptics: Haptics) {
             }
             if (isConnected || lastConnectedName == name) handleLinkLost()
         }
+        bluetooth.onSnap = { onSnap?.invoke() }
         bluetooth.onAlive = { lastReceivedTime = SystemClock.elapsedRealtime() }
         bluetoothState = bluetooth.reportState()
     }

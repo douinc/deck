@@ -120,8 +120,10 @@ fun ArcRemoteScreen(onOpenSettings: () -> Unit) {
     // Presenting: keep the screen (and with it the Bluetooth link) awake
     val view = LocalView.current
     DisposableEffect(Unit) {
+        connection.onSnap = pointer::didSnap
         view.keepScreenOn = true
         onDispose {
+            connection.onSnap = null
             view.keepScreenOn = false
             pointer.cancel()
             scroll.pressEnded()

@@ -21,6 +21,7 @@ final class BluetoothCentralTransport: NSObject {
     var onConnectionEnded: ((_ macName: String, _ wasConnected: Bool) -> Void)?
     /// The Mac acknowledged something, proving the link works in both directions.
     var onAlive: (() -> Void)?
+    var onSnap: (() -> Void)?
     /// Human-readable state for the diagnostics screen.
     var onStateChanged: ((String) -> Void)?
 
@@ -455,7 +456,9 @@ extension BluetoothCentralTransport: CBPeripheralDelegate {
         guard let entry = entries[peripheral.identifier] else { return }
 
         if characteristic.uuid == BluetoothServiceConfig.ackUUID {
-            if error == nil { onAlive?() }
+            guard error == nil, peripheral.identifier == sessionID else { return }
+            onAlive?()
+            if characteristic.value == Data(PointerMessage.snapped.utf8) { onSnap?() }
             return
         }
 

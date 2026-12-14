@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 import CoreGraphics
 
 /// Mouse injection service
@@ -13,10 +13,15 @@ final class PointerService {
     private var residual = CGPoint.zero
     private var scrollResidual = CGPoint.zero
 
-    // Snapping: where the cursor would be without the pull. The cursor itself
-    // is drawn at `snapService.pull(freePosition)`.
+    // Keep the phone’s unassisted position independent of the animated cursor.
     private let snapService = PointerSnapService.shared
     private var freePosition: CGPoint?
+    private var halo: PointerHalo?
+    private var timer: Timer?
+    private var lastFrame: TimeInterval = 0
+    private var lastPosted: CGPoint?
+    private var motion = SnapMotion()
+    private var feedback = SnapFeedback()
     private var lastMove = Date.distantPast
     // After a pause the cursor may have been moved by the Mac's own mouse
     private let freePositionLifetime: TimeInterval = 1.0
@@ -30,7 +35,7 @@ final class PointerService {
     /// Applies a pointer message from the iPhone
     /// - Returns: false if accessibility permission is missing
     @discardableResult
-    func handle(_ message: PointerMessage) -> Bool {
+    func handle(_ message: PointerMessage, onSnap: () -> Void) -> Bool {
         // The overlay needs no permission, and "off" must always get through
         if case .spotlight(let on) = message {
             SpotlightOverlay.shared.setActive(on)
@@ -42,17 +47,19 @@ final class PointerService {
 
         switch message {
         case .move(let dx, let dy):
-            move(dx: dx, dy: dy)
+            move(dx: dx, dy: dy, onSnap: onSnap)
         case .click:
+            stopSnap()
             click()
             snapService.invalidate()
         case .scroll(let dx, let dy):
+            stopSnap()
             scroll(dx: dx, dy: dy)
             snapService.invalidate()
         case .snap(let on):
             // Sent at the start of every hold: the pull starts from the cursor
             snapService.setEnabled(on)
-            freePosition = nil
+            stopSnap()
         case .spotlight:
             break
         }
@@ -66,9 +73,9 @@ final class PointerService {
         CGEvent(source: nil)?.location ?? .zero
     }
 
-    private func move(dx: Double, dy: Double) {
+    private func move(dx: Double, dy: Double, onSnap: () -> Void) {
         if snapService.isEnabled {
-            moveSnapped(dx: dx, dy: dy)
+            moveSnapped(dx: dx, dy: dy, onSnap: onSnap)
             return
         }
 
@@ -88,20 +95,73 @@ final class PointerService {
     /// Moves a free position by the iPhone's deltas and draws the cursor where
     /// the snap service pulls it. The free position keeps travelling while the
     /// cursor is held on an element, so enough motion always carries it off.
-    private func moveSnapped(dx: Double, dy: Double) {
+    private func moveSnapped(dx: Double, dy: Double, onSnap: () -> Void) {
         let current = cursorLocation
         let now = Date()
-        var free = freePosition ?? current
-        if now.timeIntervalSince(lastMove) > freePositionLifetime { free = current }
+        if now.timeIntervalSince(lastMove) > freePositionLifetime { stopSnap() }
         lastMove = now
 
-        free = clamp(CGPoint(x: free.x + dx, y: free.y + dy), from: current)
+        if freePosition == nil { motion = SnapMotion(position: current) }
+        let start = freePosition ?? current
+        let free = clamp(CGPoint(x: start.x + dx, y: start.y + dy), from: current)
         freePosition = free
+        let pull = snapService.pull(free)
+        motion.destination = pull.position
+        motion.strength = pull.position == free ? 0 : pull.strength
+        if feedback.engage(target: pull.target, strength: pull.strength,
+                           offset: hypot(pull.position.x - free.x, pull.position.y - free.y),
+                           now: CACurrentMediaTime()) {
+            onSnap()
+        }
 
-        let pulled = snapService.pull(free)
-        let target = clamp(CGPoint(x: pulled.x.rounded(), y: pulled.y.rounded()), from: current)
-        guard target != current else { return }
-        postMove(to: target, from: current)
+        // Apply the thumb's movement immediately. Only the magnetic correction
+        // needs extra frames, including after the phone stops sending deltas.
+        motion.advanceInput(from: start, to: free)
+        drawSnap(from: current)
+        guard timer == nil, motion.isActive else { return }
+        lastFrame = CACurrentMediaTime()
+        let timer = Timer(timeInterval: 1.0 / 60, repeats: true) { [weak self] _ in
+            self?.tickSnap()
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        self.timer = timer
+    }
+
+    private func tickSnap() {
+        let current = cursorLocation
+        // Yield to a physical mouse instead of pulling it back to the phone.
+        if let lastPosted, hypot(current.x - lastPosted.x, current.y - lastPosted.y) > 2 {
+            stopSnap()
+            return
+        }
+        let now = CACurrentMediaTime()
+        if Date().timeIntervalSince(lastMove) > 0.35 { motion.strength = 0 }
+        motion.step(seconds: now - lastFrame)
+        lastFrame = now
+        drawSnap(from: current)
+        if !motion.isActive {
+            timer?.invalidate()
+            timer = nil
+        }
+    }
+
+    private func drawSnap(from current: CGPoint) {
+        let p = motion.position
+        let target = clamp(CGPoint(x: p.x.rounded(), y: p.y.rounded()), from: current)
+        if target != current { postMove(to: target, from: current) }
+        lastPosted = target
+        if motion.intensity > 0, halo == nil { halo = PointerHalo() }
+        halo?.update(at: target, strength: motion.intensity)
+    }
+
+    private func stopSnap() {
+        timer?.invalidate()
+        timer = nil
+        freePosition = nil
+        lastPosted = nil
+        motion = SnapMotion()
+        feedback = SnapFeedback()
+        halo?.update(at: .zero, strength: 0)
     }
 
     private func postMove(to target: CGPoint, from current: CGPoint) {
@@ -166,5 +226,57 @@ final class PointerService {
             x: min(max(point.x, home.minX), home.maxX - 1),
             y: min(max(point.y, home.minY), home.maxY - 1)
         )
+    }
+}
+
+/// Smooth changes of target without adding inertia to ordinary pointer travel.
+struct SnapMotion {
+    var destination = CGPoint.zero
+    var strength: CGFloat = 0
+    private(set) var position = CGPoint.zero
+    private(set) var intensity: CGFloat = 0
+
+    init(position: CGPoint = .zero) { self.position = position }
+
+    var isActive: Bool { position != destination || intensity > 0 || strength > 0 }
+
+    mutating func advanceInput(from start: CGPoint, to end: CGPoint) {
+        // Never let direct movement overshoot a held button or run backwards
+        // when the nearest button switches to the other side of the cursor.
+        func advance(_ value: CGFloat, _ delta: CGFloat, _ goal: CGFloat) -> CGFloat {
+            min(max(value + delta, min(value, goal)), max(value, goal))
+        }
+        position.x = advance(position.x, end.x - start.x, destination.x)
+        position.y = advance(position.y, end.y - start.y, destination.y)
+    }
+
+    mutating func step(seconds: TimeInterval) {
+        let blend = 1 - exp(-seconds / 0.045)
+        position.x += (destination.x - position.x) * blend
+        position.y += (destination.y - position.y) * blend
+        if hypot(destination.x - position.x, destination.y - position.y) < 0.25 {
+            position = destination
+        }
+        intensity += (strength - intensity) * (1 - exp(-seconds / 0.065))
+        if abs(strength - intensity) < 0.01 { intensity = strength }
+    }
+}
+
+/// Latch a control until the pointer leaves its pull, even if the cursor
+/// crosses its center (zero offset). Suppress rapid switches at shared edges.
+struct SnapFeedback {
+    private var engaged: CGRect?
+    private var lastTap = -TimeInterval.infinity
+
+    mutating func engage(target: CGRect?, strength: CGFloat, offset: CGFloat, now: TimeInterval) -> Bool {
+        guard let target, strength > 0.35 else {
+            engaged = nil
+            return false
+        }
+        guard target != engaged, strength >= 0.8, offset >= 2 else { return false }
+        engaged = target
+        guard now - lastTap >= 0.15 else { return false }
+        lastTap = now
+        return true
     }
 }

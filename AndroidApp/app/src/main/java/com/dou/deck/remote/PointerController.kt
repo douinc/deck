@@ -112,6 +112,10 @@ class PointerController(context: Context, private val prefs: Prefs, private val 
         stopTracking()
     }
 
+    fun didSnap() {
+        if (isActive && tracking && snap) haptics.selection()
+    }
+
     private fun beginTracking() {
         tracking = true
         lastSpotlightPing = SystemClock.uptimeMillis()

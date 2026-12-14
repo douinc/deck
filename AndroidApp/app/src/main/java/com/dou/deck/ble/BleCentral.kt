@@ -55,6 +55,7 @@ class BleCentral(private val context: Context, private val deviceName: String) {
      * link dropped. Not called for `disconnect(notify = false)`.
      */
     var onConnectionEnded: ((name: String, wasConnected: Boolean) -> Unit)? = null
+    var onSnap: (() -> Unit)? = null
     /** The receiver acknowledged something: the link works both ways. */
     var onAlive: (() -> Unit)? = null
     /** Human-readable adapter state for the diagnostics screen. */
@@ -628,7 +629,10 @@ class BleCentral(private val context: Context, private val deviceName: String) {
             val uuid = characteristic.uuid
             main.post {
                 val entry = entryFor(gatt) ?: return@post
-                if (uuid == BluetoothConfig.ACK && entry.purpose == Purpose.SESSION) onAlive?.invoke()
+                if (uuid == BluetoothConfig.ACK && entry.purpose == Purpose.SESSION) {
+                    onAlive?.invoke()
+                    if (value.decodeToString() == PointerMessage.SNAPPED) onSnap?.invoke()
+                }
             }
         }
 

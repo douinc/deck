@@ -76,7 +76,7 @@ class MacConnectionManager: NSObject, ObservableObject {
 
     // MARK: - Callback for keystroke
     var onCommandReceived: ((RemoteCommand) -> Void)?
-    var onPointerReceived: ((PointerMessage) -> Void)?
+    var onPointerReceived: ((PointerMessage, () -> Void) -> Void)?
     var onKeyboardReceived: ((KeyboardMessage) -> Void)?
     
     // MARK: - Debug Logging
@@ -165,7 +165,7 @@ class MacConnectionManager: NSObject, ObservableObject {
             }
         }
         bluetooth.onMessage = { [weak self] wireString, deviceName, reply in
-            self?.handleIncoming(wireString, from: deviceName, keepaliveReply: reply)
+            self?.handleIncoming(wireString, from: deviceName, reply: reply)
         }
     }
 
@@ -298,11 +298,6 @@ class MacConnectionManager: NSObject, ObservableObject {
         setupSession()
     }
 
-    private func sendKeepaliveAck() {
-        guard let session = session, !session.connectedPeers.isEmpty else { return }
-        guard let data = RemoteCommand.keepaliveAck.rawValue.data(using: .utf8) else { return }
-        try? session.send(data, toPeers: session.connectedPeers, with: .reliable)
-    }
 }
 
 // MARK: - MCSessionDelegate
@@ -365,19 +360,19 @@ extension MacConnectionManager: MCSessionDelegate {
             self.lastReceivedTime = Date()
         }
 
-        handleIncoming(commandString, from: peerID.displayName) { [weak self] in
-            self?.sendKeepaliveAck()
+        handleIncoming(commandString, from: peerID.displayName) { message in
+            try? session.send(Data(message.utf8), toPeers: [peerID], with: .reliable)
         }
     }
 
     /// Decodes and dispatches one wire string. Shared by both transports
     /// (MCSession data and Bluetooth writes); safe to call from any thread.
-    private func handleIncoming(_ commandString: String, from deviceName: String, keepaliveReply: @escaping () -> Void) {
+    private func handleIncoming(_ commandString: String, from deviceName: String, reply: @escaping (String) -> Void) {
         // Pointer messages arrive at up to 60Hz while the pointer button is
         // held, so they skip the per-command logging below.
         if let pointer = PointerMessage(wireString: commandString) {
             DispatchQueue.main.async {
-                self.onPointerReceived?(pointer)
+                self.onPointerReceived?(pointer) { reply(PointerMessage.snapped) }
             }
             return
         }
@@ -397,7 +392,7 @@ extension MacConnectionManager: MCSessionDelegate {
 
         // Keepalives are link-health probes, not user actions: reply and stop.
         if command == .keepalive {
-            keepaliveReply()
+            reply(RemoteCommand.keepaliveAck.rawValue)
             return
         }
         if command == .keepaliveAck { return }

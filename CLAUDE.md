@@ -3,9 +3,9 @@
 ## Project Overview
 
 Deck has two phone remotes, two desktop receivers and an Apple Watch companion.
-- Mac App (`Deck` v2.3.0): Menu bar app that receives commands and sends keystrokes to presentation software
-- iPhone App (`Deck` v2.3.0): Arc remote with slide, pointer, scroll, keyboard and timer controls
-- Apple Watch App (`DeckWatch` v2.3.0): Companion watch app with tap, double tap, wrist flick and Digital Crown controls
+- Mac App (`Deck` v2.3.1): Menu bar app that receives commands and sends keystrokes to presentation software
+- iPhone App (`Deck` v2.3.1): Arc remote with slide, pointer, scroll, keyboard and timer controls
+- Apple Watch App (`DeckWatch` v2.3.1): Companion watch app with tap, double tap, wrist flick and Digital Crown controls
 - Android App (`Deck`, `AndroidApp/`): Remote control, Kotlin + Jetpack Compose, Bluetooth LE only
 - Windows App (`Deck.exe`, `WindowsApp/`): Tray app receiver, Rust (`windows` crate), Bluetooth LE only
 
@@ -76,7 +76,7 @@ The notarized DMG is created at `./build/Deck-{version}.dmg`.
 Create GitHub release and update Homebrew tap:
 ```bash
 # Create the release (the asset MUST be named Deck-{version}.dmg to match the cask URL)
-gh release create v2.3.0 ./build/Deck-2.3.0.dmg --title 'Deck v2.3.0' --notes 'Release notes'
+gh release create v2.3.1 ./build/Deck-2.3.1.dmg --title 'Deck v2.3.1' --notes 'Release notes'
 
 # Refresh the deck cask in the shared douinc tap (auto-calculates SHA256)
 just update-tap
