@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.edit
+import com.dou.deck.protocol.SnapStrength
 import com.dou.deck.protocol.StripKey
 
 /** Which hand holds the phone. The arcs pivot around that thumb. */
