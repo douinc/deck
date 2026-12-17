@@ -30,6 +30,7 @@ import com.dou.deck.Handedness
 import com.dou.deck.HapticStrength
 import com.dou.deck.PointerMode
 import com.dou.deck.billing.SubscriptionStatus
+import com.dou.deck.protocol.SnapStrength
 import com.dou.deck.protocol.StripKey
 import com.dou.deck.timer.TimerConfig
 import com.dou.deck.ui.theme.DeckColors
@@ -60,7 +61,7 @@ fun SettingsScreen(onDone: () -> Unit, onKeyboardBar: () -> Unit, onSubscription
             "Hold the pointer button and aim the phone to move the cursor. Tap it to click."
         else
             "Hold the pointer button and slide your thumb across the screen to move the cursor, like a trackpad. Tap it to click.") +
-            " Spotlight dims the computer's screen around the cursor while you hold. Snap to Buttons pulls the cursor onto nearby buttons and links; keep moving to pull away." +
+            " Spotlight dims the computer's screen around the cursor while you hold. Snap to Buttons pulls the cursor onto nearby buttons and links; keep moving to pull away. A stronger snap reaches farther and holds longer." +
             (if (prefs.pointerMode == PointerMode.AIM && !app.hasGyroscope) " This phone has no gyroscope, so Aim can't move the cursor: use Trackpad." else "")
         SettingsSection("Pointer", pointerFooter) {
             Box(Modifier.padding(12.dp)) {
@@ -70,6 +71,12 @@ fun SettingsScreen(onDone: () -> Unit, onKeyboardBar: () -> Unit, onSubscription
             ToggleRow("Spotlight", prefs.pointerSpotlight) { prefs.pointerSpotlight = it }
             SettingsDivider()
             ToggleRow("Snap to Buttons", prefs.pointerSnap) { prefs.pointerSnap = it }
+            if (prefs.pointerSnap) {
+                SettingsRow { Text("Snap Strength", color = Color.White, fontSize = 17.sp) }
+                Box(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp)) {
+                    SegmentedControl(SnapStrength.entries, prefs.snapStrength, { it.label }, { prefs.snapStrength = it })
+                }
+            }
             SettingsDivider()
             SliderRow(prefs.pointerSensitivity.toFloat(), 0.4f..2.5f, "Slow", "Fast") { prefs.pointerSensitivity = it.toDouble() }
         }

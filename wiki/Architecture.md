@@ -182,6 +182,7 @@ The current remote only sends `next`, `previous` and `keepalive`. `start`, `end`
 | `ptr:sc:<dx>,<dy>` | Scroll so the content under the cursor moves by this many points, y growing downward | `.reliable` |
 | `ptr:spot:1` / `ptr:spot:0` | Spotlight on / off | `.reliable` |
 | `ptr:snap:1` / `ptr:snap:0` | Snap to Buttons on / off, sent as each hold begins | `.reliable` |
+| `ptr:pull:<light\|medium\|strong>` | Snap strength, sent just before `ptr:snap:1` | `.reliable` |
 
 A Mac build that predates the pointer fails to decode these as a `RemoteCommand` and drops them, so a new iPhone build still works with an old Mac, minus the pointer.
 
@@ -267,7 +268,7 @@ Aim (the default) turns the phone into an air mouse:
 - Rates are smoothed, passed through a small deadzone to hide tremor, and scaled by `1800 × sensitivity` points per radian.
 - With Spotlight on, `spot:1` is re-sent twice a second as a heartbeat.
 
-Either mode sends `ptr:snap:1` or `ptr:snap:0` when tracking begins, from the Snap to Buttons setting. The desktop receiver handles snapping and sends `ptr:snapped` for haptic feedback.
+Either mode sends `ptr:snap:1` or `ptr:snap:0` when tracking begins, from the Snap to Buttons setting, preceded by `ptr:pull:<level>` from Snap Strength when snapping is on. The desktop receiver handles snapping and sends `ptr:snapped` for haptic feedback.
 
 Trackpad follows the thumb instead:
 
@@ -357,7 +358,7 @@ Key and mouse events are posted to `.cghidEventTap` from a `.hidSystemState` sou
 
 ### Snap to Buttons
 
-With snapping on, `PointerService` adds the iPhone's deltas to a free position rather than to the cursor, and draws the cursor at `PointerSnapService.pull(freePosition)`. The pull is a pure function of the free position: full strength on an element, fading to nothing 28 points outside it. The free position keeps travelling while the cursor is held, so enough motion always carries it off, and nothing jumps. An element up to 28 points across holds the cursor at its centre; a bigger one only keeps it 14 points off its edges. The free position restarts from the cursor at each hold and after a second without moves.
+With snapping on, `PointerService` adds the iPhone's deltas to a free position rather than to the cursor, and draws the cursor at `PointerSnapService.pull(freePosition)`. The pull is a pure function of the free position: full strength on an element, fading to nothing 28 points outside it. The free position keeps travelling while the cursor is held, so enough motion always carries it off, and nothing jumps. An element up to 28 points across holds the cursor at its centre; a bigger one only keeps it 14 points off its edges. The free position restarts from the cursor at each hold and after a second without moves. These distances are for Medium Snap Strength: Light scales the radius and the inset by 0.6, Strong by 1.6 (`PointerSnapService.setStrength`).
 
 Targets come from the frontmost app's focused window and menu bar, read with `AXUIElementCopyMultipleAttributeValues` on a background queue: buttons, links, checkboxes, radio buttons, pop-up buttons, menu items and text fields that are enabled and on screen. While a menu-bar menu is open, its items are the only targets. A scan runs at most every 0.4 s while the cursor moves, straight after a click or scroll, and stops after 0.4 s or 4000 elements. Targets older than 2 s are ignored. `AXManualAccessibility` is set on each app once so Electron apps build their tree.
 

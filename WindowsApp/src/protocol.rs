@@ -76,6 +76,28 @@ pub enum PointerMessage {
     Spotlight(bool),
     /// Enable or disable magnetic attraction for this hold.
     Snap(bool),
+    /// How hard the attraction pulls; sent just before `Snap(true)`.
+    SnapStrength(SnapStrength),
+}
+
+/// `ptr:pull:<light|medium|strong>`. Mirrors `SnapStrength` in Swift.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum SnapStrength {
+    Light,
+    #[default]
+    Medium,
+    Strong,
+}
+
+impl SnapStrength {
+    /// Multiplies the pull radius and hold area. Medium is the 2.3 tuning.
+    pub fn reach(self) -> f64 {
+        match self {
+            SnapStrength::Light => 0.6,
+            SnapStrength::Medium => 1.0,
+            SnapStrength::Strong => 1.6,
+        }
+    }
 }
 
 /// Accessor for one modifier flag, paired with its wire mark.
@@ -239,6 +261,9 @@ fn parse_pointer(body: &str) -> Option<PointerMessage> {
         "spot:0" => return Some(PointerMessage::Spotlight(false)),
         "snap:1" => return Some(PointerMessage::Snap(true)),
         "snap:0" => return Some(PointerMessage::Snap(false)),
+        "pull:light" => return Some(PointerMessage::SnapStrength(SnapStrength::Light)),
+        "pull:medium" => return Some(PointerMessage::SnapStrength(SnapStrength::Medium)),
+        "pull:strong" => return Some(PointerMessage::SnapStrength(SnapStrength::Strong)),
         _ => {}
     }
     let (is_scroll, pair) = match body.strip_prefix("sc:") {
@@ -375,6 +400,9 @@ mod tests {
         assert_eq!(ptr("ptr:spot:0"), Some(PointerMessage::Spotlight(false)));
         assert_eq!(ptr("ptr:snap:1"), Some(PointerMessage::Snap(true)));
         assert_eq!(ptr("ptr:snap:0"), Some(PointerMessage::Snap(false)));
+        assert_eq!(ptr("ptr:pull:light"), Some(PointerMessage::SnapStrength(SnapStrength::Light)));
+        assert_eq!(ptr("ptr:pull:medium"), Some(PointerMessage::SnapStrength(SnapStrength::Medium)));
+        assert_eq!(ptr("ptr:pull:strong"), Some(PointerMessage::SnapStrength(SnapStrength::Strong)));
         for bad in [
             "ptr:m:1",
             "ptr:m:1,2,3",
@@ -386,6 +414,8 @@ mod tests {
             "ptr:m:1,0;",
             "ptr:sc:",
             "ptr:spot:2",
+            "ptr:pull:",
+            "ptr:pull:max",
             "ptr:m:3,5;",
         ] {
             assert_eq!(ptr(bad), None, "{bad:?}");

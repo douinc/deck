@@ -84,7 +84,9 @@ final class Haptics {
         HapticStrength.stored(kind == .snap ? HapticStrength.snapKey : HapticStrength.controlsKey)
     }
 
-    /// Medium is what Deck played before the settings existed
+    /// Medium is what Deck played before the settings existed, except the
+    /// snap tap: its old Medium (a selection tick) was too faint to notice
+    /// mid-gesture, so it is now Light and every level above it is firmer.
     private func effect(for kind: Kind, strength: HapticStrength) -> Effect? {
         switch (kind, strength) {
         case (_, .off): return nil
@@ -109,9 +111,9 @@ final class Haptics {
         case (.tick, .medium): return .selection
         case (.tick, .strong): return .impact(.light, 1)
 
-        case (.snap, .light): return .impact(.light, 0.4)
-        case (.snap, .medium): return .selection
-        case (.snap, .strong): return .impact(.rigid, 1)
+        case (.snap, .light): return .selection
+        case (.snap, .medium): return .impact(.rigid, 0.8)
+        case (.snap, .strong): return .impact(.heavy, 1)
         }
     }
 }

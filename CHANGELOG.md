@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- On iPhone and Android, choose Snap Strength (Light, Medium or Strong) under Settings → Pointer. A stronger snap reaches buttons from farther away and holds the cursor longer. Mac and Windows receivers need this release; older receivers keep Medium.
+- The snap haptic is firmer at every level. The old Medium tick is now Light, Medium is a crisp tap and Strong is a heavy tap.
+
 ## v2.3.2
 
 - On iPhone and Android, choose separate haptic strengths for controls and snapping under Settings → Haptics. Both default to Medium. Timer alerts keep their existing settings.

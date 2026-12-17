@@ -14,6 +14,7 @@ import androidx.compose.runtime.setValue
 import com.dou.deck.PointerMode
 import com.dou.deck.Prefs
 import com.dou.deck.protocol.PointerMessage
+import com.dou.deck.protocol.SnapStrength
 import com.dou.deck.timer.Haptics
 import kotlin.math.abs
 import kotlin.math.hypot
@@ -51,6 +52,7 @@ class PointerController(context: Context, private val prefs: Prefs, private val 
     private var tracking = false
     private var spotlight = false
     private var snap = false
+    private var snapStrength = SnapStrength.MEDIUM
     private var lastSpotlightPing = 0L
     private var gain = BASE_GAIN
     private var mode = PointerMode.AIM
@@ -80,6 +82,7 @@ class PointerController(context: Context, private val prefs: Prefs, private val 
         gain = BASE_GAIN * sensitivity
         spotlight = prefs.pointerSpotlight
         snap = prefs.pointerSnap
+        snapStrength = prefs.snapStrength
         mode = prefs.pointerMode
         lastTx = 0f
         lastTy = 0f
@@ -121,7 +124,9 @@ class PointerController(context: Context, private val prefs: Prefs, private val 
         lastSpotlightPing = SystemClock.uptimeMillis()
         haptics.soft()
         // Every hold says which it wants, so turning the setting off reaches
-        // the receiver too, and one that just reconnected learns it.
+        // the receiver too, and one that just reconnected learns it. The
+        // strength goes first; older receivers ignore it and keep Medium.
+        if (snap) send?.invoke(PointerMessage.Strength(snapStrength))
         send?.invoke(PointerMessage.Snap(snap))
         if (spotlight) send?.invoke(PointerMessage.Spotlight(true))
     }

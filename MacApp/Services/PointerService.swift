@@ -60,6 +60,8 @@ final class PointerService {
             // Sent at the start of every hold: the pull starts from the cursor
             snapService.setEnabled(on)
             stopSnap()
+        case .snapStrength(let strength):
+            snapService.setStrength(strength)
         case .spotlight:
             break
         }

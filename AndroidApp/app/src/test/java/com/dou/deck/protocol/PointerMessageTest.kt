@@ -44,12 +44,16 @@ class PointerMessageTest {
         assertEquals("ptr:spot:0", PointerMessage.Spotlight(false).wireString)
         assertEquals("ptr:snap:1", PointerMessage.Snap(true).wireString)
         assertEquals("ptr:snap:0", PointerMessage.Snap(false).wireString)
+        assertEquals("ptr:pull:light", PointerMessage.Strength(SnapStrength.LIGHT).wireString)
+        assertEquals("ptr:pull:strong", PointerMessage.Strength(SnapStrength.STRONG).wireString)
+        assertEquals(null, PointerMessage.parse("ptr:pull:max"))
     }
 
     @Test fun roundTrips() {
         val messages = listOf(
             PointerMessage.Move(3.5, -1.0), PointerMessage.Scroll(0.0, 12.5), PointerMessage.Click,
-            PointerMessage.Spotlight(true), PointerMessage.Snap(false)
+            PointerMessage.Spotlight(true), PointerMessage.Snap(false),
+            PointerMessage.Strength(SnapStrength.MEDIUM)
         )
         for (message in messages) assertEquals(message, PointerMessage.parse(message.wireString))
     }

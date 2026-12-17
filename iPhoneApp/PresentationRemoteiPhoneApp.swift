@@ -689,6 +689,7 @@ struct RemoteSettingsView: View {
     @AppStorage(PointerController.sensitivityKey) private var pointerSensitivity = 1.0
     @AppStorage(PointerController.spotlightKey) private var pointerSpotlight = true
     @AppStorage(PointerController.snapKey) private var pointerSnap = true
+    @AppStorage(SnapStrength.storageKey) private var snapStrength: SnapStrength = .medium
     @AppStorage(PointerMode.storageKey) private var pointerMode: PointerMode = .aim
     @AppStorage(ArcRemoteView.nextClicksKey) private var nextClicks = false
     @AppStorage(HapticStrength.controlsKey) private var controlHaptics: HapticStrength = .medium
@@ -731,6 +732,13 @@ struct RemoteSettingsView: View {
                     .pickerStyle(.segmented)
                     Toggle("Spotlight", isOn: $pointerSpotlight)
                     Toggle("Snap to Buttons", isOn: $pointerSnap)
+                    if pointerSnap {
+                        Picker("Snap Strength", selection: $snapStrength) {
+                            ForEach(SnapStrength.allCases) { strength in
+                                Text(strength.label).tag(strength)
+                            }
+                        }
+                    }
                     Slider(value: $pointerSensitivity, in: 0.4...2.5) {
                         Text("Pointer Speed")
                     } minimumValueLabel: {
@@ -742,8 +750,8 @@ struct RemoteSettingsView: View {
                     Text("Pointer")
                 } footer: {
                     Text(pointerMode == .aim
-                         ? "Hold the pointer button and aim the phone to move the cursor. Tap it to click. Spotlight dims the screen around the cursor while you hold. Snap to Buttons pulls the cursor onto nearby buttons and links. Keep moving to pull away."
-                         : "Hold the pointer button and slide your thumb across the screen to move the cursor, like a trackpad. Tap it to click. Spotlight dims the screen around the cursor while you hold. Snap to Buttons pulls the cursor onto nearby buttons and links. Keep moving to pull away.")
+                         ? "Hold the pointer button and aim the phone to move the cursor. Tap it to click. Spotlight dims the screen around the cursor while you hold. Snap to Buttons pulls the cursor onto nearby buttons and links. Keep moving to pull away. A stronger snap reaches farther and holds longer."
+                         : "Hold the pointer button and slide your thumb across the screen to move the cursor, like a trackpad. Tap it to click. Spotlight dims the screen around the cursor while you hold. Snap to Buttons pulls the cursor onto nearby buttons and links. Keep moving to pull away. A stronger snap reaches farther and holds longer.")
                 }
 
                 // Haptic strength

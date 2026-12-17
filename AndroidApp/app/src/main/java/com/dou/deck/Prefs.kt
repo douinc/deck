@@ -56,6 +56,7 @@ class Prefs(context: Context) {
     var pointerSensitivity by stored(prefs.getFloat("pointerSensitivity", 1f).toDouble()) { prefs.edit { putFloat("pointerSensitivity", it.toFloat()) } }
     var pointerSpotlight by stored(prefs.getBoolean("pointerSpotlight", true)) { prefs.edit { putBoolean("pointerSpotlight", it) } }
     var pointerSnap by stored(prefs.getBoolean("pointerSnap", true)) { prefs.edit { putBoolean("pointerSnap", it) } }
+    var snapStrength by stored(SnapStrength.from(prefs.getString(SnapStrength.STORAGE_KEY, null))) { prefs.edit { putString(SnapStrength.STORAGE_KEY, it.raw) } }
     var hapticStrength by stored(HapticStrength.from(prefs.getString("hapticStrength", null))) { prefs.edit { putString("hapticStrength", it.raw) } }
     var snapHapticStrength by stored(HapticStrength.from(prefs.getString("pointerSnapHapticStrength", null))) { prefs.edit { putString("pointerSnapHapticStrength", it.raw) } }
     var stripKeys by stored(prefs.getString(StripKey.STORAGE_KEY, null) ?: StripKey.DEFAULT_STORED) { prefs.edit { putString(StripKey.STORAGE_KEY, it) } }

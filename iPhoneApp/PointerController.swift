@@ -53,6 +53,7 @@ final class PointerController: ObservableObject {
     private var tracking = false
     private var spotlight = false
     private var snap = false
+    private var snapStrength: SnapStrength = .medium
     private var framesSinceSpotlightPing = 0
     private var gain: Double = 1800
     private var mode: PointerMode = .aim
@@ -81,6 +82,7 @@ final class PointerController: ObservableObject {
         // Both on unless the user turned them off
         spotlight = defaults.object(forKey: Self.spotlightKey) as? Bool ?? true
         snap = defaults.object(forKey: Self.snapKey) as? Bool ?? true
+        snapStrength = SnapStrength(rawValue: defaults.string(forKey: SnapStrength.storageKey) ?? "") ?? .medium
         mode = PointerMode(rawValue: defaults.string(forKey: PointerMode.storageKey) ?? "") ?? .aim
         lastTranslation = .zero
         lastDragTime = nil
@@ -132,7 +134,9 @@ final class PointerController: ObservableObject {
         framesSinceSpotlightPing = 0
         haptics.play(.engage)
         // Every hold says which it wants, so turning the setting off reaches
-        // the Mac too, and a Mac that just reconnected learns it.
+        // the Mac too, and a Mac that just reconnected learns it. The strength
+        // goes first; older receivers ignore it and keep Medium.
+        if snap { send?(.snapStrength(snapStrength)) }
         send?(.snap(snap))
         if spotlight { send?(.spotlight(true)) }
     }
