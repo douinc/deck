@@ -102,7 +102,7 @@ Use Deck 2.3 or later on Mac or 2.3.2 or later on Windows.
 
 ### The cursor sticks where I don't want it
 
-Keep moving and it comes free. To point freely at text or a slide, turn off **Snap to Buttons**.
+Keep moving and it comes free. Set **Snap Strength** to Light for a gentler pull, or turn off **Snap to Buttons** to point freely at text or a slide.
 
 ## Keyboard
 

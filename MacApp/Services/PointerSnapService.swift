@@ -12,8 +12,9 @@ final class PointerSnapService {
     static let shared = PointerSnapService()
 
     // MARK: - Tuning
-    private let pullRadius: CGFloat = 28          // Points outside an element where the pull starts
-    private let coreInset: CGFloat = 14           // Inside a big element the cursor is free this far from its edges
+    // At Medium strength; the remote's Snap Strength scales both
+    private let basePullRadius: CGFloat = 28      // Points outside an element where the pull starts
+    private let baseCoreInset: CGFloat = 14       // Inside a big element the cursor is free this far from its edges
     private let minimumSide: CGFloat = 4          // Smaller frames are separators and artifacts
     private let refreshInterval: TimeInterval = 0.4
     private let staleAfter: TimeInterval = 2.0    // Targets older than this are not trusted
@@ -39,6 +40,7 @@ final class PointerSnapService {
     // MARK: - State
     private let lock = NSLock()
     private var enabled = false
+    private var reach: CGFloat = 1
     private var targets: [CGRect] = []
     private var targetsDate = Date.distantPast
     private var lastScanStart = Date.distantPast
@@ -67,6 +69,14 @@ final class PointerSnapService {
         if on { refreshIfNeeded() }
     }
 
+    /// How hard to pull, from the remote's Snap Strength. Remotes older than
+    /// that setting never send it, so the last value (Medium at launch) stays.
+    func setStrength(_ strength: SnapStrength) {
+        lock.lock()
+        reach = CGFloat(strength.reach)
+        lock.unlock()
+    }
+
     /// The window under the cursor probably changed (a click, a scroll), so
     /// the next move rescans without waiting. The old targets stay until then:
     /// dropping them would let the cursor spring off the element it is on.
@@ -83,6 +93,8 @@ final class PointerSnapService {
         lock.lock()
         let fresh = Date().timeIntervalSince(targetsDate) < staleAfter
         let rects = fresh ? targets : []
+        let pullRadius = basePullRadius * reach
+        let coreInset = baseCoreInset * reach
         lock.unlock()
 
         var best: CGRect?

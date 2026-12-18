@@ -46,9 +46,20 @@ enum PointerMessage: Equatable {
     case scroll(dx: Double, dy: Double) // Move the content under the cursor; y grows downward
     case spotlight(Bool)                // Dim the Mac's screen around the cursor
     case snap(Bool)                     // Pull the cursor toward nearby clickable elements
+    case snapStrength(SnapStrength)     // How hard the snap pulls, sent before snap(true)
 
-    var wireString: String { ... }      // "ptr:m:4.2,-1.0", "ptr:click", "ptr:sc:0.0,-24.0", "ptr:spot:1", "ptr:snap:1"
+    var wireString: String { ... }      // "ptr:m:4.2,-1.0", "ptr:click", "ptr:sc:0.0,-24.0", "ptr:spot:1", "ptr:snap:1", "ptr:pull:strong"
     init?(wireString: String)
+}
+```
+
+### SnapStrength
+
+```swift
+enum SnapStrength: String, CaseIterable {
+    case light, medium, strong
+    static let storageKey = "pointerSnapStrength"
+    var reach: Double { ... }           // 0.6, 1.0, 1.6: scales the receiver's pull radius and hold area
 }
 ```
 
@@ -397,6 +408,7 @@ final class PointerSnapService {
     static let shared: PointerSnapService
     var isEnabled: Bool { get }
     func setEnabled(_ on: Bool)
+    func setStrength(_ strength: SnapStrength)
     func invalidate()                        // Rescan on the next move
     func pull(_ point: CGPoint) -> CGPoint   // Where to draw the cursor for a free position
 }
@@ -527,8 +539,9 @@ class ExtendedSessionManager: NSObject, ObservableObject, WKExtendedRuntimeSessi
 | `pointerSensitivity` | Double | 0.4 to 2.5, default 1.0 |
 | `pointerSpotlight` | Bool | Spotlight while the pointer is held |
 | `pointerSnap` | Bool | Snap to Buttons |
+| `pointerSnapStrength` | String | Snap strength: `light`, `medium` (default) or `strong` |
 | `hapticStrength` | String | Control haptics: `off`, `light`, `medium` (default) or `strong` |
-| `pointerSnapHapticStrength` | String | Snap haptic, same values |
+| `pointerSnapHapticStrength` | String | Snap haptic, same values. Each level is one step firmer than the control haptic's (Light is a selection tick) |
 | `pointerMode` | String | `aim` (default) or `trackpad` |
 | `arcHiddenButtons` | [String] | Buttons hidden in Arrange mode |
 | `DeckCachedPeerIDData`, `DeckCachedPeerIDName` | Data, String | Persistent `MCPeerID` |

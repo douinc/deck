@@ -12,9 +12,10 @@ struct Pull {
     strength: f64,
 }
 
-fn pull((x, y): Pixel, scale: f64, targets: &[Rect]) -> Pull {
+/// `scale` is the display's DPI scale; `reach` is the remote's snap strength.
+fn pull((x, y): Pixel, scale: f64, reach: f64, targets: &[Rect]) -> Pull {
     let (x, y) = (x as f64, y as f64);
-    let radius = 28.0 * scale;
+    let radius = 28.0 * scale * reach;
     let mut best = (radius * radius, f64::INFINITY);
     let mut result = Pull::default();
     for &r in targets {
@@ -31,7 +32,7 @@ fn pull((x, y): Pixel, scale: f64, targets: &[Rect]) -> Pull {
             continue;
         }
         best = (distance2, w * h);
-        let inset = 14.0 * scale;
+        let inset = 14.0 * scale * reach;
         let (ix, iy) = (inset.min(w / 2.0), inset.min(h / 2.0));
         let u = 1.0 - distance2.sqrt() / radius;
         let strength = u * u * (3.0 - 2.0 * u);
@@ -52,12 +53,18 @@ pub struct Motion {
     last_tap: Option<Instant>,
     strength: f64,
     pub intensity: f64,
+    /// Snap strength multiplier (`SnapStrength::reach`); 1 is Medium.
+    pub reach: f64,
 }
 
 impl Motion {
     pub fn new(start: Pixel) -> Self {
         let p = (start.0 as f64, start.1 as f64);
-        Self { free: start, position: p, destination: p, engaged: None, last_tap: None, strength: 0.0, intensity: 0.0 }
+        Self { free: start, position: p, destination: p, engaged: None, last_tap: None, strength: 0.0, intensity: 0.0, reach: 1.0 }
+    }
+
+    pub fn with_reach(self, reach: f64) -> Self {
+        Self { reach, ..self }
     }
 
     pub fn pixel(&self) -> Pixel {
@@ -66,7 +73,7 @@ impl Motion {
 
     /// Returns true once on a strong pull, with hysteresis around the edge.
     pub fn update(&mut self, free: Pixel, scale: f64, targets: &[Rect], now: Instant) -> bool {
-        let p = pull(free, scale, targets);
+        let p = pull(free, scale, self.reach, targets);
         let magnitude = p.offset.0.hypot(p.offset.1);
         self.strength = if magnitude > 0.0 { p.strength } else { 0.0 };
         self.destination = (free.0 as f64 + p.offset.0, free.1 as f64 + p.offset.1);
@@ -106,10 +113,20 @@ mod tests {
     #[test]
     fn nested_button_wins_and_wide_fields_remain_aimable() {
         let field = Rect { left: -100, top: -20, right: 100, bottom: 30 };
-        assert_eq!(pull((4, 10), 1., &[field, BUTTON]).offset, (6., 0.));
-        assert_eq!(pull((40, 10), 1., &[field]).offset, (0., 0.));
-        assert_eq!(pull((-29, 10), 1., &[BUTTON]).offset, (0., 0.));
-        assert!(pull((-29, 10), 2., &[BUTTON]).offset.0 > 0.);
+        assert_eq!(pull((4, 10), 1., 1., &[field, BUTTON]).offset, (6., 0.));
+        assert_eq!(pull((40, 10), 1., 1., &[field]).offset, (0., 0.));
+        assert_eq!(pull((-29, 10), 1., 1., &[BUTTON]).offset, (0., 0.));
+        assert!(pull((-29, 10), 2., 1., &[BUTTON]).offset.0 > 0.);
+    }
+
+    #[test]
+    fn strength_scales_reach() {
+        // 20 px outside: Medium (28 px) pulls, Light (~17 px) doesn't
+        assert!(pull((-20, 10), 1., 1., &[BUTTON]).offset.0 > 0.);
+        assert_eq!(pull((-20, 10), 1., 0.6, &[BUTTON]).offset, (0., 0.));
+        // 35 px outside: only Strong (~45 px) reaches
+        assert_eq!(pull((-35, 10), 1., 1., &[BUTTON]).offset, (0., 0.));
+        assert!(pull((-35, 10), 1., 1.6, &[BUTTON]).offset.0 > 0.);
     }
 
     #[test]

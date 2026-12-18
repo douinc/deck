@@ -2,6 +2,16 @@ package com.dou.deck.protocol
 
 import java.util.Locale
 
+/** How hard Snap to Buttons pulls. Mirrors `SnapStrength` in Swift. */
+enum class SnapStrength(val raw: String, val label: String) {
+    LIGHT("light", "Light"), MEDIUM("medium", "Medium"), STRONG("strong", "Strong");
+
+    companion object {
+        const val STORAGE_KEY = "pointerSnapStrength"
+        fun from(raw: String?): SnapStrength = entries.firstOrNull { it.raw == raw } ?: MEDIUM
+    }
+}
+
 /**
  * `ptr:` messages. Mirrors `PointerMessage` in Swift.
  * Numbers always use `.` as the decimal separator (Locale.ROOT).
@@ -17,6 +27,8 @@ sealed class PointerMessage {
     data class Spotlight(val on: Boolean) : PointerMessage()
     /** Pull the cursor toward nearby clickable elements; sent as each hold begins. */
     data class Snap(val on: Boolean) : PointerMessage()
+    /** How hard the snap pulls; sent just before `Snap(true)`. Older receivers ignore it. */
+    data class Strength(val strength: SnapStrength) : PointerMessage()
 
     val wireString: String
         get() = when (this) {
@@ -25,6 +37,7 @@ sealed class PointerMessage {
             is Scroll -> "${PREFIX}sc:${format1(dx)},${format1(dy)}"
             is Spotlight -> "${PREFIX}spot:${if (on) 1 else 0}"
             is Snap -> "${PREFIX}snap:${if (on) 1 else 0}"
+            is Strength -> "${PREFIX}pull:${strength.raw}"
         }
 
     /**
@@ -61,6 +74,9 @@ sealed class PointerMessage {
                 "spot:0" -> return Spotlight(false)
                 "snap:1" -> return Snap(true)
                 "snap:0" -> return Snap(false)
+            }
+            if (body.startsWith("pull:")) {
+                return SnapStrength.entries.firstOrNull { it.raw == body.substring(5) }?.let(::Strength)
             }
             val isScroll = body.startsWith("sc:")
             if (!isScroll && !body.startsWith("m:")) return null

@@ -35,7 +35,7 @@ use super::targets::Targets;
 use super::{lock, Shared};
 use crate::keymap::{self, plan_text, Stroke, TypePiece, WinMods};
 use crate::motion::{self, Accumulator, Rect};
-use crate::protocol::{KeyboardMessage, Message, PointerMessage, SlideCommand, MAX_DELETE};
+use crate::protocol::{KeyboardMessage, Message, PointerMessage, SlideCommand, SnapStrength, MAX_DELETE};
 use crate::snap::{Motion, Pixel};
 
 /// Key hold for commands and shortcuts.
@@ -72,6 +72,8 @@ struct Animation {
 struct Worker {
     feedback: Feedback,
     owner: Option<String>,
+    /// From the remote's Snap Strength; older remotes never send it.
+    snap_strength: SnapStrength,
     targets: Targets,
     animation: Option<Animation>,
     shared: Arc<Shared>,
@@ -86,6 +88,7 @@ impl Worker {
         Worker {
             feedback,
             owner: None,
+            snap_strength: SnapStrength::default(),
             targets: Targets::new(),
             animation: None,
             shared,
@@ -173,6 +176,7 @@ impl Worker {
                     self.targets.refresh();
                 }
             }
+            PointerMessage::SnapStrength(strength) => self.snap_strength = strength,
             PointerMessage::Spotlight(_) => {}
         }
     }
@@ -198,8 +202,9 @@ impl Worker {
         }
         self.targets.refresh();
         let now = Instant::now();
+        let reach = self.snap_strength.reach();
         let a = self.animation.get_or_insert_with(|| Animation {
-            motion: Motion::new(here),
+            motion: Motion::new(here).with_reach(reach),
             last_pixel: here,
             halo_visible: false,
             last_move: now,

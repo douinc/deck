@@ -26,6 +26,34 @@ enum RemoteCommand: String, Codable {
     }
 }
 
+// MARK: - Snap strength
+/// How hard Snap to Buttons pulls the cursor (Settings → Pointer). Scales the
+/// distance at which a button starts to pull and how firmly the cursor is held.
+enum SnapStrength: String, CaseIterable, Identifiable {
+    case light, medium, strong
+
+    static let storageKey = "pointerSnapStrength"
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .light: return "Light"
+        case .medium: return "Medium"
+        case .strong: return "Strong"
+        }
+    }
+
+    /// Multiplies the receiver's pull radius and hold area. Medium is the 2.3 tuning.
+    var reach: Double {
+        switch self {
+        case .light: return 0.6
+        case .medium: return 1.0
+        case .strong: return 1.6
+        }
+    }
+}
+
 // MARK: - Pointer messages sent from iPhone to Mac
 // Sent over the same MCSession data channel as RemoteCommand, as "ptr:"-prefixed
 // strings. Older Mac builds fail to decode them as a RemoteCommand and drop them,
@@ -39,6 +67,7 @@ enum PointerMessage: Equatable {
     case scroll(dx: Double, dy: Double) // Move the content under the cursor by this many points (y grows downward)
     case spotlight(Bool)                // Dim the Mac's screen around the cursor; re-sent as a heartbeat while on
     case snap(Bool)                     // Pull the cursor toward nearby clickable elements; sent as each hold begins
+    case snapStrength(SnapStrength)     // How hard the snap pulls; sent just before snap(true)
 
     private static let prefix = "ptr:"
 
@@ -54,6 +83,8 @@ enum PointerMessage: Equatable {
             return "\(Self.prefix)spot:\(on ? 1 : 0)"
         case .snap(let on):
             return "\(Self.prefix)snap:\(on ? 1 : 0)"
+        case .snapStrength(let strength):
+            return "\(Self.prefix)pull:\(strength.rawValue)"
         }
     }
 
@@ -70,6 +101,11 @@ enum PointerMessage: Equatable {
         }
         if body == "snap:1" || body == "snap:0" {
             self = .snap(body == "snap:1")
+            return
+        }
+        if body.hasPrefix("pull:") {
+            guard let strength = SnapStrength(rawValue: String(body.dropFirst(5))) else { return nil }
+            self = .snapStrength(strength)
             return
         }
         let isScroll = body.hasPrefix("sc:")

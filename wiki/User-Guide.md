@@ -73,7 +73,7 @@ The pointer has two modes, chosen under Settings → Pointer.
 - **Trackpad**: **hold** the pointer button and slide your thumb across the screen. The cursor follows your thumb; a quick swipe carries it further than a slow one. The phone can stay still, which suits a lectern or a table.
 - **Tap** the pointer button to left-click where the cursor is.
 - **Spotlight** (Settings → Pointer) dims the screen around the cursor while you hold the button. It covers every display and lifts when you let go.
-- **Snap to Buttons** (Settings → Pointer) gently pulls the cursor toward nearby buttons and links in the active window. Keep moving to pull away. Snapping is on by default and requires Deck 2.3 or later on Mac or 2.3.2 or later on Windows. With Mac 2.3.1 or Windows 2.3.2 and later, a ring tightens around the cursor as it approaches a control. iPhone and Android remotes running 2.3.1 or later give a light tap when the cursor snaps into place. With phone app version 2.3.2 or later, adjust that tap or turn it off under Settings → Haptics.
+- **Snap to Buttons** (Settings → Pointer) gently pulls the cursor toward nearby buttons and links in the active window. Keep moving to pull away. Snapping is on by default and requires Deck 2.3 or later on Mac or 2.3.2 or later on Windows. With Mac 2.3.1 or Windows 2.3.2 and later, a ring tightens around the cursor as it approaches a control. iPhone and Android remotes running 2.3.1 or later give a light tap when the cursor snaps into place. With phone app version 2.3.2 or later, adjust that tap or turn it off under Settings → Haptics. If the tap is hard to feel, choose Strong. Choose **Snap Strength** (Light, Medium or Strong) under Snap to Buttons: a stronger snap reaches buttons from farther away and holds the cursor longer. Receivers older than the setting always use Medium.
 - **Pointer Speed** (Settings → Pointer) makes the cursor travel less or more for the same movement.
 
 The pointer needs Deck 2.0 or later on the Mac.
@@ -119,6 +119,7 @@ Your layout is saved and mirrors itself when you switch holding hand. Arranging 
 | **Pointer Mode** | Aim moves the cursor by pointing the phone; Trackpad moves it by sliding your thumb |
 | **Spotlight** | Dim the screen around the cursor while the pointer button is held |
 | **Snap to Buttons** | Pull the cursor onto nearby buttons and links on supported receivers |
+| **Snap Strength** | Light, Medium or Strong: how far away buttons start to pull the cursor and how firmly they hold it |
 | **Pointer Speed** | Cursor travel per movement |
 | **Haptics → Controls** | Off, Light, Medium or Strong: how hard buttons, keys and the pointer tap back. Timer buzzes are not affected. |
 | **Haptics → Snap to Buttons** | Off, Light, Medium or Strong: the tap when the cursor snaps onto a button. On Android, how different the levels feel depends on the phone. |

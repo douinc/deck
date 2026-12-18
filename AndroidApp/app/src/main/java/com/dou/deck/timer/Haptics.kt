@@ -97,11 +97,15 @@ class Haptics(context: Context, private val prefs: Prefs) {
         HapticStrength.STRONG -> predefined(EFFECT_CLICK, 20, 0.6f)
     }
 
-    /** The receiver's cursor snapped onto a button (Snap to Buttons). */
+    /**
+     * The receiver's cursor snapped onto a button (Snap to Buttons). The old
+     * Medium tick was too faint to notice mid-gesture, so it is now Light and
+     * each level above it is firmer.
+     */
     fun snap(strength: HapticStrength = prefs.snapHapticStrength) = when (strength) {
         HapticStrength.OFF -> Unit
-        HapticStrength.LIGHT -> faint(5, 0.15f)
-        HapticStrength.MEDIUM -> predefined(EFFECT_TICK, 8, 0.3f)
+        HapticStrength.LIGHT -> predefined(EFFECT_TICK, 8, 0.3f)
+        HapticStrength.MEDIUM -> predefined(EFFECT_CLICK, 20, 0.6f)
         HapticStrength.STRONG -> predefined(EFFECT_HEAVY_CLICK, 25, 0.9f)
     }
 
