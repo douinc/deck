@@ -303,6 +303,30 @@ h1.display { font-size: clamp(4.4rem, 11.2vw, 10.25rem); }
 .term code { font-family: inherit; }
 .steps code { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
 
+/* ── What's new: one row per release, newest first (mirrors CHANGELOG.md) ─ */
+.news { padding-block: clamp(72px, 9vw, 128px); }
+.releases { margin: clamp(36px, 5vw, 64px) 0 0; padding: 0; list-style: none; border-bottom: 2px solid var(--line); }
+.releases > li {
+  display: grid;
+  grid-template-columns: clamp(130px, 17vw, 240px) minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 16px clamp(24px, 4vw, 56px);
+  align-items: start;
+  padding-block: clamp(26px, 3.2vw, 40px);
+  border-top: 2px solid var(--line);
+}
+.releases .ver { margin: 0; font-size: clamp(3rem, 6.2vw, 5.5rem); line-height: 0.82; font-weight: 800; font-stretch: 62%; }
+.releases > li:first-child .ver { color: var(--mint); }
+.releases h3 { margin: 0; font-size: clamp(1.75rem, 3vw, 2.5rem); line-height: 1; font-weight: 800; font-stretch: 68%; word-spacing: 0.06em; }
+.releases .tag {
+  display: inline-block; margin-top: 14px; padding: 5px 12px;
+  border-radius: 999px; background: var(--mint); color: #000;
+  font-size: 0.8125rem; font-weight: 700;
+}
+.releases ul { margin: 0; padding-left: 1.15em; }
+.releases ul li { opacity: 0.8; }
+.releases ul li + li { margin-top: 10px; }
+.news .note a { font-weight: 650; }
+
 /* ── Close ────────────────────────────────────────────────────────────── */
 .icon {
   --w: clamp(150px, 17vw, 230px);
@@ -334,6 +358,8 @@ footer p { margin: 0; opacity: 0.6; }
   .steps > li { grid-template-columns: 52px minmax(0, 1fr); }
   .steps > li::before { font-size: 3.5rem; }
   .steps .do { grid-column: 1 / -1; }
+  .releases > li { grid-template-columns: minmax(0, 1fr); }
+  .releases .ver { font-size: 3.5rem; }
   .term pre { padding: 18px 18px 18px 18px; font-size: 0.875rem; }
   .term .btn { position: static; margin: 0 0 14px 18px; }
 }
@@ -363,6 +389,7 @@ footer p { margin: 0; opacity: 0.6; }
     <a class="brand" href="/"><img src="public/web/logo.webp" alt="" width="42" height="42">Deck</a>
     <nav aria-label="Main">
       <a class="wide" href="#demo">Watch demo</a>
+      <a class="wide" href="#updates">What’s new</a>
       <a href="/support">Support</a>
       <a class="btn small" href="#setup">Get Deck</a>
     </nav>
@@ -554,6 +581,73 @@ brew install --cask deck</code></pre>
   </div>
 </section>
 
+<section class="field night" id="updates" aria-labelledby="updates-h">
+  <div class="wrap news">
+    <h2 class="display" id="updates-h">What’s<br>new.</h2>
+    <p class="lead">Deck keeps getting better between talks. Here is what each release added.</p>
+    <ol class="releases" reversed>
+      <li>
+        <p class="ver"><span class="sr-only">Version </span>2.3.3</p>
+        <div>
+          <h3>Snap Strength</h3>
+          <span class="tag">Latest</span>
+        </div>
+        <ul>
+          <li>Choose how hard buttons pull the pointer: Light, Medium or Strong, under Settings → Pointer on iPhone and Android.</li>
+          <li>A stronger snap reaches buttons from farther away and holds the cursor longer.</li>
+          <li>The snap tap is firmer at every level, so you can feel it land without looking down.</li>
+          <li>Update Deck on your Mac or Windows PC too. Older receivers keep Medium.</li>
+        </ul>
+      </li>
+      <li>
+        <p class="ver"><span class="sr-only">Version </span>2.3.2</p>
+        <div>
+          <h3>Snap to Buttons on Windows</h3>
+        </div>
+        <ul>
+          <li>On Windows, the cursor now glides toward nearby controls and a ring tightens around it as it gets close.</li>
+          <li>Set separate haptic strengths for controls and for snapping under Settings → Haptics.</li>
+          <li>Android keeps looking for your computer when Bluetooth setup stalls.</li>
+        </ul>
+      </li>
+      <li>
+        <p class="ver"><span class="sr-only">Version </span>2.3.1</p>
+        <div>
+          <h3>Android and Windows</h3>
+        </div>
+        <ul>
+          <li>A new Android remote and a Windows receiver. Either phone controls either computer over Bluetooth.</li>
+          <li>Your phone taps lightly when the pointer snaps to a control.</li>
+          <li>The Mac pointer eases toward controls, with a ring that tightens as the pull grows.</li>
+        </ul>
+      </li>
+      <li>
+        <p class="ver"><span class="sr-only">Version </span>2.3.0</p>
+        <div>
+          <h3>Your own keyboard bar</h3>
+        </div>
+        <ul>
+          <li>Pick the keys in the bar above the keyboard and put them in your order.</li>
+          <li>Combine ⌃ ⌥ ⇧ ⌘ for any shortcut, and use the new navigation keys.</li>
+          <li>Snap to Buttons helps the pointer reach small targets on Mac.</li>
+        </ul>
+      </li>
+      <li>
+        <p class="ver"><span class="sr-only">Version </span>2.2.0</p>
+        <div>
+          <h3>Type from your phone</h3>
+        </div>
+        <ul>
+          <li>Type on your computer with your phone’s keyboard.</li>
+          <li>Trackpad mode: slide your thumb to move the pointer.</li>
+          <li>Hold and slide to scroll, and hide the buttons you don’t use.</li>
+        </ul>
+      </li>
+    </ol>
+    <p class="note">Older releases are in the <a href="https://github.com/douinc/deck/blob/main/CHANGELOG.md">full changelog</a>.</p>
+  </div>
+</section>
+
 <section class="field mint" data-rings="i-close" data-ring-center aria-labelledby="close-h">
   <div class="wrap split">
     <div>
@@ -576,6 +670,7 @@ brew install --cask deck</code></pre>
   <div class="wrap">
     <nav aria-label="Footer">
       <a href="/support">Support</a>
+      <a href="#updates">What’s new</a>
       <a href="PRIVACY_POLICY.html">Privacy</a>
       <a href="TERMS_OF_SERVICE.html">Terms</a>
       <a href="https://github.com/douinc/deck">GitHub</a>

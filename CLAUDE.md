@@ -3,9 +3,9 @@
 ## Project Overview
 
 Deck has two phone remotes, two desktop receivers and an Apple Watch companion.
-- Mac App (`Deck` v2.3.2): Menu bar app that receives commands and sends keystrokes to presentation software
-- iPhone App (`Deck` v2.3.2): Arc remote with slide, pointer, scroll, keyboard and timer controls
-- Apple Watch App (`DeckWatch` v2.3.2): Companion watch app with tap, double tap, wrist flick and Digital Crown controls
+- Mac App (`Deck` v2.3.3): Menu bar app that receives commands and sends keystrokes to presentation software
+- iPhone App (`Deck` v2.3.3): Arc remote with slide, pointer, scroll, keyboard and timer controls
+- Apple Watch App (`DeckWatch` v2.3.3): Companion watch app with tap, double tap, wrist flick and Digital Crown controls
 - Android App (`Deck`, `AndroidApp/`): Remote control, Kotlin + Jetpack Compose, Bluetooth LE only
 - Windows App (`Deck.exe`, `WindowsApp/`): Tray app receiver, Rust (`windows` crate), Bluetooth LE only
 
@@ -50,6 +50,8 @@ Reference @justfile and `wiki/Building.md` for platform-specific commands.
 
 ## Distribution
 
+For each release, move the `CHANGELOG.md` entries under a `## v{version}` heading and add a matching row at the top of the What's new section (`#updates`) in `index.html`, the landing page.
+
 ### Android and Windows
 
 The Android workflow produces an AAB for Google Play. The Windows workflow attaches the x64 executable to GitHub releases on `v*` tag pushes. See `.github/workflows/android-app.yml` and `.github/workflows/windows-app.yml`.
@@ -76,7 +78,7 @@ The notarized DMG is created at `./build/Deck-{version}.dmg`.
 Create GitHub release and update Homebrew tap:
 ```bash
 # Create the release (the asset MUST be named Deck-{version}.dmg to match the cask URL)
-gh release create v2.3.2 ./build/Deck-2.3.2.dmg --title 'Deck v2.3.2' --notes 'Release notes'
+gh release create v2.3.3 ./build/Deck-2.3.3.dmg --title 'Deck v2.3.3' --notes 'Release notes'
 
 # Refresh the deck cask in the shared douinc tap (auto-calculates SHA256)
 just update-tap

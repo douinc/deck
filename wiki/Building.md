@@ -97,7 +97,7 @@ just notary-log             # Notarization history
 The asset must be named `Deck-{version}.dmg` to match the cask URL.
 
 ```bash
-gh release create v2.3.2 ./build/Deck-2.3.2.dmg --title 'Deck v2.3.2' --notes 'Release notes'
+gh release create v2.3.3 ./build/Deck-2.3.3.dmg --title 'Deck v2.3.3' --notes 'Release notes'
 just update-tap
 ```
 
