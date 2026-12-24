@@ -146,8 +146,15 @@ Choose a phone and a receiver. Run the recipes from the repository root with [ju
 | iPhone and Apple Watch | `iPhoneApp/`, `WatchApp/`, `LiveActivityWidget/` | Run `just generate`, then select your device and scheme in Xcode. |
 | Android | `AndroidApp/` | With JDK 21 and Android SDK 36, run `just build-android` and `just test-android`. |
 | Windows | `WindowsApp/` | In `WindowsApp/`, run `cargo test --locked`. On Windows with Rust and MSVC, run `cargo build --release --locked`. |
+| USB receiver | `UsbReceiver/` | For a Seeed XIAO nRF52840. Run `just setup-usb` once, then `just flash-usb`. |
 
-The [wire protocol](wiki/Protocol.md) connects the Swift (`Shared/`), Kotlin and Rust implementations. Current store screenshots and promo renderers live in [marketing/remote-keyboard](marketing/remote-keyboard/).
+### Make a USB receiver
+
+<img src="UsbReceiver/case/preview.png" width="560" alt="The Deck USB receiver in its printed case, closed and open">
+
+A small Bluetooth board that plugs into a computer as a keyboard and mouse, so nothing is installed there. The firmware and the 3D-printable case are open source: see [USB Receiver](wiki/USB-Receiver.md) for the parts, printing and assembly.
+
+The [wire protocol](wiki/Protocol.md) connects the Swift (`Shared/`), Kotlin, Rust and C++ implementations. Current store screenshots and promo renderers live in [marketing/remote-keyboard](marketing/remote-keyboard/).
 
 [Getting started](https://github.com/douinc/deck/wiki/Getting-Started) · [Architecture](https://github.com/douinc/deck/wiki/Architecture) · [API reference](https://github.com/douinc/deck/wiki/API-Reference) · [Building and distribution](https://github.com/douinc/deck/wiki/Building)
 

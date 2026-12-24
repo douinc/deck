@@ -16,6 +16,7 @@
 - In Aim mode the cursor starts moving as soon as you turn the phone, and follows it more closely.
 - In Trackpad mode the cursor starts after a shorter slide of the thumb.
 - Deck USB keeps a faster, steadier Bluetooth connection to the phone.
+- Deck USB has an open-source 3D-printable case. Files and instructions are in the [wiki](https://github.com/douinc/deck/wiki/USB-Receiver#case).
 - The glowing edge shown while scrolling is locked follows the shape of the phone's screen.
 
 ## v2.3.3

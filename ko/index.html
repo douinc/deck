@@ -306,6 +306,31 @@ h1.display { font-size: clamp(4.4rem, 11.2vw, 10.25rem); }
 /* ── Apple Watch ──────────────────────────────────────────────────────── */
 .watch-wrap { width:min(100%, 520px); height:auto; }
 
+/* ── USB receiver: the case in 3D (public/web/deck-case.js) ───────────── */
+.case.split { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+.links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: clamp(24px, 3vw, 36px); }
+.btn.ghost { background: none; color: var(--ink); }
+.case-screen { position: relative; aspect-ratio: 43 / 36; }
+.case-screen > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.case-screen img { object-fit: contain; border-radius: 24px; }
+.case-screen canvas { cursor: grab; touch-action: pan-y; border-radius: 24px; }
+.case-screen canvas:active { cursor: grabbing; }
+.case-screen svg { pointer-events: none; overflow: visible; }
+.case-screen path { fill: none; stroke: currentColor; stroke-width: 1.25; stroke-linecap: round; }
+.case-screen text {
+  fill: currentColor; stroke: var(--field); stroke-width: 7; paint-order: stroke; stroke-linejoin: round;
+  font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; text-anchor: middle; dominant-baseline: central;
+}
+#case-view:not(.live) :is(canvas, svg, .case-controls) { visibility: hidden; }
+#case-view.live img { visibility: hidden; }
+.case-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 28px; margin-top: 18px; }
+.case-controls .sliders { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 28px; }
+.case-controls label { display: flex; align-items: center; gap: 12px; font-weight: 700; }
+.case-controls input { width: clamp(90px, 10vw, 130px); height: 32px; margin: 0; accent-color: #000; cursor: pointer; }
+.case-controls .seg { display: inline-flex; padding: 4px; border: 2px solid #000; border-radius: 999px; }
+.case-controls button { padding: 9px clamp(9px, 2.6vw, 16px); border: 0; border-radius: 999px; background: none; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+.case-controls button[aria-pressed="true"] { background: #000; color: var(--field); }
+
 /* ── Set up ───────────────────────────────────────────────────────────── */
 .setup { padding-block: clamp(72px, 9vw, 128px); }
 .steps { margin: clamp(36px, 5vw, 64px) 0 0; padding: 0; list-style: none; counter-reset: step; border-bottom: 2px solid #000; }
@@ -387,7 +412,7 @@ footer .langs [aria-current] { font-weight: 700; }
 
 /* ── Small screens: headline on top, device below, like the store panels ─ */
 @media (max-width: 860px) {
-  .split, .hero .split, .film-head { grid-template-columns: minmax(0, 1fr); }
+  .split, .hero .split, .case.split, .film-head { grid-template-columns: minmax(0, 1fr); }
   .stage { justify-content: center; }
   .phone { --w: min(70vw, 300px); }
   .stage > .phone { margin-left: 12%; }
@@ -587,6 +612,40 @@ footer .langs [aria-current] { font-weight: 700; }
   </div>
 </section>
 
+<section class="field mint" id="receiver" aria-labelledby="receiver-h">
+  <div class="wrap split case">
+    <div>
+      <h2 class="display" id="receiver-h">나만의<br>수신기.</h2>
+      <p class="lead">Seeed XIAO nRF52840 보드에 Deck 오픈 소스 펌웨어를 올려 Mac이나 Windows PC에 꽂으세요. USB 키보드와 마우스로 작동하므로 컴퓨터에 아무것도 설치하지 않아도 돼요.</p>
+      <p class="note">케이스의 첫 버전이며 아직 시험 출력은 하지 않았어요. 치수 단위는 mm예요.</p>
+      <div class="links">
+        <a class="btn" href="https://github.com/douinc/deck/tree/main/UsbReceiver/case">케이스 파일 받기</a>
+        <a class="btn ghost" href="https://github.com/douinc/deck/wiki/USB-Receiver">제작 가이드 보기</a>
+      </div>
+    </div>
+    <div id="case-view">
+      <div class="case-screen">
+        <img src="/public/web/deck-case.webp" width="1400" height="800" loading="lazy" alt="출력한 케이스에 넣은 Deck USB 수신기. 닫힌 모습과 열린 모습.">
+        <canvas tabindex="0" role="img" aria-label="수신기 케이스의 3D 보기. 드래그하거나 화살표 키로 돌릴 수 있어요."></canvas>
+        <svg aria-hidden="true"></svg>
+      </div>
+      <div class="case-controls">
+        <div class="seg" role="group" aria-label="보기">
+          <button type="button" data-view="iso">3D</button>
+          <button type="button" data-view="top">위</button>
+          <button type="button" data-view="front">앞</button>
+          <button type="button" data-view="side">옆</button>
+          <button type="button" data-view="bottom">아래</button>
+        </div>
+        <div class="sliders">
+          <label>열기 <input type="range" name="open" min="0" max="100" value="0"></label>
+          <label>단면 <input type="range" name="cut" min="0" max="100" value="0"></label>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="field paper" id="setup" aria-labelledby="setup-h">
   <div class="wrap setup">
     <h2 class="display" id="setup-h">두 번 설치하고<br>바로 발표.</h2>
@@ -739,6 +798,7 @@ brew install --cask deck</code></pre>
   </div>
 </footer>
 
+<script src="/public/web/deck-case.js"></script>
 <script>
 // Thumb arcs, extended out of the phone and across each field.
 // Geometry mirrors ArcLayout in iPhoneApp/ArcRemoteView.swift (and

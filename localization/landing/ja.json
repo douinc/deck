@@ -99,5 +99,20 @@
   "Footer": "フッター",
   "Privacy": "プライバシー",
   "Terms": "利用規約",
-  "© 2026 DOU Inc. MIT licensed.": "© 2026 DOU Inc. MITライセンス。"
+  "© 2026 DOU Inc. MIT licensed.": "© 2026 DOU Inc. MITライセンス。",
+  "Print your<br>own receiver.": "自作できる<br>レシーバー。",
+  "Put Deck’s open-source firmware on a Seeed XIAO nRF52840 board and plug it into your Mac or Windows PC. It works as a USB keyboard and mouse, with nothing to install on the computer.": "Seeed XIAO nRF52840ボードにDeckのオープンソースファームウェアを書き込み、MacやWindows PCに挿すだけ。USBキーボードとマウスとして動くので、パソコンへのインストールは不要です。",
+  "This is the first version of the case, and it hasn’t been test-printed yet. Sizes are in millimeters.": "ケースは最初のバージョンで、試し刷りはまだ行っていません。寸法の単位はmmです。",
+  "Get the case files": "ケースのファイルを入手",
+  "Read the build guide": "作り方を見る",
+  "The Deck USB receiver in its printed case, closed and open.": "プリントしたケースに入ったDeck USBレシーバー。閉じた状態と開いた状態。",
+  "3D view of the receiver’s case. Drag or use the arrow keys to turn it.": "レシーバーのケースの3Dビュー。ドラッグまたは矢印キーで回転できます。",
+  "View": "表示",
+  "3D": "3D",
+  "Top": "上",
+  "Front": "前",
+  "Side": "横",
+  "Open": "開く",
+  "Cut": "断面",
+  "Bottom": "底"
 }

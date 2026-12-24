@@ -425,6 +425,13 @@ flash-usb: build-usb
     {{ usb_tools }}/bin/adafruit-nrfutil dfu serial -pkg build/usb-receiver/UsbReceiver.ino.zip \
         -p "$port" -b 115200 --singlebank --touch 1200
 
+# Rebuild the USB receiver's printed case (STLs, 3MF, landing page model) from UsbReceiver/case/build.py.
+# The preview image needs Blender and is skipped without it.
+case-usb:
+    uv run --script UsbReceiver/case/build.py
+    uv run --script UsbReceiver/case/web.py
+    if command -v blender >/dev/null; then blender -b --factory-startup -P UsbReceiver/case/render.py >/dev/null; fi
+
 # Show the USB receiver's status output
 monitor-usb:
     #!/usr/bin/env bash

@@ -99,5 +99,20 @@
   "Footer": "Pied de page",
   "Privacy": "Confidentialité",
   "Terms": "Conditions",
-  "© 2026 DOU Inc. MIT licensed.": "© 2026 DOU Inc. Sous licence MIT."
+  "© 2026 DOU Inc. MIT licensed.": "© 2026 DOU Inc. Sous licence MIT.",
+  "Print your<br>own receiver.": "Imprimez votre<br>récepteur.",
+  "Put Deck’s open-source firmware on a Seeed XIAO nRF52840 board and plug it into your Mac or Windows PC. It works as a USB keyboard and mouse, with nothing to install on the computer.": "Installez le firmware open source de Deck sur une carte Seeed XIAO nRF52840 et branchez-la sur votre Mac ou PC Windows. Elle fonctionne comme un clavier et une souris USB, sans rien installer sur l’ordinateur.",
+  "This is the first version of the case, and it hasn’t been test-printed yet. Sizes are in millimeters.": "C’est la première version du boîtier, et aucune impression d’essai n’a encore été faite. Les dimensions sont en millimètres.",
+  "Get the case files": "Obtenir les fichiers",
+  "Read the build guide": "Lire le guide de montage",
+  "The Deck USB receiver in its printed case, closed and open.": "Le récepteur USB Deck dans son boîtier imprimé, fermé et ouvert.",
+  "3D view of the receiver’s case. Drag or use the arrow keys to turn it.": "Vue 3D du boîtier du récepteur. Faites glisser ou utilisez les touches fléchées pour le tourner.",
+  "View": "Vue",
+  "3D": "3D",
+  "Top": "Dessus",
+  "Front": "Avant",
+  "Side": "Côté",
+  "Open": "Ouvrir",
+  "Cut": "Couper",
+  "Bottom": "Dessous"
 }

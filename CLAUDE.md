@@ -8,7 +8,7 @@ Deck has two phone remotes, two desktop receivers and an Apple Watch companion.
 - Apple Watch App (`DeckWatch` v2.3.3): Companion watch app with tap, double tap, wrist flick and Digital Crown controls
 - Android App (`Deck`, `AndroidApp/`): Remote control, Kotlin + Jetpack Compose, Bluetooth LE only
 - Windows App (`Deck.exe`, `WindowsApp/`): Tray app receiver, Rust (`windows` crate), Bluetooth LE only
-- USB Receiver (`UsbReceiver/`): Seeed XIAO nRF52840 firmware (Arduino, C++), a Bluetooth LE receiver that acts as a USB keyboard and mouse. See `wiki/USB-Receiver.md`
+- USB Receiver (`UsbReceiver/`): Seeed XIAO nRF52840 firmware (Arduino, C++), a Bluetooth LE receiver that acts as a USB keyboard and mouse, with an open-source printed case in `UsbReceiver/case/` (`just case-usb` rebuilds it, and the landing page's 3D model `public/web/deck-case.json`, from `build.py`; never edit the STLs, 3MF or JSON by hand). See `wiki/USB-Receiver.md`
 
 Any remote (iPhone, Android) works with any receiver (Mac, Windows): they share one wire protocol, specified in `wiki/Protocol.md`. Change the protocol there and in `Shared/RemoteCommand.swift` together, and keep the Kotlin (`AndroidApp/app/src/main/java/com/dou/deck/protocol/`), Rust (`WindowsApp/src/protocol.rs`, `keymap.rs`) and C++ (`UsbReceiver/protocol.h`, `keymap.h`) ports in step.
 

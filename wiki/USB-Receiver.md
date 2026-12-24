@@ -2,6 +2,33 @@
 
 `UsbReceiver/` is firmware that turns a Seeed XIAO nRF52840 (or Sense) into a Deck receiver. The board plugs into a computer as a standard USB keyboard and mouse, so nothing is installed there and no Accessibility permission is needed. The phone connects to it over Bluetooth LE like any other receiver ([[Protocol]]) and lists it as `Deck USB XXXX`.
 
+The firmware and the [case](#case) are open source under the repository's [MIT license](https://github.com/douinc/deck/blob/main/LICENSE).
+
+![The Deck USB receiver case, closed and open](https://raw.githubusercontent.com/douinc/deck/main/UsbReceiver/case/preview.png)
+
+## What you need
+
+| Part | Notes |
+|---|---|
+| Seeed Studio XIAO nRF52840 or XIAO nRF52840 Sense | Without pin headers, or it won't fit the case. The Sense's microphone and motion sensor are not used. The larger Plus boards don't fit |
+| USB-C data cable | To the computer. Power-only cables light the red LED |
+| Printed case | Two snap-together parts, about 6 cm³ of plastic. No screws or glue |
+
+No soldering, battery or other parts.
+
+## The board
+
+| | |
+|---|---|
+| Chip | Nordic nRF52840: Bluetooth LE radio and USB device in one |
+| Size | 20.96 × 17.78 mm, plus 1.53 mm of USB-C connector |
+| USB | HID keyboard and mouse, plus a serial port for `just monitor-usb` and flashing |
+| Power | 5 V from USB |
+| Status LED | RGB, right of the connector with the connector pointing up. Active low |
+| Reset button | Left of the connector. Press twice quickly for the bootloader |
+
+Seeed publishes the design files: [KiCad project](https://files.seeedstudio.com/wiki/XIAO-BLE/Seeed-Studio-XIAO-nRF52840V1.1-KiCad-Project-260105.zip), [STEP model](https://files.seeedstudio.com/wiki/XIAO-BLE/seeed-studio-xiao-nrf52840-3d-model.zip), and [board documentation](https://wiki.seeedstudio.com/XIAO_BLE/). Those are Seeed's work under Seeed's terms, and this repository doesn't include them.
+
 ## Build and flash
 
 Needs `arduino-cli`, `uv` and `just` on an Apple silicon Mac.
@@ -13,13 +40,46 @@ just flash-usb      # build and flash the connected board
 just monitor-usb    # detected host, Bluetooth connections and their interval, queue
 ```
 
-If flashing can't reach the board, double-tap its reset button and run `just flash-usb` again.
+If flashing can't reach the board, double-tap its reset button (a paperclip reaches it through the hole in the case) and run `just flash-usb` again.
 
 | LED | Meaning |
 |---|---|
 | Blue, blinking | Waiting for a phone |
 | Green | Phone connected |
 | Red | No computer recognised it (charger, or a power-only cable) |
+
+## Case
+
+`UsbReceiver/case/` holds the case, shaped like the Deck logo: three fanned cards, each lower than the one in front. The front card holds the board, the back card has a triangular hole for a keyring or carabiner up to 7 mm thick, and the DOU mark is underneath. It measures 42.86 × 37.11 × 7.96 mm closed. It is an original design, drawn from Seeed's board files.
+
+> Not test-printed yet. The build script checks the fit against a model of the board, and the parts slice without supports, but print one and try it before making a batch.
+
+| File | Contents |
+|---|---|
+| `deck-case.3mf` | Both parts, with the card borders and the DOU mark as separate parts for a second color |
+| `deck-case-base.stl`, `deck-case-lid.stl` | The two parts, with 0.4 mm recesses for the borders and the mark |
+| `deck-case-lid-border.stl`, `deck-case-base-borders.stl`, `deck-case-base-dou.stl` | The colored parts alone, filling those recesses |
+| `build.py` | The source. Dimensions are constants at the top |
+| `dou-lettermark.svg` | The DOU mark `build.py` puts on the underside |
+| `render.py` | Makes `preview.png` with Blender |
+| `web.py` | Makes `public/web/deck-case.json`, the model in the [3D view](https://deck.dou.so/#receiver) on the website (`public/web/deck-case.js`) |
+
+**Print.** 0.4 mm nozzle, 0.2 mm layers, no supports, in the orientation of the files (outside faces down). PETG suits the clips better than PLA. Use white or another light color: the status LED shines through a 0.4 mm window in the lid. For two colors, open the 3MF and give `Card borders`, `DOU mark` and `Lid border` a blue filament. The printer then changes filament on the bottom layers of both parts and on the top layers of the two rear cards. For one color, print the two STLs; the borders and the mark become grooves. Use a plastic without carbon or metal, which blocks Bluetooth.
+
+**Assemble.** Flash and test the board first. Lay it in the base, components up and connector in the opening, then press the lid on until both sides click. The reset hole goes over the reset button. To open it, lift the lid with a fingernail or a small flat screwdriver in the slot at the back, above the middle card.
+
+**Change it.** Edit `build.py` and run `just case-usb` (needs `uv`). It stops if the board no longer fits, the clips don't catch or a border runs into a hole.
+
+| If | Change |
+|---|---|
+| The lid is too tight or too loose | `FIT` |
+| The clips don't hold, or are too hard to open | `BUMP` |
+| The board rattles or doesn't drop in | `GAP`, `CLIP_DOWN` |
+| Your cable's plug doesn't reach | `WALL` |
+| You want another fan of cards, or none | `CARDS`, `CARD_W` |
+| You want softer or tighter curves where the cards meet | `BLEND` |
+| Your carabiner needs a bigger hole, or a stronger edge around it | `LOOP_MARGIN` |
+| You want your own mark underneath | `dou-lettermark.svg`, `DOU_W` |
 
 ## How it works
 
