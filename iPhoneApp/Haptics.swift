@@ -36,11 +36,11 @@ final class Haptics {
     static let shared = Haptics()
 
     enum Kind {
-        case key        // A key on the keyboard bar
+        case key        // A key on the keyboard bar, or a shortcut went out
         case engage     // The pointer or scroll hold took effect
         case command    // A slide command or click went out
         case click      // The pointer button was tapped
-        case tick       // A step while dragging (timer arc minutes)
+        case tick       // A step while dragging (timer arc minutes) or a repeating arrow key
         case snap       // The receiver's cursor snapped onto a button
     }
 
@@ -75,8 +75,12 @@ final class Haptics {
     func play(_ kind: Kind, strength: HapticStrength) {
         guard let effect = effect(for: kind, strength: strength) else { return }
         switch effect {
-        case .selection: selection.selectionChanged()
-        case .impact(let style, let intensity): impacts[style]?.impactOccurred(intensity: intensity)
+        case .selection:
+            selection.selectionChanged()
+            selection.prepare()     // Stay awake for the next one: keys come in runs
+        case .impact(let style, let intensity):
+            impacts[style]?.impactOccurred(intensity: intensity)
+            impacts[style]?.prepare()
         }
     }
 
@@ -84,16 +88,16 @@ final class Haptics {
         HapticStrength.stored(kind == .snap ? HapticStrength.snapKey : HapticStrength.controlsKey)
     }
 
-    /// Medium is what Deck played before the settings existed, except the
-    /// snap tap: its old Medium (a selection tick) was too faint to notice
-    /// mid-gesture, so it is now Light and every level above it is firmer.
+    /// Medium is what Deck played before the settings existed, except for
+    /// keys and the snap tap: their old Medium was too faint to notice, so it
+    /// is now Light and every level above it is firmer.
     private func effect(for kind: Kind, strength: HapticStrength) -> Effect? {
         switch (kind, strength) {
         case (_, .off): return nil
 
-        case (.key, .light): return .impact(.light, 0.5)
-        case (.key, .medium): return .impact(.light, 1)
-        case (.key, .strong): return .impact(.medium, 1)
+        case (.key, .light): return .impact(.light, 1)
+        case (.key, .medium): return .impact(.rigid, 0.8)
+        case (.key, .strong): return .impact(.heavy, 1)
 
         case (.engage, .light): return .impact(.soft, 0.5)
         case (.engage, .medium): return .impact(.soft, 1)

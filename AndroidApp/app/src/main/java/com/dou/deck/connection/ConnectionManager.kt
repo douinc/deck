@@ -18,6 +18,7 @@ import com.dou.deck.timer.Haptics
 import kotlin.math.min
 import kotlin.math.pow
 import kotlin.random.Random
+import com.dou.deck.protocol.ReceiverKind
 
 /**
  * Finds Deck receivers over Bluetooth LE, keeps one connection healthy, and
@@ -44,6 +45,8 @@ class ConnectionManager(context: Context, private val haptics: Haptics) {
     var isSearching by mutableStateOf(false); private set
     /** Receivers visible right now, by display name. */
     var availableReceivers by mutableStateOf<List<String>>(emptyList()); private set
+    /** What each receiver seen since launch runs on. */
+    var receiverKinds by mutableStateOf<Map<String, ReceiverKind>>(emptyMap()); private set
     var connectedName by mutableStateOf<String?>(null); private set
     /** The receiver a connection attempt is in flight to. */
     var connectingName by mutableStateOf<String?>(null); private set
@@ -106,7 +109,9 @@ class ConnectionManager(context: Context, private val haptics: Haptics) {
             log("Bluetooth: $state", Level.NETWORK)
         }
         bluetooth.onLog = { log(it, Level.NETWORK) }
-        bluetooth.onReceiversChanged = { names ->
+        bluetooth.onReceiversChanged = { receivers ->
+            val names = receivers.keys.toList()
+            receiverKinds = receiverKinds + receivers
             log("In range: ${if (names.isEmpty()) "none" else names.joinToString(", ")}", Level.NETWORK)
             availableReceivers = names
             reconnectIfVisible()

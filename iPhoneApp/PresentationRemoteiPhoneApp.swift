@@ -203,7 +203,7 @@ struct ConnectionView: View {
 
             ScrollView {
                 VStack(spacing: 28) {
-                    DevicePairIllustration(state: illustrationState)
+                    DevicePairIllustration(state: illustrationState, receiver: illustratedKind)
                         .padding(.top, 32)
 
                     VStack(spacing: 10) {
@@ -249,11 +249,20 @@ struct ConnectionView: View {
         }
     }
 
+    /// The receiver in question, or a Mac while there is none or a choice.
+    private var illustratedKind: ReceiverKind {
+        switch phase {
+        case .connecting(let name), .failed(let name): return connectionManager.kind(of: name)
+        case .found where connectionManager.availableMacs.count == 1: return connectionManager.availableMacs[0].kind
+        default: return .mac
+        }
+    }
+
     private var headline: LocalizedStringKey {
         switch phase {
-        case .denied: return "Deck can't look for your Mac"
-        case .searching: return "Looking for your Mac…"
-        case .found: return "Tap your Mac to connect"
+        case .denied: return "Deck can't look for devices"
+        case .searching: return "Looking for devices…"
+        case .found: return "Tap a device to connect"
         case .connecting(let name): return "Connecting to \(name)…"
         case .failed: return "Couldn't connect"
         }
@@ -266,9 +275,9 @@ struct ConnectionView: View {
         case .searching:
             return connectionManager.isSearchTakingLong
                 ? "This is taking longer than usual. Check these things:"
-                : "Make sure Deck is open on your Mac and both are on the same Wi-Fi."
+                : "Open Deck on your computer, or plug in a Deck USB receiver."
         case .found:
-            return "We found your Mac. Choose it below."
+            return "We found these devices nearby."
         case .connecting:
             return "This usually takes a few seconds."
         case .failed(let name):
@@ -298,7 +307,7 @@ struct ConnectionView: View {
         case .found:
             VStack(spacing: 12) {
                 ForEach(Array(connectionManager.availableMacs.enumerated()), id: \.element.displayName) { index, mac in
-                    MacRow(name: mac.displayName, viaBluetooth: !mac.onWiFi, isSuggested: index == 0) {
+                    MacRow(name: mac.displayName, kind: mac.kind, viaBluetooth: !mac.onWiFi, isSuggested: index == 0) {
                         connectionManager.connectTo(mac)
                     }
                 }
@@ -357,6 +366,7 @@ struct ConnectionView: View {
 /// One tappable Mac. The first one gets a gentle pulse so it's obvious what to tap.
 private struct MacRow: View {
     let name: String
+    let kind: ReceiverKind
     /// True when only Bluetooth can reach this Mac (no shared Wi-Fi).
     var viaBluetooth = false
     let isSuggested: Bool
@@ -366,8 +376,7 @@ private struct MacRow: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 14) {
-                Image(systemName: "macbook")
-                    .font(.title2)
+                ReceiverIcon(kind: kind, size: 32)
                     .frame(width: 36)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(name)
@@ -713,6 +722,8 @@ struct RemoteSettingsView: View {
         return Text(use)
             + Text(verbatim: " ")
             + Text("Spotlight dims the screen around the cursor while you hold. Snap to Buttons pulls the cursor onto nearby buttons and links. Keep moving to pull away. A stronger snap reaches farther and holds longer.")
+            + Text(verbatim: "\n\n")
+            + Text("With a Deck USB receiver, Spotlight, Snap to Buttons and the snap haptic don’t work.")
     }
 
     var body: some View {

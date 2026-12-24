@@ -59,6 +59,10 @@ import com.dou.deck.R
 import com.dou.deck.ui.theme.DeckBackground
 import com.dou.deck.ui.theme.DeckColors
 import com.dou.deck.ui.theme.glass
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.res.painterResource
+import com.dou.deck.protocol.ReceiverKind
 
 /** Where people get the free receiver app for their computer. */
 object DeckLinks {
@@ -154,9 +158,9 @@ fun ChecklistCard(items: List<ChecklistItem>, modifier: Modifier = Modifier) {
 enum class LinkState { IDLE, SEARCHING, CONNECTING, CONNECTED, FAILED }
 
 @Composable
-fun DevicePairIllustration(state: LinkState) {
+fun DevicePairIllustration(state: LinkState, receiver: ReceiverKind = ReceiverKind.MAC) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-        DeviceBadge(Icons.Filled.PhoneAndroid, highlighted = true)
+        DeviceBadge(rememberVectorPainter(Icons.Filled.PhoneAndroid), highlighted = true)
         Box(Modifier.width(56.dp), contentAlignment = Alignment.Center) {
             when (state) {
                 LinkState.IDLE -> Icon(Icons.Filled.MoreHoriz, null, tint = DeckColors.Tertiary, modifier = Modifier.size(36.dp))
@@ -174,12 +178,20 @@ fun DevicePairIllustration(state: LinkState) {
                 LinkState.FAILED -> Icon(Icons.Filled.Cancel, null, tint = DeckColors.Orange, modifier = Modifier.size(32.dp))
             }
         }
-        DeviceBadge(Icons.Filled.Laptop, highlighted = state == LinkState.CONNECTED || state == LinkState.CONNECTING)
+        DeviceBadge(receiverIcon(receiver), highlighted = state == LinkState.CONNECTED || state == LinkState.CONNECTING)
     }
 }
 
+/** The icon for one kind of receiver. */
 @Composable
-private fun DeviceBadge(icon: ImageVector, highlighted: Boolean) {
+fun receiverIcon(kind: ReceiverKind): Painter = when (kind) {
+    ReceiverKind.MAC -> rememberVectorPainter(Icons.Filled.Laptop)
+    ReceiverKind.WINDOWS -> painterResource(R.drawable.receiver_windows)
+    ReceiverKind.USB -> painterResource(R.drawable.receiver_usb)
+}
+
+@Composable
+private fun DeviceBadge(icon: Painter, highlighted: Boolean) {
     Box(
         Modifier
             .size(96.dp)

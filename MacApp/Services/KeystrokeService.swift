@@ -63,12 +63,12 @@ final class KeystrokeService {
             }
         case .key(let key, let modifiers):
             typingQueue.async {
-                self.sendKeyPress(keyCode: key.keyCode, flags: modifiers.eventFlags)
+                self.sendKeyPress(keyCode: key.keyCode, modifiers: modifiers)
             }
         case .shortcut(let character, let modifiers):
-            guard let keyCode = layoutService.keyCode(for: character) else { break }
+            guard let (keyCode, needsShift) = layoutService.key(for: character) else { break }
             typingQueue.async {
-                self.sendKeyPress(keyCode: keyCode, flags: modifiers.eventFlags)
+                self.sendKeyPress(keyCode: keyCode, modifiers: needsShift ? modifiers.union(.shift) : modifiers)
             }
         }
         return true
@@ -92,21 +92,48 @@ final class KeystrokeService {
     private static let typingHold: useconds_t = 3000 // 3ms, typing doesn't need the full 10
     private static let unicodeChunk = 20             // UTF-16 units one key event can carry
 
-    private func sendKeyPress(keyCode: UInt16, flags: CGEventFlags = [], hold: useconds_t = 10000) {
+    private func sendKeyPress(keyCode: UInt16, modifiers: KeyboardMessage.Modifiers = [], hold: useconds_t = 10000) {
         let source = CGEventSource(stateID: .hidSystemState)
 
-        // Key down event
-        let keyDown = CGEvent(keyboardEventSource: source, virtualKey: keyCode, keyDown: true)
-        keyDown?.flags = flags
-        keyDown?.post(tap: .cghidEventTap)
+        // Modifiers are pressed as keys of their own: the app switcher (⌘⇥)
+        // waits for ⌘ to be let go
+        let held = Self.modifierKeys.filter { modifiers.contains($0.modifier) }
+        var flags: CGEventFlags = []
+        for key in held {
+            flags.insert(key.flag)
+            post(key.keyCode, down: true, flags: flags, source: source)
+        }
+        defer {
+            for key in held.reversed() {
+                flags.remove(key.flag)
+                post(key.keyCode, down: false, flags: flags, source: source)
+            }
+        }
+        // System shortcuts such as ⌃← only match with the flags a real
+        // keyboard sets on these keys
+        let keyFlags = held.isEmpty ? [] : flags.union(Self.intrinsicFlags(of: keyCode))
 
-        // Small delay between key down and key up
+        post(keyCode, down: true, flags: keyFlags, source: source)
         usleep(hold)
+        post(keyCode, down: false, flags: keyFlags, source: source)
+    }
 
-        // Key up event
-        let keyUp = CGEvent(keyboardEventSource: source, virtualKey: keyCode, keyDown: false)
-        keyUp?.flags = flags
-        keyUp?.post(tap: .cghidEventTap)
+    private func post(_ keyCode: UInt16, down: Bool, flags: CGEventFlags, source: CGEventSource?) {
+        let event = CGEvent(keyboardEventSource: source, virtualKey: keyCode, keyDown: down)
+        event?.flags = flags
+        event?.post(tap: .cghidEventTap)
+    }
+
+    private static let modifierKeys: [(modifier: KeyboardMessage.Modifiers, keyCode: UInt16, flag: CGEventFlags)] = [
+        (.control, 59, .maskControl), (.option, 58, .maskAlternate), (.shift, 56, .maskShift), (.command, 55, .maskCommand)
+    ]
+
+    private static func intrinsicFlags(of keyCode: UInt16) -> CGEventFlags {
+        switch keyCode {
+        case 123...126: return [.maskSecondaryFn, .maskNumericPad]          // Arrows
+        case 115, 116, 117, 119, 121: return .maskSecondaryFn               // Home, Page Up, ⌦, End, Page Down
+        default: return []
+        }
     }
 
     /// Types text as Unicode, independent of the Mac's keyboard layout
@@ -168,16 +195,5 @@ final class KeystrokeService {
 
     func endPresentation() {
         sendCommand(.endPresentation)
-    }
-}
-
-private extension KeyboardMessage.Modifiers {
-    var eventFlags: CGEventFlags {
-        var flags: CGEventFlags = []
-        if contains(.control) { flags.insert(.maskControl) }
-        if contains(.option) { flags.insert(.maskAlternate) }
-        if contains(.shift) { flags.insert(.maskShift) }
-        if contains(.command) { flags.insert(.maskCommand) }
-        return flags
     }
 }

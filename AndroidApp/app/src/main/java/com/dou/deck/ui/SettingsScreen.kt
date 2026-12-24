@@ -110,7 +110,8 @@ fun SettingsScreen(onDone: () -> Unit, onCustomizeButtons: () -> Unit, onKeyboar
         else
             stringResource(R.string.pointer_footer_trackpad)) +
             " " + stringResource(R.string.spotlight_dims_the_computers_screen_around) +
-            (if (prefs.pointerMode == PointerMode.AIM && !app.hasGyroscope) " " + stringResource(R.string.this_phone_has_no_gyroscope_so) else "")
+            (if (prefs.pointerMode == PointerMode.AIM && !app.hasGyroscope) " " + stringResource(R.string.this_phone_has_no_gyroscope_so) else "") +
+            "\n\n" + stringResource(R.string.usb_receiver_limits)
         SettingsSection(stringResource(R.string.pointer), pointerFooter) {
             Box(Modifier.padding(12.dp)) {
                 SegmentedControl(PointerMode.entries, prefs.pointerMode, { stringResource(it.label) }, { prefs.pointerMode = it })

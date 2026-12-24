@@ -412,7 +412,7 @@ private fun ArrowGroup(keyboard: KeyboardController, hand: Handedness) {
 
 @Composable
 private fun DismissKey(keyboard: KeyboardController) {
-    BarKey(stringResource(R.string.hide_keyboard), onClick = { keyboard.close() }) {
+    BarKey(stringResource(R.string.hide_keyboard), onClick = { keyboard.dismiss() }) {
         Icon(Icons.Filled.KeyboardHide, null, tint = it, modifier = Modifier.size(20.dp))
     }
 }
@@ -479,7 +479,7 @@ private fun ArrowPad(keyboard: KeyboardController) {
             // Like a held key: a pause, then a steady run
             delay(400)
             while (true) {
-                keyboard.press(key, keepModifiers = true)
+                keyboard.press(key, keepModifiers = true, isRepeat = true)
                 delay(70)
             }
         }

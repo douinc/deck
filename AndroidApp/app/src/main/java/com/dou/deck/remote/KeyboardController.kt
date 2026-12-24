@@ -70,17 +70,23 @@ class KeyboardController(private val haptics: Haptics) {
         send?.invoke(KeyboardMessage.Session(false))
     }
 
+    /** The hide key on the keyboard bar. */
+    fun dismiss() {
+        haptics.key()
+        close()
+    }
+
     // MARK: - Keys
 
     /**
      * A key from the bar above the keyboard. The arrow pad keeps the armed
      * modifiers while held, so ⇧ can select a run of text.
      */
-    fun press(key: KeyboardMessage.Key, keepModifiers: Boolean = false) {
+    fun press(key: KeyboardMessage.Key, keepModifiers: Boolean = false, isRepeat: Boolean = false) {
         send?.invoke(KeyboardMessage.KeyPress(key, armed))
         if (!keepModifiers) armed = emptySet()
         resetDraft()
-        haptics.light()
+        if (isRepeat) haptics.selection() else haptics.key()
     }
 
     fun toggle(modifier: Modifier) {
@@ -88,7 +94,7 @@ class KeyboardController(private val haptics: Haptics) {
         // Start clean so the next character arrives on its own rather than
         // merged into a syllable that is still composing.
         if (armed.isNotEmpty()) resetDraft()
-        haptics.light()
+        haptics.key()
     }
 
     fun releaseModifiers() {
@@ -111,7 +117,7 @@ class KeyboardController(private val haptics: Haptics) {
         isComposing = !isComposing
         armed = emptySet()
         resetDraft()
-        haptics.light()
+        haptics.key()
     }
 
     /** Types the message on the receiver in one go. With nothing written, it is Return. */
@@ -123,7 +129,7 @@ class KeyboardController(private val haptics: Haptics) {
             send?.invoke(KeyboardMessage.Edit(0, message.text))
             message = TextFieldValue("")
         }
-        haptics.light()
+        haptics.key()
     }
 
     /** The message box changed. With modifiers armed, one typed character is a shortcut. */
@@ -189,6 +195,7 @@ class KeyboardController(private val haptics: Haptics) {
 
     private fun sendShortcut(character: String) {
         send?.invoke(KeyboardMessage.Shortcut(ShortcutKeys.latinKey(character), armed))
+        haptics.key()
         armed = emptySet()
         resetDraft()
     }
@@ -198,6 +205,7 @@ class KeyboardController(private val haptics: Haptics) {
         if (!isActive) return
         if (armed.isNotEmpty()) {
             send?.invoke(KeyboardMessage.KeyPress(KeyboardMessage.Key.DELETE, armed))
+            haptics.key()
             armed = emptySet()
             resetDraft()
             return
@@ -208,6 +216,8 @@ class KeyboardController(private val haptics: Haptics) {
 
     /** The IME's action key (Send / Enter). */
     fun returnPressed() {
+        // Plain typing is left to the phone keyboard's own vibration setting
+        if (armed.isNotEmpty()) haptics.key()
         send?.invoke(KeyboardMessage.KeyPress(KeyboardMessage.Key.RETURN, armed))
         armed = emptySet()
         resetDraft()

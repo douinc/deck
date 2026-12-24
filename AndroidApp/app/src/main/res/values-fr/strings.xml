@@ -26,8 +26,8 @@
     <string name="bluetooth_is_off">Le Bluetooth est désactivé</string>
     <string name="location_is_off">La localisation est désactivée</string>
     <string name="bluetooth_le_isnt_available">Bluetooth LE n’est pas disponible</string>
-    <string name="looking_for_your_computer">Recherche de votre ordinateur…</string>
-    <string name="tap_your_computer_to_connect">Touchez votre ordinateur pour vous connecter</string>
+    <string name="looking_for_devices">Recherche d’appareils…</string>
+    <string name="tap_a_device_to_connect">Touchez un appareil pour vous connecter</string>
     <string name="connecting_to">Connexion à %1$s…</string>
     <string name="couldnt_connect">Connexion impossible</string>
     <string name="deck_needs_the_nearby_devices_permission">Deck a besoin de l’autorisation Appareils à proximité pour trouver votre ordinateur en Bluetooth.</string>
@@ -35,8 +35,8 @@
     <string name="on_this_version_of_android_bluetooth">Sur cette version d’Android, la recherche Bluetooth ne fonctionne que si la localisation est activée.</string>
     <string name="this_phone_doesnt_support_bluetooth_low">Ce téléphone ne prend pas en charge le Bluetooth Low Energy, dont Deck a besoin.</string>
     <string name="this_is_taking_longer_than_usual">C’est plus long que d’habitude. Vérifiez ces points :</string>
-    <string name="make_sure_deck_is_open_on">Vérifiez que Deck est ouvert sur votre ordinateur et que le Bluetooth est activé sur les deux appareils.</string>
-    <string name="we_found_your_computer_choose_it">Nous avons trouvé votre ordinateur. Choisissez-le ci-dessous.</string>
+    <string name="open_deck_or_plug_in_receiver">Ouvrez Deck sur votre ordinateur ou branchez un récepteur USB Deck.</string>
+    <string name="we_found_these_devices_nearby">Voici les appareils trouvés à proximité.</string>
     <string name="this_usually_takes_a_few_seconds">Cela prend généralement quelques secondes.</string>
     <string name="deck_is_open_on_your_computer">Deck est ouvert sur votre ordinateur</string>
     <string name="look_for_the_deck_icon_in">Repérez l’icône de Deck dans la barre des menus du Mac ou la zone de notification de Windows. Si elle n’y est pas, ouvrez Deck.</string>
@@ -121,6 +121,7 @@
     <string name="pointer_footer_aim">Maintenez le bouton du pointeur et pointez le téléphone pour déplacer le curseur. Touchez-le pour cliquer.</string>
     <string name="pointer_footer_trackpad">Maintenez le bouton du pointeur et faites glisser le pouce sur l’écran pour déplacer le curseur, comme sur un trackpad. Touchez-le pour cliquer.</string>
     <string name="spotlight_dims_the_computers_screen_around">Projecteur assombrit l’écran de l’ordinateur autour du curseur tant que vous maintenez le bouton. Aimanter aux boutons attire le curseur vers les boutons et liens proches ; continuez à bouger pour vous en éloigner. Une aimantation plus forte agit de plus loin et retient plus longtemps.</string>
+    <string name="usb_receiver_limits">Avec un récepteur USB Deck, Projecteur, Aimanter aux boutons et le retour haptique d’aimantation ne fonctionnent pas.</string>
     <string name="this_phone_has_no_gyroscope_so">Ce téléphone n’a pas de gyroscope : Viser ne peut pas déplacer le curseur. Utilisez Trackpad.</string>
     <string name="spotlight">Projecteur</string>
     <string name="snap_to_buttons">Aimanter aux boutons</string>

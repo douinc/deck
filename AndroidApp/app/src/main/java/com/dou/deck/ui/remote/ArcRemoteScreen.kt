@@ -401,6 +401,7 @@ fun ArcRemoteScreen(onOpenSettings: () -> Unit, arrangeRequested: Boolean, onArr
                                     .offset { IntOffset((corner.x - badge / 2 + 6.dp.toPx()).roundToInt(), (corner.y - badge / 2 + 6.dp.toPx()).roundToInt()) }
                                     .zIndex(3f)
                             ) {
+                                app.haptics.key()
                                 dragging = null
                                 if (selected == control) selected = null
                                 store(arrangement.copy(hidden = arrangement.hidden + control))
@@ -508,21 +509,33 @@ private fun ControlBody(
         ArcControl.RESET_TIMER -> ArcButton(
             Icons.Filled.Replay, stringResource(R.string.reset_timer), diameter,
             prominent = prominent, enabled = interactive, canArrange = allowArrange, onArrange = onArrange
-        ) { timer.reset() }
+        ) {
+            app.haptics.impact()
+            timer.reset()
+        }
         ArcControl.TOGGLE_TIMER -> ArcButton(
             if (timer.isRunning) Icons.Filled.Pause else Icons.Filled.PlayArrow,
             if (timer.isRunning) stringResource(R.string.pause_timer) else stringResource(R.string.start_timer), diameter,
             tint = if (timer.isRunning) DeckColors.Orange else DeckColors.Green,
             prominent = prominent, enabled = interactive, canArrange = allowArrange, onArrange = onArrange
-        ) { timer.toggle() }
+        ) {
+            app.haptics.impact()
+            timer.toggle()
+        }
         ArcControl.SETTINGS -> ArcButton(
             Icons.Filled.Settings, stringResource(R.string.settings), diameter,
             prominent = prominent, enabled = interactive, canArrange = allowArrange, onArrange = onArrange
-        ) { onOpenSettings() }
+        ) {
+            app.haptics.impact()
+            onOpenSettings()
+        }
         ArcControl.KEYBOARD -> ArcButton(
             Icons.Filled.Keyboard, stringResource(R.string.keyboard), diameter,
             prominent = prominent, enabled = interactive, canArrange = allowArrange, onArrange = onArrange
-        ) { keyboard.open() }
+        ) {
+            app.haptics.impact()
+            keyboard.open()
+        }
         ArcControl.SCROLL -> ScrollButton(scroll, diameter, interactive, prominent)
         ArcControl.KEEP_AWAKE -> ArcButton(
             if (app.prefs.keepScreenOn) Icons.Filled.LightMode else Icons.Filled.Bedtime,

@@ -540,7 +540,7 @@ class ExtendedSessionManager: NSObject, ObservableObject, WKExtendedRuntimeSessi
 | `pointerSpotlight` | Bool | Spotlight while the pointer is held |
 | `pointerSnap` | Bool | Snap to Buttons |
 | `pointerSnapStrength` | String | Snap strength: `light`, `medium` (default) or `strong` |
-| `hapticStrength` | String | Control haptics: `off`, `light`, `medium` (default) or `strong` |
+| `hapticStrength` | String | Control and key haptics: `off`, `light`, `medium` (default) or `strong` |
 | `pointerSnapHapticStrength` | String | Snap haptic, same values. Each level is one step firmer than the control haptic's (Light is a selection tick) |
 | `pointerMode` | String | `aim` (default) or `trackpad` |
 | `arcHiddenButtons` | [String] | Buttons hidden in Arrange mode |

@@ -9,6 +9,10 @@
 - The timer limit goes up to 90 minutes, on the arc and in the presets.
 - The timer keeps correct time after the phone has slept.
 - Deck is available in Korean, Japanese, Simplified Chinese, Spanish, French, German and Brazilian Portuguese on iPhone, Apple Watch, Android, Mac and Windows, and on the website. It follows the device's language.
+- Modifier keys, arrow keys and the rest of the keyboard bar tap back more firmly. Shortcuts, the timer buttons, Settings and opening or closing the keyboard now tap back too.
+- On the Mac, shortcuts sent from the phone's keyboard now work for the app switcher (⌘⇥), Mission Control (⌃ with arrows) and characters typed with Shift, such as ⌘?.
+- The connection screen shows a different icon for Mac, Windows and Deck USB receivers.
+- The glowing edge shown while scrolling is locked follows the shape of the phone's screen.
 
 ## v2.3.3
 

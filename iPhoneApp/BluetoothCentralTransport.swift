@@ -12,8 +12,8 @@ final class BluetoothCentralTransport: NSObject {
 
     // MARK: - Callbacks
 
-    /// Names of the Macs currently visible over Bluetooth.
-    var onMacsChanged: (([String]) -> Void)?
+    /// The receivers currently visible over Bluetooth, by name.
+    var onMacsChanged: (([String: ReceiverKind]) -> Void)?
     /// A requested connection is ready to carry commands.
     var onConnected: ((_ macName: String) -> Void)?
     /// A connection attempt failed (`wasConnected == false`) or an established
@@ -41,6 +41,8 @@ final class BluetoothCentralTransport: NSObject {
     private final class Entry {
         let peripheral: CBPeripheral
         var name: String?
+        /// The advertisement carries a local name (it may arrive a packet late)
+        var advertisesName = false
         var lastSeen = Date()
         var purpose: Purpose = .idle
         var command: CBCharacteristic?
@@ -56,7 +58,7 @@ final class BluetoothCentralTransport: NSObject {
     private let deviceName: String
     private var central: CBCentralManager?
     private var entries: [UUID: Entry] = [:]
-    private var publishedNames: [String] = []
+    private var published: [String: ReceiverKind] = [:]
     private var wantsScan = false
     private var isScanning = false
     /// Names already read from a Mac, so one that drops out of range and comes
@@ -149,10 +151,16 @@ final class BluetoothCentralTransport: NSObject {
     }
 
     private func publishMacs() {
-        let names = Array(Set(entries.values.compactMap(\.name))).sorted()
-        guard names != publishedNames else { return }
-        publishedNames = names
-        onMacsChanged?(names)
+        var macs: [String: ReceiverKind] = [:]
+        for entry in entries.values {
+            guard let name = entry.name else { continue }
+            let kind = ReceiverKind.overBluetooth(name: name, advertisesName: entry.advertisesName)
+            // Two entries with one name are one Mac whose address changed
+            if macs[name] == nil || kind == .mac { macs[name] = kind }
+        }
+        guard macs != published else { return }
+        published = macs
+        onMacsChanged?(macs)
     }
 
     // MARK: - Connecting
@@ -366,6 +374,10 @@ extension BluetoothCentralTransport: CBCentralManagerDelegate {
             if entry.name != nil { publishMacs() }
         }
         entry.lastSeen = Date()
+        if !entry.advertisesName, advertisementData[CBAdvertisementDataLocalNameKey] != nil {
+            entry.advertisesName = true
+            publishMacs()
+        }
 
         // The advertisement only fits a few characters of name, so connect
         // briefly to read the full one before listing this Mac.

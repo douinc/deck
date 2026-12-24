@@ -321,6 +321,10 @@ struct ArcRemoteView: View {
             if ProcessInfo.processInfo.arguments.contains("-previewTyping") {
                 keyboard.open()
             }
+            // `-previewScrollLock` opens with scrolling locked
+            if ProcessInfo.processInfo.arguments.contains("-previewScrollLock") {
+                scroll.lock()
+            }
             #endif
         }
         .onDisappear {
@@ -420,7 +424,10 @@ struct ArcRemoteView: View {
                 }
                 .overlay(alignment: .topLeading) {
                     if isArranging && control.isRemovable {
-                        RemoveBadge(label: String(localized: "Hide \(control.label)")) { hide(control) }
+                        RemoveBadge(label: String(localized: "Hide \(control.label)")) {
+                            Haptics.shared.play(.key)
+                            hide(control)
+                        }
                     }
                 }
                 .modifier(Wobble(active: isArranging, seed: Double(control.defaultDegrees)))
@@ -452,6 +459,7 @@ struct ArcRemoteView: View {
             PointerButton(pointer: pointer, diameter: diameter, prominent: prominent)
         case .resetTimer:
             ArcButton(systemImage: "arrow.counterclockwise", label: "Reset timer", diameter: diameter, prominent: prominent) {
+                Haptics.shared.play(.command)
                 timer.reset()
             }
         case .toggleTimer:
@@ -462,14 +470,17 @@ struct ArcRemoteView: View {
                 prominent: prominent,
                 tint: timer.isRunning ? .orange : .green
             ) {
+                Haptics.shared.play(.command)
                 timer.toggle()
             }
         case .settings:
             ArcButton(systemImage: "gearshape", label: "Settings", diameter: diameter, prominent: prominent) {
+                Haptics.shared.play(.command)
                 showSettings = true
             }
         case .keyboard:
             ArcButton(systemImage: "keyboard", label: "Keyboard", diameter: diameter, prominent: prominent) {
+                Haptics.shared.play(.command)
                 keyboard.open()
             }
         case .scroll:
@@ -882,6 +893,25 @@ struct ScrollButton: View {
     }
 }
 
+// MARK: - Screen Edge
+/// The outline of the device's screen, for a view that fills it.
+enum ScreenEdge {
+    static var shape: AnyShape {
+        if #available(iOS 26.0, *) {
+            return AnyShape(ConcentricRectangle(corners: .concentric, isUniform: true))
+        }
+        return AnyShape(RoundedRectangle(cornerRadius: estimatedCornerRadius, style: .continuous))
+    }
+
+    /// iOS 18 doesn't tell the corner radius; the height of the status bar
+    /// tells Home button, notch and Dynamic Island phones apart.
+    private static var estimatedCornerRadius: CGFloat {
+        let scene = UIApplication.shared.connectedScenes.first { $0 is UIWindowScene } as? UIWindowScene
+        let top = scene?.windows.first?.safeAreaInsets.top ?? 0
+        return top < 40 ? 0 : top < 51 ? 47 : 55
+    }
+}
+
 // MARK: - Scroll Lock Surface
 /// Covers the whole remote while scrolling is locked: a slide anywhere scrolls.
 /// A double tap or a still long press puts the buttons back. The glowing edge
@@ -896,8 +926,9 @@ struct ScrollLockSurface: View {
             // Clear enough that the timer stays readable
             Color.black.opacity(0.25)
 
-            RoundedRectangle(cornerRadius: 48, style: .continuous)
-                .strokeBorder(TimerTint.onTrack.opacity(scroll.isActive ? 0.9 : 0.5), lineWidth: 3)
+            // Centered on the screen's edge, so only the inner half shows
+            ScreenEdge.shape
+                .stroke(TimerTint.onTrack.opacity(scroll.isActive ? 0.9 : 0.5), lineWidth: 8)
                 .shadow(color: TimerTint.onTrack.opacity(scroll.isActive ? 0.8 : 0.4), radius: 12)
 
             VStack(spacing: 14) {
@@ -1201,7 +1232,7 @@ struct TimerReadout: View {
         if let notice { return notice }
         if pointerActive { return "Pointer active" }
         if scrolling { return "Scrolling" }
-        if typing { return "Typing on Mac" }
+        if typing { return "Typing on computer" }
         if let total = timer.config.totalDuration {
             let limit = Int(total) / 60
             if timer.elapsedTime >= total { return "Over \(limit) min" }

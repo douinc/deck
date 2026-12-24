@@ -71,6 +71,7 @@ import com.dou.deck.ui.theme.glass
 import java.text.DateFormat
 import java.util.Date
 import kotlinx.coroutines.delay
+import com.dou.deck.protocol.ReceiverKind
 
 private sealed class Phase {
     data class Blocked(val reason: BlockReason) : Phase()
@@ -137,7 +138,14 @@ fun ConnectionScreen(connection: ConnectionManager, onHelp: () -> Unit) {
                     is Phase.Blocked, is Phase.Failed -> LinkState.FAILED
                     Phase.Searching, Phase.Found -> LinkState.SEARCHING
                     is Phase.Connecting -> LinkState.CONNECTING
-                }
+                },
+                // The receiver in question, or a laptop while there is none or a choice
+                receiver = when (phase) {
+                    is Phase.Connecting -> phase.name
+                    is Phase.Failed -> phase.name
+                    Phase.Found -> connection.availableReceivers.singleOrNull()
+                    else -> null
+                }?.let { connection.receiverKinds[it] } ?: ReceiverKind.MAC
             )
 
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -162,7 +170,7 @@ fun ConnectionScreen(connection: ConnectionManager, onHelp: () -> Unit) {
                 }
                 Phase.Found -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     connection.availableReceivers.forEachIndexed { index, name ->
-                        ReceiverRow(name, isSuggested = index == 0) { connection.connectTo(name) }
+                        ReceiverRow(name, connection.receiverKinds[name] ?: ReceiverKind.MAC, isSuggested = index == 0) { connection.connectTo(name) }
                     }
                 }
                 is Phase.Connecting -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -190,8 +198,8 @@ private fun headline(phase: Phase) = when (phase) {
         BlockReason.LOCATION_OFF -> stringResource(R.string.location_is_off)
         BlockReason.UNSUPPORTED -> stringResource(R.string.bluetooth_le_isnt_available)
     }
-    Phase.Searching -> stringResource(R.string.looking_for_your_computer)
-    Phase.Found -> stringResource(R.string.tap_your_computer_to_connect)
+    Phase.Searching -> stringResource(R.string.looking_for_devices)
+    Phase.Found -> stringResource(R.string.tap_a_device_to_connect)
     is Phase.Connecting -> stringResource(R.string.connecting_to, phase.name)
     is Phase.Failed -> stringResource(R.string.couldnt_connect)
 }
@@ -205,8 +213,8 @@ private fun subheadline(phase: Phase, takingLong: Boolean) = when (phase) {
         BlockReason.UNSUPPORTED -> stringResource(R.string.this_phone_doesnt_support_bluetooth_low)
     }
     Phase.Searching -> if (takingLong) stringResource(R.string.this_is_taking_longer_than_usual)
-    else stringResource(R.string.make_sure_deck_is_open_on)
-    Phase.Found -> stringResource(R.string.we_found_your_computer_choose_it)
+    else stringResource(R.string.open_deck_or_plug_in_receiver)
+    Phase.Found -> stringResource(R.string.we_found_these_devices_nearby)
     is Phase.Connecting -> stringResource(R.string.this_usually_takes_a_few_seconds)
     is Phase.Failed -> "${phase.name} didn't answer. This is usually easy to fix:"
 }
@@ -233,7 +241,7 @@ private fun connectingChecklist() = listOf(
 
 /** One tappable receiver. The first gets a gentle pulse so it's obvious what to tap. */
 @Composable
-private fun ReceiverRow(name: String, isSuggested: Boolean, onClick: () -> Unit) {
+private fun ReceiverRow(name: String, kind: ReceiverKind, isSuggested: Boolean, onClick: () -> Unit) {
     val pulse by rememberInfiniteTransition(label = "row").animateFloat(
         0.3f, 0.9f, infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = "pulse"
     )
@@ -247,7 +255,7 @@ private fun ReceiverRow(name: String, isSuggested: Boolean, onClick: () -> Unit)
             .padding(horizontal = 20.dp, vertical = 18.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(Icons.Filled.Laptop, null, tint = Color.White, modifier = Modifier.size(28.dp))
+        Icon(receiverIcon(kind), null, tint = Color.White, modifier = Modifier.size(28.dp))
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(name, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)

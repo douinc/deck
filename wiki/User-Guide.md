@@ -129,7 +129,7 @@ Your layout is saved and mirrors itself when you switch holding hand. Arranging 
 | **Snap to Buttons** | Pull the cursor onto nearby buttons and links on supported receivers |
 | **Snap Strength** | Light, Medium or Strong: how far away buttons start to pull the cursor and how firmly they hold it |
 | **Pointer Speed** | Cursor travel per movement |
-| **Haptics → Controls** | Off, Light, Medium or Strong: how hard buttons, keys and the pointer tap back. Timer buzzes are not affected. |
+| **Haptics → Controls** | Off, Light, Medium or Strong: how hard buttons, modifier and arrow keys, shortcuts and the pointer tap back. Letters you type follow the phone's own keyboard setting. Timer buzzes are not affected. |
 | **Haptics → Snap to Buttons** | Off, Light, Medium or Strong: the tap when the cursor snaps onto a button. On Android, how different the levels feel depends on the phone. |
 | **Keep Screen On** | Stops the phone from locking while the remote is open. Same as the sun button. |
 | **Haptic Alerts** | Turn timer buzzes on or off |

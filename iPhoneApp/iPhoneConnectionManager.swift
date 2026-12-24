@@ -9,6 +9,7 @@ struct DiscoveredMac: Identifiable, Equatable {
     let displayName: String
     let onWiFi: Bool
     let onBluetooth: Bool
+    let kind: ReceiverKind
     var id: String { displayName }
 }
 
@@ -100,6 +101,8 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
 
     // MARK: - Reconnection & Keepalive
     private var lastConnectedMacName: String?
+    /// Every receiver seen over Bluetooth since launch
+    private var receiverKinds: [String: ReceiverKind] = [:]
     private var reconnectTimer: Timer?
     private var keepaliveTimer: Timer?
     private let keepaliveInterval: TimeInterval = 3.0  // Send keepalive every 3 seconds
@@ -263,10 +266,13 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
             self.bluetoothState = state
             self.debugLog("BLUETOOTH: \(state)", level: .network)
         }
-        bluetooth.onMacsChanged = { [weak self] names in
+        bluetooth.onMacsChanged = { [weak self] macs in
             guard let self = self else { return }
+            let names = macs.keys.sorted()
+            self.receiverKinds.merge(macs) { _, new in new }
             self.debugLog("BLUETOOTH: Macs in range: \(names.isEmpty ? "none" : names.joined(separator: ", "))", level: .network)
             self.bluetoothMacNames = names
+            self.refreshAvailableMacs()   // A kind can change while the names don't
             // The Mac that just refused a Wi-Fi connection is reachable over
             // Bluetooth after all: connect without making the user tap again.
             if let failed = self.failedMacName, names.contains(failed),
@@ -323,15 +329,21 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
         bluetooth.startScanning()
     }
 
+    /// What the named receiver runs on, also after it went out of range.
+    func kind(of name: String) -> ReceiverKind {
+        availableMacs.first { $0.displayName == name }?.kind ?? receiverKinds[name] ?? .mac
+    }
+
     /// One row per Mac: those reachable over Wi-Fi first (in discovery order),
     /// then any that only Bluetooth can see.
     private func refreshAvailableMacs() {
         var macs = wifiPeers.map { peer in
             DiscoveredMac(displayName: peer.displayName, onWiFi: true,
-                          onBluetooth: bluetoothMacNames.contains(peer.displayName))
+                          onBluetooth: bluetoothMacNames.contains(peer.displayName), kind: .mac)
         }
         for name in bluetoothMacNames where !macs.contains(where: { $0.displayName == name }) {
-            macs.append(DiscoveredMac(displayName: name, onWiFi: false, onBluetooth: true))
+            macs.append(DiscoveredMac(displayName: name, onWiFi: false, onBluetooth: true,
+                                      kind: receiverKinds[name] ?? .mac))
         }
         if macs != availableMacs {
             availableMacs = macs

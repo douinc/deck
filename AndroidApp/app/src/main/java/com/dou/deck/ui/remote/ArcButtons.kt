@@ -1,5 +1,7 @@
 package com.dou.deck.ui.remote
 
+import android.os.Build
+import android.view.RoundedCorner
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -43,6 +45,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
@@ -235,19 +238,25 @@ fun ScrollLockSurface(scroll: ScrollController, modifier: Modifier = Modifier) {
         label = "unlock"
     )
     val unlockLabel = stringResource(R.string.unlock_scrolling)
+    val view = LocalView.current
+    // The device's own corner radius in pixels (0 = square); older Android doesn't tell
+    val screenCorner = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        (view.rootWindowInsets?.getRoundedCorner(RoundedCorner.POSITION_TOP_LEFT)?.radius ?: 0).toFloat()
+    } else null
     Box(
         modifier
             .fillMaxSize()
             // Clear enough that the timer stays readable
             .background(Color.Black.copy(alpha = 0.25f))
             .drawBehind {
-                val width = 3.dp.toPx()
-                val corner = CornerRadius(40.dp.toPx())
+                // Centered on the screen's edge, so only the inner half shows
+                val width = 6.dp.toPx()
+                val corner = CornerRadius(screenCorner ?: 40.dp.toPx())
                 // A few wide, faint strokes make the glow
                 for (step in 4 downTo 0) {
                     drawRoundRect(
                         DeckColors.OnTrack.copy(alpha = if (step == 0) edge else edge * 0.10f),
-                        cornerRadius = corner, style = Stroke(width * (1 + step * 3))
+                        cornerRadius = corner, style = Stroke(width * (1 + step * 1.5f))
                     )
                 }
             }

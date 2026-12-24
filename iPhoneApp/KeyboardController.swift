@@ -61,11 +61,11 @@ final class KeyboardController: ObservableObject {
 
     /// A key from the bar above the keyboard. The arrow pad keeps the armed
     /// modifiers for as long as it is held, so ⇧ can select a run of text.
-    func press(_ key: KeyboardMessage.Key, keepModifiers: Bool = false) {
+    func press(_ key: KeyboardMessage.Key, keepModifiers: Bool = false, isRepeat: Bool = false) {
         send?(.key(key, modifiers: armed))
         if !keepModifiers { armed = [] }
         resetDraft()
-        haptics.play(.key)
+        haptics.play(isRepeat ? .tick : .key)
     }
 
     func toggle(_ modifier: KeyboardMessage.Modifiers) {
@@ -145,6 +145,7 @@ final class KeyboardController: ObservableObject {
         guard isActive, !armed.isEmpty, text.count == 1, let character = text.first else { return false }
         send?(.shortcut(Self.latinKey(for: character), modifiers: armed))
         armed = []
+        haptics.play(.key)
         return true
     }
 
@@ -156,6 +157,7 @@ final class KeyboardController: ObservableObject {
             send?(.key(.delete, modifiers: armed))
             armed = []
             resetDraft()
+            haptics.play(.key)
             return true
         }
         if draft.isEmpty {
@@ -167,6 +169,8 @@ final class KeyboardController: ObservableObject {
     }
 
     fileprivate func returnPressed() {
+        // Plain typing is left to the iPhone's own Keyboard Feedback setting
+        if !armed.isEmpty { haptics.play(.key) }
         send?(.key(.return, modifiers: armed))
         armed = []
         resetDraft()
@@ -309,7 +313,7 @@ struct ComposeField: UIViewRepresentable {
         field.returnKeyType = .send
         field.enablesReturnKeyAutomatically = false   // Return on an empty box is Return on the Mac
         field.attributedPlaceholder = NSAttributedString(
-            string: String(localized: "Message your Mac"),
+            string: String(localized: "Message your computer"),
             attributes: [.foregroundColor: UIColor.white.withAlphaComponent(0.4)]
         )
         field.accessibilityLabel = String(localized: "Message")
@@ -471,7 +475,7 @@ struct KeyPanel: View {
                 .contentShape(Circle())
         }
         .buttonStyle(ArcPressStyle())
-        .accessibilityLabel(isEmpty ? "Return" : "Send to Mac")
+        .accessibilityLabel(isEmpty ? "Return" : "Send to computer")
     }
 
     private var echo: some View {
@@ -521,7 +525,7 @@ struct KeyPanel: View {
             } content: {
                 Image(systemName: "square.and.pencil")
             }
-            .accessibilityHint("Write on the phone first, then send it to the Mac in one go.")
+            .accessibilityHint("Write on the phone first, then send it to the computer in one go.")
         }
         .padding(.horizontal, 4)
         .keyGlass(Capsule())
@@ -585,7 +589,10 @@ struct KeyPanel: View {
     }
 
     private var dismissKey: some View {
-        BarKey(label: String(localized: "Hide keyboard")) { keyboard.close() } content: {
+        BarKey(label: String(localized: "Hide keyboard")) {
+            Haptics.shared.play(.key)
+            keyboard.close()
+        } content: {
             Image(systemName: "keyboard.chevron.compact.down")
         }
     }
@@ -872,7 +879,7 @@ struct ArrowPad: View {
             // Like a held key: a pause, then a steady run
             try? await Task.sleep(for: .milliseconds(400))
             while !Task.isCancelled {
-                keyboard.press(key, keepModifiers: true)
+                keyboard.press(key, keepModifiers: true, isRepeat: true)
                 try? await Task.sleep(for: .milliseconds(70))
             }
         }
