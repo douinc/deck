@@ -631,7 +631,7 @@ struct RemoteTipsOverlay: View {
                 HintRow(icon: "play.rectangle", tint: .white,
                         text: "On your Mac, start your slideshow and click on it once so it's in front.")
                 HintRow(icon: "cursorarrow.motionlines", tint: .white,
-                        text: "**Hold** the big white button and aim your iPhone to move the Mac's cursor. Tap it to click.")
+                        text: "**Hold** the big white button and aim your iPhone to move the cursor. Tap it to click.")
                 HintRow(icon: "chevron.right", tint: .white,
                         text: "Tap the **arrows** on either side of it to change slides.")
                 HintRow(icon: "arrow.up.and.down", tint: .white,
@@ -771,7 +771,7 @@ struct RemoteSettingsView: View {
                 } header: {
                     Text("Next Button")
                 } footer: {
-                    Text("Sends a left click at the Mac's cursor instead of the right arrow key. Use it for slides or apps that advance on click.")
+                    Text("Sends a left click at the computer's cursor instead of the right arrow key. Use it for slides or apps that advance on click.")
                 }
 
                 // Pointer

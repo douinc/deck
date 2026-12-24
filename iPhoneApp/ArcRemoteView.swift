@@ -930,7 +930,7 @@ struct ScrollButton: View {
                 if held { scroll.pressBegan() } else { scroll.pressEnded() }
             }
             .accessibilityLabel("Scroll")
-            .accessibilityHint("Hold and slide to scroll what is under the Mac's cursor. Double-tap to lock scrolling.")
+            .accessibilityHint("Hold and slide to scroll what is under the cursor. Double-tap to lock scrolling.")
             .accessibilityAddTraits(.isButton)
             .accessibilityAction(named: "Lock scrolling") { scroll.lock() }
     }

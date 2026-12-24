@@ -1,6 +1,6 @@
 /* Keys are the English texts in the Swift sources. See Localization in wiki/Contributing.md. */
 
-"**Hold** the big white button and aim your iPhone to move the Mac's cursor. Tap it to click." = "大きな白いボタンを**押したまま**iPhoneを向けると、Macのカーソルが動きます。タップするとクリックします。";
+"**Hold** the big white button and aim your iPhone to move the cursor. Tap it to click." = "大きな白いボタンを**押したまま**iPhoneを向けると、カーソルが動きます。タップするとクリックします。";
 "**Hold** the scroll button and slide to scroll. **Double-tap** it to scroll with the whole screen." = "スクロールボタンを**押したまま**スライドするとスクロールします。**ダブルタップ**すると、画面全体でスクロールできます。";
 "**Touch and hold** any other button to move, resize or hide buttons, or to pick a different main button." = "ほかのボタンを**長押し**すると、ボタンの移動、サイズ変更、非表示や、メインボタンの変更ができます。";
 "-%@ remaining" = "残り %@";
@@ -115,7 +115,7 @@
 "Hide %@" = "%@を非表示";
 "Hold and point the phone to move the cursor. Tap to click." = "押したままiPhoneを向けるとカーソルが動きます。タップでクリックします。";
 "Hold and slide across the screen to move the cursor. Tap to click." = "押したまま画面上で指をスライドするとカーソルが動きます。タップでクリックします。";
-"Hold and slide to scroll what is under the Mac's cursor. Double-tap to lock scrolling." = "押したままスライドすると、Macのカーソルの下をスクロールします。ダブルタップでスクロールをロックします。";
+"Hold and slide to scroll what is under the cursor. Double-tap to lock scrolling." = "押したままスライドすると、カーソルの下をスクロールします。ダブルタップでスクロールをロックします。";
 "Hold and slide towards an arrow." = "押したまま矢印の方向にスライドします。";
 "Hold the pointer button and aim the phone to move the cursor. Tap it to click." = "ポインターボタンを押したままiPhoneを向けるとカーソルが動きます。タップするとクリックします。";
 "Hold the pointer button and slide your thumb across the screen to move the cursor, like a trackpad. Tap it to click." = "ポインターボタンを押したまま画面上で親指をスライドすると、トラックパッドのようにカーソルが動きます。タップするとクリックします。";
@@ -225,7 +225,7 @@
 "Send Mac Download Link" = "Mac用ダウンロードリンクを送る";
 "Send the Download Link to My Mac" = "ダウンロードリンクをMacに送る";
 "Send to computer" = "パソコンに送信";
-"Sends a left click at the Mac's cursor instead of the right arrow key. Use it for slides or apps that advance on click." = "右矢印キーの代わりに、Macのカーソル位置で左クリックします。クリックで進むスライドやアプリで使います。";
+"Sends a left click at the computer's cursor instead of the right arrow key. Use it for slides or apps that advance on click." = "右矢印キーの代わりに、パソコンのカーソル位置で左クリックします。クリックで進むスライドやアプリで使います。";
 "Sends the next key as a Command shortcut." = "次のキーをCommandショートカットとして送信します。";
 "Set total duration for progress tracking and overtime alerts" = "進み具合の表示と時間超過の通知に使う、全体の発表時間を設定します";
 "Setting up" = "設定方法";

@@ -1,6 +1,6 @@
 /* Keys are the English texts in the Swift sources. See Localization in wiki/Contributing.md. */
 
-"**Hold** the big white button and aim your iPhone to move the Mac's cursor. Tap it to click." = "큰 흰색 버튼을 **누른 채** iPhone을 움직여 Mac 커서를 옮기세요. 탭하면 클릭해요.";
+"**Hold** the big white button and aim your iPhone to move the cursor. Tap it to click." = "큰 흰색 버튼을 **누른 채** iPhone을 움직여 커서를 옮기세요. 탭하면 클릭해요.";
 "**Hold** the scroll button and slide to scroll. **Double-tap** it to scroll with the whole screen." = "스크롤 버튼을 **누른 채** 밀어 스크롤하세요. **두 번 탭**하면 화면 전체로 스크롤할 수 있어요.";
 "**Touch and hold** any other button to move, resize or hide buttons, or to pick a different main button." = "다른 버튼을 **길게 누르면** 버튼을 옮기거나 크기를 바꾸거나 숨길 수 있어요. 메인 버튼도 바꿀 수 있어요.";
 "-%@ remaining" = "-%@ 남음";
@@ -115,7 +115,7 @@
 "Hide %@" = "%@ 숨기기";
 "Hold and point the phone to move the cursor. Tap to click." = "누른 채 휴대폰을 움직여 커서를 옮기세요. 탭하면 클릭해요.";
 "Hold and slide across the screen to move the cursor. Tap to click." = "누른 채 화면을 밀어 커서를 옮기세요. 탭하면 클릭해요.";
-"Hold and slide to scroll what is under the Mac's cursor. Double-tap to lock scrolling." = "누른 채 밀면 Mac 커서 아래의 내용이 스크롤돼요. 두 번 탭하면 스크롤이 고정돼요.";
+"Hold and slide to scroll what is under the cursor. Double-tap to lock scrolling." = "누른 채 밀면 커서 아래의 내용이 스크롤돼요. 두 번 탭하면 스크롤이 고정돼요.";
 "Hold and slide towards an arrow." = "누른 채 원하는 화살표 쪽으로 미세요.";
 "Hold the pointer button and aim the phone to move the cursor. Tap it to click." = "포인터 버튼을 누른 채 휴대폰을 움직여 커서를 옮기세요. 탭하면 클릭해요.";
 "Hold the pointer button and slide your thumb across the screen to move the cursor, like a trackpad. Tap it to click." = "포인터 버튼을 누른 채 트랙패드처럼 엄지로 화면을 밀어 커서를 옮기세요. 탭하면 클릭해요.";
@@ -225,7 +225,7 @@
 "Send Mac Download Link" = "Mac용 다운로드 링크 보내기";
 "Send the Download Link to My Mac" = "내 Mac으로 다운로드 링크 보내기";
 "Send to computer" = "컴퓨터로 보내기";
-"Sends a left click at the Mac's cursor instead of the right arrow key. Use it for slides or apps that advance on click." = "오른쪽 화살표 키 대신 Mac 커서 위치에서 왼쪽 클릭을 보내요. 클릭해야 넘어가는 슬라이드나 앱에서 사용하세요.";
+"Sends a left click at the computer's cursor instead of the right arrow key. Use it for slides or apps that advance on click." = "오른쪽 화살표 키 대신 컴퓨터 커서 위치에서 왼쪽 클릭을 보내요. 클릭해야 넘어가는 슬라이드나 앱에서 사용하세요.";
 "Sends the next key as a Command shortcut." = "다음에 누르는 키를 Command 단축키로 보내요.";
 "Set total duration for progress tracking and overtime alerts" = "총 발표 시간을 설정하면 진행 상황과 시간 초과를 알려 드려요";
 "Setting up" = "설정 방법";

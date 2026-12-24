@@ -1,6 +1,6 @@
 /* Keys are the English texts in the Swift sources. See Localization in wiki/Contributing.md. */
 
-"**Hold** the big white button and aim your iPhone to move the Mac's cursor. Tap it to click." = "**Segure** o botão branco grande e aponte o iPhone para mover o cursor do Mac. Toque nele para clicar.";
+"**Hold** the big white button and aim your iPhone to move the cursor. Tap it to click." = "**Segure** o botão branco grande e aponte o iPhone para mover o cursor. Toque nele para clicar.";
 "**Hold** the scroll button and slide to scroll. **Double-tap** it to scroll with the whole screen." = "**Segure** o botão de rolagem e deslize para rolar. **Toque duas vezes** nele para rolar usando a tela inteira.";
 "**Touch and hold** any other button to move, resize or hide buttons, or to pick a different main button." = "**Mantenha pressionado** qualquer outro botão para mover, redimensionar ou ocultar botões, ou para escolher outro botão principal.";
 "-%@ remaining" = "-%@ restantes";
@@ -115,7 +115,7 @@
 "Hide %@" = "Ocultar %@";
 "Hold and point the phone to move the cursor. Tap to click." = "Segure e aponte o celular para mover o cursor. Toque para clicar.";
 "Hold and slide across the screen to move the cursor. Tap to click." = "Segure e deslize pela tela para mover o cursor. Toque para clicar.";
-"Hold and slide to scroll what is under the Mac's cursor. Double-tap to lock scrolling." = "Segure e deslize para rolar o que está sob o cursor do Mac. Toque duas vezes para travar a rolagem.";
+"Hold and slide to scroll what is under the cursor. Double-tap to lock scrolling." = "Segure e deslize para rolar o que está sob o cursor. Toque duas vezes para travar a rolagem.";
 "Hold and slide towards an arrow." = "Segure e deslize na direção de uma seta.";
 "Hold the pointer button and aim the phone to move the cursor. Tap it to click." = "Segure o botão do ponteiro e aponte o celular para mover o cursor. Toque nele para clicar.";
 "Hold the pointer button and slide your thumb across the screen to move the cursor, like a trackpad. Tap it to click." = "Segure o botão do ponteiro e deslize o polegar pela tela para mover o cursor, como em um trackpad. Toque nele para clicar.";
@@ -225,7 +225,7 @@
 "Send Mac Download Link" = "Enviar Link de Download para Mac";
 "Send the Download Link to My Mac" = "Enviar o Link de Download para o Mac";
 "Send to computer" = "Enviar para o computador";
-"Sends a left click at the Mac's cursor instead of the right arrow key. Use it for slides or apps that advance on click." = "Envia um clique esquerdo na posição do cursor do Mac em vez da tecla de seta para a direita. Use em slides ou apps que avançam com um clique.";
+"Sends a left click at the computer's cursor instead of the right arrow key. Use it for slides or apps that advance on click." = "Envia um clique esquerdo na posição do cursor do computador em vez da tecla de seta para a direita. Use em slides ou apps que avançam com um clique.";
 "Sends the next key as a Command shortcut." = "Envia a próxima tecla como atalho com Command.";
 "Set total duration for progress tracking and overtime alerts" = "Defina a duração total para acompanhar o progresso e receber alertas de tempo excedido";
 "Setting up" = "Configuração";

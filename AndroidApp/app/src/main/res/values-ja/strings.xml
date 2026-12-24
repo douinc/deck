@@ -118,7 +118,7 @@
     <string name="next_button">「次へ」ボタン</string>
     <string name="next_button_footer">右矢印キーの代わりに、パソコンのカーソル位置で左クリックします。クリックで進むスライドやアプリで使います。</string>
     <string name="next_button_left_clicks">「次へ」ボタンで左クリック</string>
-    <string name="pointer_footer_aim">ポインターボタンを押したままiPhoneを向けるとカーソルが動きます。タップするとクリックします。</string>
+    <string name="pointer_footer_aim">ポインターボタンを押したままスマートフォンを向けるとカーソルが動きます。タップするとクリックします。</string>
     <string name="pointer_footer_trackpad">ポインターボタンを押したまま画面上で親指をスライドすると、トラックパッドのようにカーソルが動きます。タップするとクリックします。</string>
     <string name="spotlight_dims_the_computers_screen_around">「スポットライト」は、押している間、パソコンの画面のカーソルの周囲以外を暗くします。「ボタンにスナップ」は、近くのボタンやリンクにカーソルを引き寄せます。そのまま動かし続けると離れます。スナップを強くすると、より遠くから引き寄せ、より長く留まります。</string>
     <string name="usb_receiver_limits">Deck USBレシーバーでは、「スポットライト」、「ボタンにスナップ」、スナップ時の触覚フィードバックは使えません。</string>
