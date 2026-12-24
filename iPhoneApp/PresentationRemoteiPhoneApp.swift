@@ -92,7 +92,7 @@ struct TrialBannerView: View {
             Image(systemName: "clock.fill")
                 .foregroundStyle(.orange)
 
-            Text("Trial: \(daysRemaining) day\(daysRemaining == 1 ? "" : "s") left")
+            Text(daysRemaining == 1 ? "Trial: 1 day left" : "Trial: \(daysRemaining) days left")
                 .font(.subheadline.weight(.medium))
 
             Spacer()
@@ -249,7 +249,7 @@ struct ConnectionView: View {
         }
     }
 
-    private var headline: String {
+    private var headline: LocalizedStringKey {
         switch phase {
         case .denied: return "Deck can't look for your Mac"
         case .searching: return "Looking for your Mac…"
@@ -259,7 +259,7 @@ struct ConnectionView: View {
         }
     }
 
-    private var subheadline: String {
+    private var subheadline: LocalizedStringKey {
         switch phase {
         case .denied:
             return "Your iPhone is blocking Deck from your Wi-Fi network. It's a quick fix in Settings."
@@ -405,8 +405,8 @@ struct ChecklistCard: View {
     struct Item: Identifiable {
         let id = UUID()
         let icon: String
-        let title: String
-        let detail: String
+        let title: LocalizedStringKey
+        let detail: LocalizedStringKey
     }
 
     let items: [Item]
@@ -452,7 +452,7 @@ private struct NoMacAppLink: View {
 }
 
 struct PrimaryButton: View {
-    let title: String
+    let title: LocalizedStringKey
     var systemImage: String? = nil
     let action: () -> Void
 
@@ -564,8 +564,8 @@ struct HelpSheet: View {
 
 private struct HelpStep: View {
     let number: Int
-    let title: String
-    let detail: String
+    let title: LocalizedStringKey
+    let detail: LocalizedStringKey
 
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
@@ -585,8 +585,8 @@ private struct HelpStep: View {
 
 private struct HelpTip: View {
     let icon: String
-    let title: String
-    let detail: String
+    let title: LocalizedStringKey
+    let detail: LocalizedStringKey
 
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
@@ -621,14 +621,14 @@ struct RemoteTipsOverlay: View {
 
                 HintRow(icon: "play.rectangle", tint: .white,
                         text: "On your Mac, start your slideshow and click on it once so it's in front.")
-                HintRow(icon: "chevron.right", tint: .white,
-                        text: "Tap the **big white button** for the next slide.")
-                HintRow(icon: "chevron.left", tint: .white,
-                        text: "Tap the **arrow below it** to go back.")
                 HintRow(icon: "cursorarrow.motionlines", tint: .white,
-                        text: "**Hold** the pointer button and aim your iPhone to move the Mac's cursor. Tap it to click.")
+                        text: "**Hold** the big white button and aim your iPhone to move the Mac's cursor. Tap it to click.")
+                HintRow(icon: "chevron.right", tint: .white,
+                        text: "Tap the **arrows** on either side of it to change slides.")
+                HintRow(icon: "arrow.up.and.down", tint: .white,
+                        text: "**Hold** the scroll button and slide to scroll. **Double-tap** it to scroll with the whole screen.")
                 HintRow(icon: "hand.draw", tint: .white,
-                        text: "**Touch and hold** any other button to rearrange the layout to fit your thumb.")
+                        text: "**Touch and hold** any other button to move, resize or hide buttons, or to pick a different main button.")
                 HintRow(icon: "timer", tint: .white,
                         text: "Press **▶︎** on the timer to track your talk. Your iPhone will gently buzz to keep you on time.")
                 HintRow(icon: "applewatch", tint: .white,
@@ -657,8 +657,14 @@ struct GlassButtonStyle: ButtonStyle {
 
 // MARK: - Status Bar
 struct StatusBarView: View {
-    let macName: String
+    /// nil when the Mac's name isn't known
+    let macName: String?
     let onDisconnect: () -> Void
+
+    private var title: LocalizedStringKey {
+        if let macName { return "Controlling \(macName)" }
+        return "Connected"
+    }
 
     var body: some View {
         HStack {
@@ -666,7 +672,7 @@ struct StatusBarView: View {
                 Circle()
                     .fill(.green)
                     .frame(width: 8, height: 8)
-                Text("Controlling \(macName)")
+                Text(title)
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(.secondary)
             }
@@ -685,6 +691,10 @@ struct StatusBarView: View {
 // MARK: - Remote Settings View
 struct RemoteSettingsView: View {
     @ObservedObject var timer: PresentationTimer
+    @Binding var arrangement: ArcArrangement
+    /// Called when the user asks to arrange the buttons, just before the sheet closes
+    let onCustomize: () -> Void
+    @AppStorage(ArcRemoteView.keepScreenOnKey) private var keepScreenOn = true
     @AppStorage(Handedness.storageKey) private var hand: Handedness = .right
     @AppStorage(PointerController.sensitivityKey) private var pointerSensitivity = 1.0
     @AppStorage(PointerController.spotlightKey) private var pointerSpotlight = true
@@ -695,6 +705,15 @@ struct RemoteSettingsView: View {
     @AppStorage(HapticStrength.controlsKey) private var controlHaptics: HapticStrength = .medium
     @AppStorage(HapticStrength.snapKey) private var snapHaptics: HapticStrength = .medium
     @Environment(\.dismiss) var dismiss
+
+    private var pointerFooter: Text {
+        let use: LocalizedStringKey = pointerMode == .aim
+            ? "Hold the pointer button and aim the phone to move the cursor. Tap it to click."
+            : "Hold the pointer button and slide your thumb across the screen to move the cursor, like a trackpad. Tap it to click."
+        return Text(use)
+            + Text(verbatim: " ")
+            + Text("Spotlight dims the screen around the cursor while you hold. Snap to Buttons pulls the cursor onto nearby buttons and links. Keep moving to pull away. A stronger snap reaches farther and holds longer.")
+    }
 
     var body: some View {
         NavigationView {
@@ -711,6 +730,28 @@ struct RemoteSettingsView: View {
                     Text("Holding Hand")
                 } footer: {
                     Text("Controls arc around the thumb of the hand holding the phone")
+                }
+
+                // Main button and layout
+                Section {
+                    Picker("Main Button", selection: Binding(
+                        get: { arrangement.main },
+                        set: { arrangement.setMain($0) }
+                    )) {
+                        ForEach(ArcControl.allCases) { control in
+                            Label(control.label, systemImage: control.systemImage).tag(control)
+                        }
+                    }
+                    Button {
+                        onCustomize()
+                        dismiss()
+                    } label: {
+                        Label("Customize Buttons", systemImage: "hand.draw")
+                    }
+                } header: {
+                    Text("Buttons")
+                } footer: {
+                    Text("The main button is the largest one, in the middle under your thumb. Customize Buttons lets you move, resize and hide each button.")
                 }
 
                 // Next button behavior
@@ -749,9 +790,7 @@ struct RemoteSettingsView: View {
                 } header: {
                     Text("Pointer")
                 } footer: {
-                    Text(pointerMode == .aim
-                         ? "Hold the pointer button and aim the phone to move the cursor. Tap it to click. Spotlight dims the screen around the cursor while you hold. Snap to Buttons pulls the cursor onto nearby buttons and links. Keep moving to pull away. A stronger snap reaches farther and holds longer."
-                         : "Hold the pointer button and slide your thumb across the screen to move the cursor, like a trackpad. Tap it to click. Spotlight dims the screen around the cursor while you hold. Snap to Buttons pulls the cursor onto nearby buttons and links. Keep moving to pull away. A stronger snap reaches farther and holds longer.")
+                    pointerFooter
                 }
 
                 // Haptic strength
@@ -791,13 +830,14 @@ struct RemoteSettingsView: View {
                     Text("Choose the keys in the strip above the iPhone keyboard and their order.")
                 }
 
-                // Vibration Toggle
+                // Screen and vibration toggles
                 Section {
+                    Toggle("Keep Screen On", isOn: $keepScreenOn)
                     Toggle("Haptic Alerts", isOn: $timer.config.isEnabled)
                 } header: {
                     Text("Timer")
                 } footer: {
-                    Text("Receive haptic feedback at intervals during your presentation")
+                    Text("Keep Screen On stops your iPhone from locking while the remote is open. If it locks, haptic alerts wait and your Mac may disconnect. Haptic Alerts buzz at intervals during your presentation.")
                 }
 
                 // Vibration Interval

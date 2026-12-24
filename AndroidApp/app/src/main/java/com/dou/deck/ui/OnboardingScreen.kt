@@ -39,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -69,16 +70,16 @@ fun OnboardingScreen(onFinish: () -> Unit) {
             HorizontalPager(pager, modifier = Modifier.weight(1f)) { page ->
                 when (page) {
                     0 -> OnboardingPage(
-                        "Your phone is now a clicker",
-                        "Change slides on your Mac or PC from anywhere in the room. Works with Keynote, PowerPoint, Google Slides and more."
+                        stringResource(R.string.your_phone_is_now_a_clicker),
+                        stringResource(R.string.change_slides_on_your_mac_or)
                     ) { DevicePairIllustration(LinkState.CONNECTED) }
                     1 -> OnboardingPage(
-                        "Get Deck for your computer",
-                        "Deck needs a small free helper app on the Mac or PC you present from. It sits quietly in the menu bar or system tray."
+                        stringResource(R.string.get_deck_for_your_computer),
+                        stringResource(R.string.deck_needs_a_small_free_helper)
                     ) { ReceiverAppVisual() }
                     else -> OnboardingPage(
-                        "One quick permission",
-                        "Deck talks to your computer over Bluetooth. Next, your phone asks to find nearby devices. This is only how it finds your computer."
+                        stringResource(R.string.one_quick_permission),
+                        stringResource(R.string.deck_talks_to_your_computer_over)
                     ) { PermissionVisual() }
                 }
             }
@@ -87,9 +88,9 @@ fun OnboardingScreen(onFinish: () -> Unit) {
             Spacer(Modifier.height(20.dp))
             PrimaryButton(
                 title = when (pager.currentPage) {
-                    0 -> "Get Started"
-                    1 -> "Deck Is on My Computer"
-                    else -> "Continue"
+                    0 -> stringResource(R.string.get_started)
+                    1 -> stringResource(R.string.deck_is_on_my_computer)
+                    else -> stringResource(R.string.continue_button)
                 },
                 modifier = Modifier.padding(horizontal = 24.dp).padding(bottom = 12.dp)
             ) {
@@ -135,8 +136,8 @@ private fun ReceiverAppVisual() {
             }
         }
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            HintRow(Icons.Filled.Download, "On your computer, go to ${DeckLinks.DOWNLOAD_DISPLAY} and download Deck for Mac or Windows.", DeckColors.Blue)
-            HintRow(Icons.Filled.TouchApp, "Open it, then look for the Deck icon in the menu bar (Mac) or system tray (Windows).", DeckColors.Blue)
+            HintRow(Icons.Filled.Download, stringResource(R.string.on_your_computer_go_to_and, DeckLinks.DOWNLOAD_DISPLAY), DeckColors.Blue)
+            HintRow(Icons.Filled.TouchApp, stringResource(R.string.open_it_then_look_for_the), DeckColors.Blue)
         }
         Row(
             Modifier
@@ -149,7 +150,7 @@ private fun ReceiverAppVisual() {
         ) {
             Icon(Icons.Filled.Share, null, tint = Color.White, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
-            Text("Send the Download Link to My Computer", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+            Text(stringResource(R.string.send_the_download_link_to_my), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
         }
     }
 }
@@ -161,10 +162,10 @@ private fun PermissionVisual() {
             Modifier.fillMaxWidth().glass(RoundedCornerShape(18.dp), fill = 0.08f).padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            HintRow(Icons.Filled.Bluetooth, "Nearby devices: lets Deck find and connect to your computer over Bluetooth. Deck never uses it to find your location.", DeckColors.Blue)
-            HintRow(Icons.Filled.Notifications, "Notifications: shows your talk timer while you present.", DeckColors.Blue)
+            HintRow(Icons.Filled.Bluetooth, stringResource(R.string.nearby_devices_lets_deck_find_and), DeckColors.Blue)
+            HintRow(Icons.Filled.Notifications, stringResource(R.string.notifications_shows_your_talk_timer_while), DeckColors.Blue)
         }
-        HintRow(Icons.Filled.TouchApp, "When Android asks, tap Allow.", DeckColors.Green)
+        HintRow(Icons.Filled.TouchApp, stringResource(R.string.when_android_asks_tap_allow), DeckColors.Green)
     }
 }
 
@@ -189,5 +190,5 @@ fun shareDownloadLink(context: android.content.Context) {
         type = "text/plain"
         putExtra(android.content.Intent.EXTRA_TEXT, DeckLinks.DOWNLOAD)
     }
-    context.startActivity(android.content.Intent.createChooser(send, "Send Deck download link").addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+    context.startActivity(android.content.Intent.createChooser(send, context.getString(R.string.send_deck_download_link)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
 }

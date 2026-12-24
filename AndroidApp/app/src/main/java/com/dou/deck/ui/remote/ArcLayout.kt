@@ -1,9 +1,11 @@
 package com.dou.deck.ui.remote
 
+import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Keyboard
+import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.NearMe
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Replay
@@ -13,7 +15,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.dou.deck.Handedness
+import com.dou.deck.Prefs
+import com.dou.deck.R
 import java.util.Locale
+import kotlin.math.abs
 import kotlin.math.acos
 import kotlin.math.cos
 import kotlin.math.max
@@ -36,11 +41,9 @@ class ArcLayout(val width: Float, val height: Float, val hand: Handedness, val m
 
     val pivot = Offset(if (hand == Handedness.RIGHT) width + unit * 0.05f else -unit * 0.05f, height)
 
-    val innerRadius = unit * 0.70f   // Primary row: thumb at rest
-    val outerRadius = unit * 1.08f   // Secondary row: thumb extended
+    val innerRadius = unit * ArcControl.Ring.INNER.radius   // Primary row: thumb at rest
+    val outerRadius = unit * ArcControl.Ring.OUTER.radius   // Secondary row: thumb extended
 
-    /** The pocket inside the inner row, one golden step toward the thumb's base. */
-    val pocketRadius = innerRadius / PHI
     val timerRadius = outerRadius + (outerRadius - innerRadius) / PHI
     val readoutRadius = timerRadius + (timerRadius - outerRadius) / PHI
 
@@ -110,17 +113,24 @@ class ArcLayout(val width: Float, val height: Float, val hand: Handedness, val m
 }
 
 /** The buttons on the arcs. A port of `ArcControl`. */
-enum class ArcControl(val raw: String, val label: String, val ring: Ring, val defaultDegrees: Double) {
-    PREVIOUS("previous", "Previous", Ring.INNER, 23.0),
-    NEXT("next", "Next", Ring.INNER, 49.0),
-    POINTER("pointer", "Pointer", Ring.INNER, 75.0),
-    RESET_TIMER("resetTimer", "Reset timer", Ring.OUTER, 32.0),
-    TOGGLE_TIMER("toggleTimer", "Start timer", Ring.OUTER, 47.0),
-    SETTINGS("settings", "Settings", Ring.OUTER, 62.0),
-    KEYBOARD("keyboard", "Keyboard", Ring.OUTER, 77.0),
-    SCROLL("scroll", "Scroll", Ring.POCKET, 36.0);
+enum class ArcControl(val raw: String, @param:StringRes val label: Int, val ring: Ring, val defaultDegrees: Double) {
+    PREVIOUS("previous", R.string.previous, Ring.INNER, 23.0),
+    NEXT("next", R.string.next, Ring.INNER, 49.0),
+    POINTER("pointer", R.string.pointer, Ring.INNER, 75.0),
+    RESET_TIMER("resetTimer", R.string.reset_timer, Ring.OUTER, 29.0),
+    TOGGLE_TIMER("toggleTimer", R.string.start_timer, Ring.OUTER, 41.0),
+    KEEP_AWAKE("keepAwake", R.string.keep_screen_on, Ring.OUTER, 53.0),
+    SETTINGS("settings", R.string.settings, Ring.OUTER, 65.0),
+    KEYBOARD("keyboard", R.string.keyboard, Ring.OUTER, 77.0),
+    SCROLL("scroll", R.string.scroll, Ring.POCKET, 36.0);
 
-    enum class Ring { POCKET, INNER, OUTER }
+    /** `radius`: distance from the pivot, in units of [ArcLayout.unit]. */
+    enum class Ring(val radius: Float) {
+        /** Inside the inner row, one golden step toward the thumb's base. */
+        POCKET(0.70f / ArcLayout.PHI),
+        INNER(0.70f),
+        OUTER(1.08f)
+    }
 
     /** Settings stays: it is always a way back into arranging. */
     val isRemovable: Boolean get() = this != SETTINGS
@@ -136,6 +146,7 @@ enum class ArcControl(val raw: String, val label: String, val ring: Ring, val de
             POINTER -> Icons.Filled.NearMe
             RESET_TIMER -> Icons.Filled.Replay
             TOGGLE_TIMER -> Icons.Filled.PlayArrow
+            KEEP_AWAKE -> Icons.Filled.LightMode
             SETTINGS -> Icons.Filled.Settings
             KEYBOARD -> Icons.Filled.Keyboard
             SCROLL -> Icons.Filled.SwapVert
@@ -165,5 +176,102 @@ enum class ArcControl(val raw: String, val label: String, val ring: Ring, val de
             positions.entries.joinToString(";") { (control, p) ->
                 "${control.raw}=${String.format(Locale.ROOT, "%.4f", p.x)},${String.format(Locale.ROOT, "%.4f", p.y)}"
             }
+
+        /** "id=1.25;id=0.8", relative to the button's normal size. */
+        fun decodeSizes(stored: String): Map<ArcControl, Float> =
+            stored.split(';').mapNotNull { item ->
+                val (key, value) = item.split('=').takeIf { it.size == 2 } ?: return@mapNotNull null
+                val size = value.toFloatOrNull()?.takeIf { it.isFinite() } ?: return@mapNotNull null
+                from(key)?.let { it to size.coerceIn(ArcArrangement.SIZE_RANGE) }
+            }.toMap()
+
+        fun encodeSizes(sizes: Map<ArcControl, Float>): String =
+            sizes.entries.joinToString(";") { (control, size) -> "${control.raw}=${String.format(Locale.ROOT, "%.3f", size)}" }
+    }
+}
+
+/**
+ * The user's own layout: which button is the main one, where each button
+ * sits, how big it is and which are hidden. Edited in arrange mode and in
+ * Settings → Buttons. A port of `ArcArrangement.swift`.
+ */
+data class ArcArrangement(
+    /** The largest, white button, under the resting thumb. */
+    val main: ArcControl = ArcControl.POINTER,
+    /** Normalized positions of the buttons that were moved, see [ArcLayout.normalized]. */
+    val positions: Map<ArcControl, Offset> = emptyMap(),
+    /** Size relative to the button's normal size; absent means 1. */
+    val sizes: Map<ArcControl, Float> = emptyMap(),
+    val hidden: Set<ArcControl> = emptySet()
+) {
+    val isCustomized: Boolean get() = this != ArcArrangement()
+
+    /**
+     * The main button takes Next's place in the middle of the inner row, and
+     * Next moves to where the main button would have been.
+     */
+    private fun slotOf(control: ArcControl): ArcControl = when (control) {
+        main -> ArcControl.NEXT
+        ArcControl.NEXT -> main
+        else -> control
+    }
+
+    fun normalizedPosition(control: ArcControl): Offset {
+        positions[control]?.let { return it }
+        val slot = slotOf(control)
+        val angle = Math.toRadians(slot.defaultDegrees)
+        return Offset(slot.ring.radius * cos(angle).toFloat(), slot.ring.radius * sin(angle).toFloat())
+    }
+
+    fun sizeOf(control: ArcControl): Float = sizes[control] ?: 1f
+
+    /** In pixels, like the layout. */
+    fun diameter(control: ArcControl, layout: ArcLayout): Float =
+        (if (control == main) layout.primaryDiameter else layout.secondaryDiameter) * sizeOf(control)
+
+    fun withPosition(control: ArcControl, position: Offset) = copy(positions = positions + (control to position))
+
+    fun withSize(control: ArcControl, size: Float): ArcArrangement {
+        val clamped = size.coerceIn(SIZE_RANGE)
+        return copy(sizes = if (abs(clamped - 1f) < 0.01f) sizes - control else sizes + (control to clamped))
+    }
+
+    /** The new main button trades places with the old one. */
+    fun withMain(control: ArcControl): ArcArrangement {
+        val shown = hidden - control
+        if (control == main) return copy(hidden = shown)
+        // Arranged by hand: pin everything, so only the two buttons move
+        val moved = if (positions.isEmpty()) positions else
+            ArcControl.entries.associateWith { normalizedPosition(it) } +
+                (control to normalizedPosition(main)) + (main to normalizedPosition(control))
+        return copy(main = control, positions = moved, hidden = shown)
+    }
+
+    fun save(prefs: Prefs) {
+        prefs.arcMainButton = main.raw
+        prefs.arcPositions = ArcControl.encodePositions(positions)
+        prefs.arcSizes = ArcControl.encodeSizes(sizes)
+        prefs.hiddenControls = ArcControl.encodeHidden(hidden)
+    }
+
+    companion object {
+        /** From easy to tuck away but still a comfortable target, up to one that fills the thumb's reach. */
+        val SIZE_RANGE = 0.7f..1.6f
+
+        fun load(prefs: Prefs) = decode(prefs.arcMainButton, prefs.arcPositions, prefs.arcSizes, prefs.hiddenControls)
+
+        fun decode(main: String, positions: String, sizes: String, hidden: Set<String>): ArcArrangement {
+            val stored = ArcArrangement(
+                ArcControl.from(main) ?: ArcControl.POINTER,
+                ArcControl.decodePositions(positions),
+                ArcControl.decodeSizes(sizes),
+                ArcControl.decodeHidden(hidden)
+            )
+            // Arranged before there was a choice of main button: keep that
+            // layout as it was, with the newer button waiting under Hidden.
+            return if (main.isEmpty() && stored.positions.isNotEmpty())
+                stored.copy(main = ArcControl.NEXT, hidden = stored.hidden + ArcControl.KEEP_AWAKE)
+            else stored
+        }
     }
 }

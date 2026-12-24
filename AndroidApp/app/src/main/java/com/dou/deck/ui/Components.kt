@@ -29,11 +29,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Laptop
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.PhoneAndroid
-import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Slider
@@ -49,13 +49,15 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.dou.deck.ui.theme.DeckColors
+import com.dou.deck.R
 import com.dou.deck.ui.theme.DeckBackground
+import com.dou.deck.ui.theme.DeckColors
 import com.dou.deck.ui.theme.glass
 
 /** Where people get the free receiver app for their computer. */
@@ -192,7 +194,7 @@ private fun DeviceBadge(icon: ImageVector, highlighted: Boolean) {
 
 /** A full-screen page with a title bar and a Done button, like an iOS sheet. */
 @Composable
-fun SheetScreen(title: String, onDone: () -> Unit, doneLabel: String = "Done", content: @Composable ColumnScope.() -> Unit) {
+fun SheetScreen(title: String, onDone: () -> Unit, doneLabel: String = stringResource(R.string.done), content: @Composable ColumnScope.() -> Unit) {
     DeckBackground {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
@@ -270,7 +272,7 @@ fun CheckRow(title: String, checked: Boolean, onClick: () -> Unit) {
 
 /** An iOS-style segmented control. */
 @Composable
-fun <T> SegmentedControl(options: List<T>, selected: T, label: (T) -> String, onSelect: (T) -> Unit, modifier: Modifier = Modifier) {
+fun <T> SegmentedControl(options: List<T>, selected: T, label: @Composable (T) -> String, onSelect: (T) -> Unit, modifier: Modifier = Modifier) {
     Row(
         modifier
             .fillMaxWidth()

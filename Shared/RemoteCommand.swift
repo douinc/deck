@@ -38,9 +38,9 @@ enum SnapStrength: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .light: return "Light"
-        case .medium: return "Medium"
-        case .strong: return "Strong"
+        case .light: return String(localized: "Light")
+        case .medium: return String(localized: "Medium")
+        case .strong: return String(localized: "Strong")
         }
     }
 

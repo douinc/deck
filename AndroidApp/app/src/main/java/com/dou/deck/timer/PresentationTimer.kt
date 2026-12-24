@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import java.util.Locale
 import kotlin.math.abs
+import kotlin.math.max
 
 /** Timer settings. Mirrors `TimerConfig` in Swift. */
 data class TimerConfig(
@@ -19,12 +20,29 @@ data class TimerConfig(
     val isEnabled: Boolean = true
 ) {
     companion object {
-        val presets: List<Pair<String, Long>> = listOf(
-            "30 sec" to 30L, "1 min" to 60L, "2 min" to 120L, "5 min" to 300L, "10 min" to 600L
-        )
-        val durationPresets: List<Pair<String, Long?>> = listOf(
-            "No limit" to null, "5 min" to 300L, "10 min" to 600L, "15 min" to 900L, "20 min" to 1200L, "30 min" to 1800L
-        )
+        /** Choices for the interval, in seconds. */
+        val presets: List<Long> = listOf(30, 60, 120, 300, 600)
+        /** Choices for the limit, in seconds; null is no limit. */
+        val durationPresets: List<Long?> = listOf(null, 300, 600, 900, 1200, 1800, 2700, 3600, 5400)
+    }
+}
+
+/** The moments of a limited talk that buzz. */
+internal enum class TimerAlert { HALFWAY, END, OVERTIME }
+
+/**
+ * The alert due after the clock went from `previous` to `now` (seconds). One
+ * tick can cover more than a second after the phone slept, so this looks for
+ * marks passed on the way, and only the latest one buzzes.
+ */
+internal fun alertBetween(previous: Long, now: Long, total: Long?): TimerAlert? {
+    if (total == null) return null
+    fun passed(mark: Long) = mark in (previous + 1)..now
+    return when {
+        passed(total) -> TimerAlert.END
+        now > total && passed(total + (now - total) / 30 * 30) -> TimerAlert.OVERTIME
+        passed(total / 2) -> TimerAlert.HALFWAY
+        else -> null
     }
 }
 
@@ -43,7 +61,12 @@ class PresentationTimer(private val haptics: Haptics) {
     /** Called whenever running state, elapsed baseline or config changes (not every tick). */
     var onStateChanged: (() -> Unit)? = null
 
-    /** Wall-clock (elapsedRealtime) moment the current run started, for the notification chronometer. */
+    /**
+     * The moment (elapsedRealtime) the clock would have read zero. Elapsed time
+     * is measured from it rather than by counting ticks, so it stays right over
+     * a long session and after the screen slept. Also drives the notification
+     * chronometer.
+     */
     var runStartedAt: Long? = null; private set
 
     private var lastVibratedAt = 0L
@@ -72,6 +95,7 @@ class PresentationTimer(private val haptics: Haptics) {
     }
 
     fun pause() {
+        elapsedTime = measuredTime()
         isRunning = false
         runStartedAt = null
         main.removeCallbacks(tickRunnable)
@@ -92,22 +116,28 @@ class PresentationTimer(private val haptics: Haptics) {
         onStateChanged?.invoke()
     }
 
+    private fun measuredTime(): Long =
+        runStartedAt?.let { max(elapsedTime, (SystemClock.elapsedRealtime() - it) / 1000) } ?: elapsedTime
+
     private fun tick() {
-        elapsedTime += 1
+        val previous = elapsedTime
+        val now = measuredTime()
+        if (now <= previous) return
+        elapsedTime = now
         if (!config.isEnabled) return
 
-        if (elapsedTime - lastVibratedAt >= config.vibrationInterval) {
+        val intervals = (now - lastVibratedAt) / config.vibrationInterval
+        if (intervals >= 1) {
             triggerIntervalVibration()
-            lastVibratedAt = elapsedTime
+            lastVibratedAt += intervals * config.vibrationInterval
         }
-
-        val total = config.totalDuration ?: return
-        // Halfway (within a second)
-        if (abs(elapsedTime - total / 2.0) < 1) haptics.pulses(3, 0.8f, intervalMs = 150)
-        // Time's up
-        if (elapsedTime == total) haptics.long(1_000)
-        // Overtime: every 30 s past the limit
-        if (elapsedTime > total && (elapsedTime - total) % 30 == 0L) haptics.pulses(2, 1f, intervalMs = 100)
+        // Last: a milestone's pattern replaces an interval buzz at the same second
+        when (alertBetween(previous, now, config.totalDuration)) {
+            TimerAlert.HALFWAY -> haptics.pulses(3, 0.8f, intervalMs = 150)
+            TimerAlert.END -> haptics.long(1_000)
+            TimerAlert.OVERTIME -> haptics.pulses(2, 1f, intervalMs = 100)
+            null -> Unit
+        }
     }
 
     /** Single pulse for the regular interval. */

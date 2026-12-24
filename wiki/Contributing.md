@@ -45,6 +45,8 @@ just run-mac
 |----------------|-------|
 | Connection code | First-run discovery, reconnect after the Mac sleeps, reconnect after backgrounding the iPhone, Disconnect |
 | The remote layout | Both holding hands, small and large iPhone and Android screens, Arrange Buttons, hiding and re-adding buttons, a saved custom layout |
+| Text or layout | The longest languages (German, French) and one of Korean, Japanese or Chinese |
+| Scroll lock | Locking, unlocking with a double tap and with a hold, disconnecting while locked |
 | The timer | A limit and no limit, each color threshold, overtime, the Live Activity |
 | The pointer | Both modes: hold, tap to click, Spotlight on two displays, letting go mid-move. Scroll, vertical and horizontal |
 | The keyboard | English, Korean and dictation into a text field; backspace past what was typed; ⌘ shortcuts and combined modifiers (⌘⇧Z, ⌃A); holding the arrow pad, alone and after ⇧; the message box: send, Return and backspace on an empty box, switching back and forth without the keyboard dropping; a Korean input source active on the Mac; Bluetooth with a long dictated sentence |
@@ -100,6 +102,21 @@ Deck's setup screens are written for people who have never used a remote app. Ke
 - One clear next action per screen
 - Say where to look: "the Deck icon at the top-right of your Mac's screen"
 - Technical details go in diagnostics, not in the main flow
+
+### Localization
+
+Deck ships in English, Korean, Japanese, Simplified Chinese, Spanish, French, German and Brazilian Portuguese. A change to visible text needs all of them:
+
+| Where | Texts | Check |
+|-------|-------|-------|
+| Apple apps | `Shared/Localization/<lang>.lproj/Localizable.strings`, keyed by the English text in the Swift source. Permission prompts are in each app's `Localization/<lang>.lproj/InfoPlist.strings` and, in English, `project.yml`. | `python3 scripts/check-strings.py` |
+| Android | `AndroidApp/app/src/main/res/values*/strings.xml` | `just test-android` |
+| Windows | `WindowsApp/src/strings.rs`, read with `tr()` and `trf()` | `just test-windows` |
+| Landing page | `localization/landing/<lang>.json`, keyed by the English text in `index.html` | `python3 scripts/build-site.py --check` |
+
+- In SwiftUI, a literal in `Text("…")` is looked up, a `String` variable is not. Pass texts as `LocalizedStringKey`, or build strings with `String(localized:)`. An interpolated `Int` is `%lld` in the key, anything else `%@`.
+- Diagnostics, logs and key names (esc, tab, Page Up) stay in English.
+- The landing pages in `ko/`, `ja/`, `zh/`, `es/`, `fr/`, `de/` and `pt/` are built files. Edit `index.html` or the JSON, then run `python3 scripts/build-site.py`.
 
 ### File organization
 

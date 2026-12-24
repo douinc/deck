@@ -1,0 +1,2 @@
+NSLocalNetworkUsageDescription = "Macを見つけて接続するため、Deckにはローカルネットワークへのアクセスが必要です。";
+NSBluetoothAlwaysUsageDescription = "Wi-Fiを使えないときにMacに接続するため、DeckはBluetoothを使用します。";

@@ -2,6 +2,7 @@ package com.dou.deck
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -10,8 +11,8 @@ import com.dou.deck.protocol.SnapStrength
 import com.dou.deck.protocol.StripKey
 
 /** Which hand holds the phone. The arcs pivot around that thumb. */
-enum class Handedness(val raw: String, val label: String) {
-    LEFT("left", "Left"), RIGHT("right", "Right");
+enum class Handedness(val raw: String, @param:StringRes val label: Int) {
+    LEFT("left", R.string.left), RIGHT("right", R.string.right);
 
     companion object {
         fun from(raw: String?): Handedness = entries.firstOrNull { it.raw == raw } ?: RIGHT
@@ -19,11 +20,11 @@ enum class Handedness(val raw: String, val label: String) {
 }
 
 /** What moves the receiver's cursor while the pointer button is held. */
-enum class PointerMode(val raw: String, val label: String) {
+enum class PointerMode(val raw: String, @param:StringRes val label: Int) {
     /** Point the phone, like a laser pointer. */
-    AIM("aim", "Aim"),
+    AIM("aim", R.string.aim),
     /** Slide the thumb across the screen. */
-    TRACKPAD("trackpad", "Trackpad");
+    TRACKPAD("trackpad", R.string.trackpad);
 
     companion object {
         fun from(raw: String?): PointerMode = entries.firstOrNull { it.raw == raw } ?: AIM
@@ -34,8 +35,8 @@ enum class PointerMode(val raw: String, val label: String) {
  * How hard the phone taps back. One setting covers the controls, another the
  * tap when the cursor snaps onto a button. Timer alerts are not affected.
  */
-enum class HapticStrength(val raw: String, val label: String) {
-    OFF("off", "Off"), LIGHT("light", "Light"), MEDIUM("medium", "Medium"), STRONG("strong", "Strong");
+enum class HapticStrength(val raw: String, @param:StringRes val label: Int) {
+    OFF("off", R.string.off), LIGHT("light", R.string.light), MEDIUM("medium", R.string.medium), STRONG("strong", R.string.strong);
 
     companion object {
         fun from(raw: String?): HapticStrength = entries.firstOrNull { it.raw == raw } ?: MEDIUM
@@ -70,6 +71,15 @@ class Prefs(context: Context) {
 
     /** Arranged button positions, normalized to the arc layout: "id=x,y;id=x,y". */
     var arcPositions by stored(prefs.getString("arcButtonPositions", "") ?: "") { prefs.edit { putString("arcButtonPositions", it) } }
+
+    /** Raw value of the largest button; empty until a layout has been saved. */
+    var arcMainButton by stored(prefs.getString("arcMainButton", "") ?: "") { prefs.edit { putString("arcMainButton", it) } }
+
+    /** Button sizes relative to normal: "id=1.25;id=0.8". */
+    var arcSizes by stored(prefs.getString("arcButtonSizes", "") ?: "") { prefs.edit { putString("arcButtonSizes", it) } }
+
+    /** Keeps the phone's screen lit while the remote is open. */
+    var keepScreenOn by stored(prefs.getBoolean("keepScreenOn", true)) { prefs.edit { putBoolean("keepScreenOn", it) } }
 
     private fun <T> stored(initial: T, save: (T) -> Unit) = StoredState(initial, save)
 

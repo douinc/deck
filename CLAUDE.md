@@ -36,6 +36,8 @@ deck/
 ├── LiveActivityWidget/  # iPhone timer Live Activity
 ├── marketing/remote-keyboard/ # Current store panels and films
 ├── Shared/              # Shared code (RemoteCommand.swift)
+├── localization/landing/   # Landing page translations, one JSON per language
+├── scripts/             # build-site.py (translated pages), check-strings.py (Apple strings)
 ├── wiki/                # GitHub wiki documentation
 ├── public/              # Logos, web captures and README images
 ├── build/               # Build artifacts
@@ -50,7 +52,7 @@ Reference @justfile and `wiki/Building.md` for platform-specific commands.
 
 ## Distribution
 
-For each release, move the `CHANGELOG.md` entries under a `## v{version}` heading and add a matching row at the top of the What's new section (`#updates`) in `index.html`, the landing page.
+For each release, move the `CHANGELOG.md` entries under a `## v{version}` heading and add a matching row at the top of the What's new section (`#updates`) in `index.html`, the landing page. Then add the new texts to `localization/landing/*.json` and run `python3 scripts/build-site.py` to rebuild the translated pages.
 
 ### Android and Windows
 
@@ -143,8 +145,16 @@ brew trust douinc/tap
 - Pointer has two modes (`PointerMode`, Settings → Pointer): Aim uses CoreMotion, Trackpad follows the thumb sliding away from the held pointer button. Both send `ptr:m:` moves
 - Snap to Buttons (`pointerSnap`, on by default, like Spotlight `pointerSpotlight`): the iPhone sends `ptr:snap:` as each hold begins; on the Mac `PointerSnapService` caches clickable-element frames from the Accessibility API and `PointerService.moveSnapped` pulls the cursor toward the nearest. Snap Strength (`SnapStrength`, `pointerSnapStrength`, light/medium/strong) goes as `ptr:pull:<level>` just before `ptr:snap:1` and scales the pull radius and hold area on both receivers
 - Haptic strength (`HapticStrength`, Settings → Haptics): `hapticStrength` for control taps and `pointerSnapHapticStrength` for the `ptr:snapped` tap, each off/light/medium/strong. All control haptics go through `iPhoneApp/Haptics.swift` (Android: `timer/Haptics.kt`); timer alerts are separate
-- Scroll button (`ScrollController`): hold and slide, sends `ptr:sc:`; `PointerService` posts scroll-wheel events
-- Arrange mode can hide any button except Settings (`arcHiddenButtons`) and re-add it from the Hidden row
+- Scroll button (`ScrollController`): hold and slide, sends `ptr:sc:`; `PointerService` posts scroll-wheel events. A double tap locks scrolling (`isLocked`): `ScrollLockSurface` covers the remote until a double tap or a still 0.7 s press
+- `ArcArrangement` (iPhone and Android) holds the main button (`arcMainButton`, default Pointer), sizes (`arcButtonSizes`), positions and hidden buttons. The main button takes Next's slot. Layouts saved without a main button keep Next
+- Arrange mode can move, resize and hide any button except Settings (`arcHiddenButtons`) and re-add it from the Hidden row
+- `keepScreenOn` (on by default): the sun button on the outer arc and Settings → Timer
+- The timer limit is at most 90 minutes (`TimerArc.maxMinutes`)
+
+### Localization
+- Languages: en, ko, ja, zh-Hans, es, fr, de, pt-BR. Every visible text needs all of them; `wiki/Contributing.md` (Localization) says where each platform keeps them and how to check
+- Swift: keys are the English literals, in `Shared/Localization/*.lproj/Localizable.strings`. A `String` variable in `Text` is not looked up: use `LocalizedStringKey` or `String(localized:)`
+- `ko/`, `ja/`, `zh/`, `es/`, `fr/`, `de/`, `pt/` are built by `scripts/build-site.py`; never edit them by hand
 
 ### Mac Accessibility recovery
 - An older copy of Deck can leave an Accessibility entry whose switch is on but no longer counts. `PermissionService.fixPermission()` clears it with `tccutil reset Accessibility <bundle id>` before prompting; `resetPermission()` is the explicit menu/setup-guide action

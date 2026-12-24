@@ -7,7 +7,7 @@ enum Handedness: String, CaseIterable, Identifiable {
     static let storageKey = "handedness"
 
     var id: String { rawValue }
-    var label: String { self == .left ? "Left" : "Right" }
+    var label: LocalizedStringKey { self == .left ? "Left" : "Right" }
 }
 
 // MARK: - Arc Layout
@@ -27,15 +27,13 @@ struct ArcLayout {
         CGPoint(x: hand == .right ? size.width + unit * 0.05 : -unit * 0.05, y: size.height)
     }
 
-    var innerRadius: CGFloat { unit * 0.70 }   // Primary row: thumb at rest
-    var outerRadius: CGFloat { unit * 1.08 }   // Secondary row: thumb extended
+    var innerRadius: CGFloat { unit * ArcControl.Ring.inner.radius }   // Primary row: thumb at rest
+    var outerRadius: CGFloat { unit * ArcControl.Ring.outer.radius }   // Secondary row: thumb extended
 
     // Golden spacing: each step outward from the thumb is the previous one
     // divided by φ — inner row → outer row → timer arc → readout.
     static let phi: CGFloat = 1.618034
 
-    /// The pocket inside the inner row, one golden step toward the thumb's base
-    var pocketRadius: CGFloat { innerRadius / Self.phi }
     var timerRadius: CGFloat { outerRadius + (outerRadius - innerRadius) / Self.phi }
     var readoutRadius: CGFloat { timerRadius + (timerRadius - outerRadius) / Self.phi }
 
@@ -105,23 +103,32 @@ struct ArcLayout {
 
 // MARK: - Arc Controls
 enum ArcControl: String, CaseIterable, Identifiable {
-    case previous, next, pointer, resetTimer, toggleTimer, settings, keyboard, scroll
+    case previous, next, pointer, resetTimer, toggleTimer, settings, keyboard, scroll, keepAwake
 
-    enum Ring { case pocket, inner, outer }
+    enum Ring {
+        case pocket, inner, outer
 
-    static let positionsKey = "arcButtonPositions"
-    static let hiddenKey = "arcHiddenButtons"
+        /// Distance from the pivot, in units of `ArcLayout.unit`. The pocket
+        /// lies inside the inner row, one golden step toward the thumb's base.
+        var radius: CGFloat {
+            switch self {
+            case .pocket: return 0.70 / ArcLayout.phi
+            case .inner: return 0.70
+            case .outer: return 1.08
+            }
+        }
+    }
 
     var id: String { rawValue }
 
     /// Inner arc holds slide control and the pointer, under the resting thumb;
-    /// the outer arc holds timer, settings and the keyboard, a thumb stretch
-    /// away. The keyboard sits straight out from the pointer: point, click, type.
-    /// Scroll tucks into the pocket under Next, in the notch between Previous and Next.
+    /// the outer arc holds timer, screen, settings and the keyboard, a thumb
+    /// stretch away. Scroll tucks into the pocket under the main button.
+    /// `ArcArrangement` swaps the main button into Next's place.
     var ring: Ring {
         switch self {
         case .previous, .next, .pointer: return .inner
-        case .resetTimer, .toggleTimer, .settings, .keyboard: return .outer
+        case .resetTimer, .toggleTimer, .keepAwake, .settings, .keyboard: return .outer
         case .scroll: return .pocket
         }
     }
@@ -143,19 +150,21 @@ enum ArcControl: String, CaseIterable, Identifiable {
         case .settings: return "gearshape"
         case .keyboard: return "keyboard"
         case .scroll: return "arrow.up.and.down"
+        case .keepAwake: return "sun.max.fill"
         }
     }
 
     var label: String {
         switch self {
-        case .previous: return "Previous"
-        case .next: return "Next"
-        case .pointer: return "Pointer"
-        case .resetTimer: return "Reset timer"
-        case .toggleTimer: return "Start timer"
-        case .settings: return "Settings"
-        case .keyboard: return "Keyboard"
-        case .scroll: return "Scroll"
+        case .previous: return String(localized: "Previous")
+        case .next: return String(localized: "Next")
+        case .pointer: return String(localized: "Pointer")
+        case .resetTimer: return String(localized: "Reset timer")
+        case .toggleTimer: return String(localized: "Start timer")
+        case .settings: return String(localized: "Settings")
+        case .keyboard: return String(localized: "Keyboard")
+        case .scroll: return String(localized: "Scroll")
+        case .keepAwake: return String(localized: "Keep screen on")
         }
     }
 
@@ -164,39 +173,13 @@ enum ArcControl: String, CaseIterable, Identifiable {
         case .previous: return 23
         case .next: return 49
         case .pointer: return 75
-        case .resetTimer: return 32
-        case .toggleTimer: return 47
-        case .settings: return 62
+        case .resetTimer: return 29
+        case .toggleTimer: return 41
+        case .keepAwake: return 53
+        case .settings: return 65
         case .keyboard: return 77
         case .scroll: return 36
         }
-    }
-
-    static func loadHidden() -> Set<ArcControl> {
-        let stored = UserDefaults.standard.stringArray(forKey: hiddenKey) ?? []
-        return Set(stored.compactMap(ArcControl.init(rawValue:)).filter(\.isRemovable))
-    }
-
-    static func saveHidden(_ hidden: Set<ArcControl>) {
-        UserDefaults.standard.set(hidden.map(\.rawValue).sorted(), forKey: hiddenKey)
-    }
-
-    static func loadPositions() -> [ArcControl: CGPoint] {
-        guard let stored = UserDefaults.standard.dictionary(forKey: positionsKey) as? [String: [Double]] else { return [:] }
-        var positions: [ArcControl: CGPoint] = [:]
-        for (key, value) in stored {
-            guard let control = ArcControl(rawValue: key), value.count == 2 else { continue }
-            positions[control] = CGPoint(x: value[0], y: value[1])
-        }
-        return positions
-    }
-
-    static func savePositions(_ positions: [ArcControl: CGPoint]) {
-        var stored: [String: [Double]] = [:]
-        for (control, point) in positions {
-            stored[control.rawValue] = [Double(point.x), Double(point.y)]
-        }
-        UserDefaults.standard.set(stored, forKey: positionsKey)
     }
 }
 
@@ -207,9 +190,12 @@ struct ArcRemoteView: View {
 
     /// When on, the Next button left-clicks instead of sending the right arrow key
     static let nextClicksKey = "nextButtonClicks"
+    /// When on, the phone's screen stays lit while the remote is open
+    static let keepScreenOnKey = "keepScreenOn"
 
     @AppStorage(Handedness.storageKey) private var hand: Handedness = .right
     @AppStorage(ArcRemoteView.nextClicksKey) private var nextClicks = false
+    @AppStorage(ArcRemoteView.keepScreenOnKey) private var keepScreenOn = true
     @StateObject private var pointer = PointerController()
     @StateObject private var keyboard = KeyboardController()
     @StateObject private var scroll = ScrollController()
@@ -218,13 +204,42 @@ struct ArcRemoteView: View {
     @State private var pickingMinutes: Int?
     @State private var readoutSize = CGSize(width: 190, height: 110)
     @State private var isArranging = ArcRemoteView.previewArranging
-    @State private var customPositions = ArcControl.loadPositions()   // Normalized, see ArcLayout
-    @State private var hiddenControls = ArcControl.loadHidden()
+    @State private var arrangement = ArcArrangement.load()
+    /// The button whose size the arrange header is changing
+    @State private var selectedControl: ArcControl?
+    /// Shown for a moment under the time after the screen button is tapped
+    @State private var screenNotice: LocalizedStringKey?
+    @State private var screenNoticeID = 0
+    @State private var arrangeAfterSettings = false
     @State private var dragOrigins: [ArcControl: CGPoint] = [:]
     @AppStorage("hasSeenRemoteTips") private var hasSeenRemoteTips = false
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
+        screen
+            .animation(.spring(duration: 0.4), value: hand)
+            .animation(.easeOut(duration: 0.15), value: pointer.isActive)
+            .animation(.easeOut(duration: 0.15), value: scroll.isActive)
+            .animation(.easeOut(duration: 0.2), value: scroll.isLocked)
+            .animation(.spring(duration: 0.3), value: arrangement.hidden)
+            .animation(.spring(duration: 0.4), value: arrangement.main)
+            .animation(.easeOut(duration: 0.2), value: isArranging)
+            .animation(.easeOut(duration: 0.25), value: keyboard.isActive)
+            .onChange(of: arrangement) { _, arrangement in
+                // A drag saves once, when it ends
+                if dragOrigins.isEmpty { arrangement.save() }
+            }
+            .onChange(of: keepScreenOn, initial: true) { _, on in
+                UIApplication.shared.isIdleTimerDisabled = on
+            }
+            .task(id: screenNoticeID) {
+                guard screenNotice != nil else { return }
+                try? await Task.sleep(for: .seconds(2))
+                if !Task.isCancelled { withAnimation { screenNotice = nil } }
+            }
+    }
+
+    private var screen: some View {
         ZStack(alignment: .bottom) {
             remote
                 // The arcs stay where the thumb expects them; the keyboard covers them
@@ -236,7 +251,14 @@ struct ArcRemoteView: View {
                     .padding(.bottom, 8)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
+
+            if scroll.isLocked {
+                ScrollLockSurface(scroll: scroll)
+                    .transition(.opacity)
+            }
         }
+        // A long scroll near an edge shouldn't open Control Center or go Home
+        .defersSystemGestures(on: scroll.isLocked ? .all : [])
         .background {
             KeyCaptureField(keyboard: keyboard)
                 .frame(width: 1, height: 1)
@@ -260,12 +282,6 @@ struct ArcRemoteView: View {
                 }
             }
         }
-        .animation(.spring(duration: 0.4), value: hand)
-        .animation(.easeOut(duration: 0.15), value: pointer.isActive)
-        .animation(.easeOut(duration: 0.15), value: scroll.isActive)
-        .animation(.spring(duration: 0.3), value: hiddenControls)
-        .animation(.easeOut(duration: 0.2), value: isArranging)
-        .animation(.easeOut(duration: 0.25), value: keyboard.isActive)
         .alert("Disconnect?", isPresented: $showDisconnectConfirm) {
             Button("Cancel", role: .cancel) { }
             Button("Disconnect", role: .destructive) {
@@ -273,15 +289,17 @@ struct ArcRemoteView: View {
                 connectionManager.disconnect()
             }
         } message: {
-            Text("Your iPhone will stop controlling \(connectionManager.connectedMacName ?? "this Mac"). You can reconnect anytime.")
+            Text("Your iPhone will stop controlling \(connectionManager.connectedMacName ?? String(localized: "this Mac")). You can reconnect anytime.")
         }
-        .sheet(isPresented: $showSettings) {
-            RemoteSettingsView(timer: timer)
+        .sheet(isPresented: $showSettings, onDismiss: {
+            if arrangeAfterSettings { startArranging() }
+            arrangeAfterSettings = false
+        }) {
+            RemoteSettingsView(timer: timer, arrangement: $arrangement) { arrangeAfterSettings = true }
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
         .onAppear {
-            UIApplication.shared.isIdleTimerDisabled = true
             connectionManager.onSnap = { [weak pointer] in pointer?.didSnap() }
             pointer.send = { [weak connectionManager, weak keyboard] message in
                 connectionManager?.sendPointer(message)
@@ -309,23 +327,26 @@ struct ArcRemoteView: View {
             connectionManager.onSnap = nil
             UIApplication.shared.isIdleTimerDisabled = false
             pointer.cancel()
-            scroll.pressEnded()
+            scroll.unlock(quietly: true)
             keyboard.close()
         }
         .onChange(of: scenePhase) { _, phase in
             if phase != .active {
                 pointer.cancel()
-                scroll.pressEnded()
+                scroll.cancel()
             }
             // Hands the Mac its own input source back while Deck is away
-            if phase == .background { keyboard.close() }
+            if phase == .background {
+                keyboard.close()
+                scroll.unlock(quietly: true)
+            }
         }
     }
 
     private var remote: some View {
         VStack(spacing: 0) {
             StatusBarView(
-                macName: connectionManager.connectedMacName ?? "Connected",
+                macName: connectionManager.connectedMacName,
                 onDisconnect: { showDisconnectConfirm = true }
             )
 
@@ -342,13 +363,12 @@ struct ArcRemoteView: View {
 
                     TimerArc(layout: layout, timer: timer, pickingMinutes: $pickingMinutes)
                         .allowsHitTesting(!isArranging)
-                        .opacity(isArranging || keyboard.isActive ? 0.4 : 1)
+                        .opacity(scroll.isLocked ? 0.15 : isArranging || keyboard.isActive ? 0.4 : 1)
 
                     if isArranging {
                         ArrangeHeader(alignTrailing: hand == .left,
-                                      canReset: !customPositions.isEmpty || !hiddenControls.isEmpty,
-                                      hidden: ArcControl.allCases.filter(hiddenControls.contains),
-                                      onAdd: { hiddenControls.remove($0); ArcControl.saveHidden(hiddenControls) },
+                                      arrangement: $arrangement,
+                                      selected: selectedControl,
                                       onReset: resetArrangement,
                                       onDone: finishArranging)
                             .padding(.horizontal, layout.margin)
@@ -358,7 +378,7 @@ struct ArcRemoteView: View {
                     } else {
                         let origin = layout.readoutOrigin(for: readoutSize)
                         TimerReadout(timer: timer, pointerActive: pointer.isActive, scrolling: scroll.isActive,
-                                     typing: keyboard.isActive,
+                                     typing: keyboard.isActive, notice: screenNotice,
                                      pickingMinutes: pickingMinutes,
                                      alignTrailing: hand == .left, timeSize: layout.unit * 0.19)
                             .fixedSize()
@@ -388,14 +408,19 @@ struct ArcRemoteView: View {
         // Whichever held button is down; the rest step back while it works
         let busy: ArcControl? = pointer.isActive ? .pointer : scroll.isActive ? .scroll : nil
 
-        return ForEach(ArcControl.allCases.filter { !hiddenControls.contains($0) }) { control in
-            let diameter = control == .next ? layout.primaryDiameter : layout.secondaryDiameter
+        return ForEach(ArcControl.allCases.filter { !arrangement.hidden.contains($0) }) { control in
+            let diameter = arrangement.diameter(of: control, in: layout)
 
             controlBody(control, diameter: diameter)
                 .allowsHitTesting(!isArranging)
+                .overlay {
+                    if isArranging && control == selectedControl {
+                        Circle().strokeBorder(TimerTint.onTrack, lineWidth: 3).padding(-5)
+                    }
+                }
                 .overlay(alignment: .topLeading) {
                     if isArranging && control.isRemovable {
-                        RemoveBadge(label: "Hide \(control.label)") { hide(control) }
+                        RemoveBadge(label: String(localized: "Hide \(control.label)")) { hide(control) }
                     }
                 }
                 .modifier(Wobble(active: isArranging, seed: Double(control.defaultDegrees)))
@@ -403,28 +428,30 @@ struct ArcRemoteView: View {
                 .contentShape(Circle())
                 .gesture(isArranging ? moveGesture(control, layout: layout, diameter: diameter) : nil)
                 .simultaneousGesture(canStartArranging(from: control) ? arrangeGesture : nil)
-                .opacity((busy != nil && control != busy) || keyboard.isActive ? 0.3 : 1)
-                .zIndex(dragOrigins[control] == nil ? 0 : 1)
-                .position(position(of: control, in: layout))
+                .opacity(scroll.isLocked ? 0 : (busy != nil && control != busy) || keyboard.isActive ? 0.3 : 1)
+                .zIndex(control == selectedControl ? 1 : 0)
+                .position(position(of: control, in: layout, diameter: diameter))
                 .transition(.scale(scale: 0.4).combined(with: .opacity))
         }
     }
 
     @ViewBuilder
     private func controlBody(_ control: ArcControl, diameter: CGFloat) -> some View {
+        let prominent = control == arrangement.main
+
         switch control {
         case .previous:
-            ArcButton(systemImage: "chevron.left", label: "Previous", diameter: diameter) {
+            ArcButton(systemImage: "chevron.left", label: "Previous", diameter: diameter, prominent: prominent) {
                 connectionManager.previousSlide()
             }
         case .next:
-            ArcButton(systemImage: "chevron.right", label: "Next", diameter: diameter, prominent: true) {
+            ArcButton(systemImage: "chevron.right", label: "Next", diameter: diameter, prominent: prominent) {
                 if nextClicks { connectionManager.click() } else { connectionManager.nextSlide() }
             }
         case .pointer:
-            PointerButton(pointer: pointer, diameter: diameter)
+            PointerButton(pointer: pointer, diameter: diameter, prominent: prominent)
         case .resetTimer:
-            ArcButton(systemImage: "arrow.counterclockwise", label: "Reset timer", diameter: diameter) {
+            ArcButton(systemImage: "arrow.counterclockwise", label: "Reset timer", diameter: diameter, prominent: prominent) {
                 timer.reset()
             }
         case .toggleTimer:
@@ -432,34 +459,48 @@ struct ArcRemoteView: View {
                 systemImage: timer.isRunning ? "pause.fill" : "play.fill",
                 label: timer.isRunning ? "Pause timer" : "Start timer",
                 diameter: diameter,
+                prominent: prominent,
                 tint: timer.isRunning ? .orange : .green
             ) {
                 timer.toggle()
             }
         case .settings:
-            ArcButton(systemImage: "gearshape", label: "Settings", diameter: diameter) {
+            ArcButton(systemImage: "gearshape", label: "Settings", diameter: diameter, prominent: prominent) {
                 showSettings = true
             }
         case .keyboard:
-            ArcButton(systemImage: "keyboard", label: "Keyboard", diameter: diameter) {
+            ArcButton(systemImage: "keyboard", label: "Keyboard", diameter: diameter, prominent: prominent) {
                 keyboard.open()
             }
         case .scroll:
-            ScrollButton(scroll: scroll, diameter: diameter)
+            ScrollButton(scroll: scroll, diameter: diameter, prominent: prominent)
+        case .keepAwake:
+            ArcButton(
+                systemImage: keepScreenOn ? "sun.max.fill" : "moon.zzz",
+                label: "Keep screen on",
+                diameter: diameter,
+                prominent: prominent,
+                tint: keepScreenOn ? TimerTint.wrapUp : .white
+            ) {
+                keepScreenOn.toggle()
+                Haptics.shared.play(.command)
+                withAnimation { screenNotice = keepScreenOn ? "Screen stays on" : "Screen can turn off" }
+                screenNoticeID += 1
+            }
+            .accessibilityValue(keepScreenOn ? "On" : "Off")
         }
     }
 
-    private func position(of control: ArcControl, in layout: ArcLayout) -> CGPoint {
-        if let custom = customPositions[control] {
-            return layout.point(normalized: custom)
-        }
-        let radius: CGFloat
-        switch control.ring {
-        case .pocket: radius = layout.pocketRadius
-        case .inner: radius = layout.innerRadius
-        case .outer: radius = layout.outerRadius
-        }
-        return layout.point(radius: radius, degrees: control.defaultDegrees)
+    /// Where the button is drawn: its saved place, nudged so that all of it
+    /// stays on screen however large it was made
+    private func position(of control: ArcControl, in layout: ArcLayout, diameter: CGFloat) -> CGPoint {
+        clamped(layout.point(normalized: arrangement.normalizedPosition(of: control)), diameter: diameter, in: layout)
+    }
+
+    private func clamped(_ point: CGPoint, diameter: CGFloat, in layout: ArcLayout) -> CGPoint {
+        let inset = diameter / 2 + 4
+        return CGPoint(x: min(max(point.x, inset), max(inset, layout.size.width - inset)),
+                       y: min(max(point.y, inset), max(inset, layout.size.height - inset)))
     }
 
     // MARK: - Arranging
@@ -477,55 +518,59 @@ struct ArcRemoteView: View {
     /// they work. Arranging is also locked while the timer runs, so a thumb
     /// resting on a button mid-talk can't put the remote into edit mode.
     private func canStartArranging(from control: ArcControl) -> Bool {
-        !isArranging && !control.isHeld && !timer.isRunning && !pointer.isActive && !scroll.isActive
+        !isArranging && !control.isHeld && !timer.isRunning && !pointer.isActive && !scroll.isActive && !scroll.isLocked
     }
 
     private func hide(_ control: ArcControl) {
         guard control.isRemovable else { return }
         dragOrigins[control] = nil
-        hiddenControls.insert(control)
-        ArcControl.saveHidden(hiddenControls)
+        if selectedControl == control { selectedControl = nil }
+        arrangement.hidden.insert(control)
+    }
+
+    private func startArranging() {
+        selectedControl = arrangement.hidden.contains(arrangement.main) ? nil : arrangement.main
+        isArranging = true
     }
 
     private var arrangeGesture: some Gesture {
         LongPressGesture(minimumDuration: 0.8)
             .onEnded { _ in
                 Haptics.shared.play(.command)
-                isArranging = true
+                startArranging()
             }
     }
 
     private func moveGesture(_ control: ArcControl, layout: ArcLayout, diameter: CGFloat) -> some Gesture {
         DragGesture(minimumDistance: 0, coordinateSpace: .named(Self.arcSpace))
             .onChanged { value in
-                let origin = dragOrigins[control] ?? position(of: control, in: layout)
+                selectedControl = control
+                // A tap only selects the button; wait for real travel before moving it
+                guard dragOrigins[control] != nil || hypot(value.translation.width, value.translation.height) >= 6 else { return }
+                let origin = dragOrigins[control] ?? position(of: control, in: layout, diameter: diameter)
                 dragOrigins[control] = origin
 
-                // Keep the whole button on screen
-                let inset = diameter / 2 + 4
-                let x = min(max(origin.x + value.translation.width, inset), layout.size.width - inset)
-                let y = min(max(origin.y + value.translation.height, inset), layout.size.height - inset)
-                customPositions[control] = layout.normalized(CGPoint(x: x, y: y))
+                let target = CGPoint(x: origin.x + value.translation.width, y: origin.y + value.translation.height)
+                arrangement.positions[control] = layout.normalized(clamped(target, diameter: diameter, in: layout))
             }
             .onEnded { _ in
                 dragOrigins[control] = nil
-                ArcControl.savePositions(customPositions)
+                arrangement.save()
             }
     }
 
     private func finishArranging() {
         dragOrigins = [:]
+        selectedControl = nil
         isArranging = false
-        ArcControl.savePositions(customPositions)
+        arrangement.save()
     }
 
     private func resetArrangement() {
         withAnimation(.spring(duration: 0.4)) {
-            customPositions = [:]
-            hiddenControls = []
+            arrangement = ArcArrangement()
+            selectedControl = arrangement.main
         }
-        ArcControl.savePositions(customPositions)
-        ArcControl.saveHidden(hiddenControls)
     }
 }
 
@@ -533,11 +578,13 @@ struct ArcRemoteView: View {
 /// Replaces the timer readout while buttons are being rearranged
 struct ArrangeHeader: View {
     let alignTrailing: Bool
-    let canReset: Bool
-    var hidden: [ArcControl] = []
-    var onAdd: (ArcControl) -> Void = { _ in }
+    @Binding var arrangement: ArcArrangement
+    /// The button last touched; its size and role can be changed here
+    let selected: ArcControl?
     let onReset: () -> Void
     let onDone: () -> Void
+
+    private var hidden: [ArcControl] { ArcControl.allCases.filter(arrangement.hidden.contains) }
 
     var body: some View {
         VStack(alignment: alignTrailing ? .trailing : .leading, spacing: 6) {
@@ -545,7 +592,7 @@ struct ArrangeHeader: View {
                 .font(.title2.weight(.semibold))
                 .foregroundStyle(.white)
 
-            Text("Drag each button to where your thumb wants it. Tap − to hide one you don't use.")
+            Text("Drag each button to where your thumb wants it. Tap one to resize it, or tap − to hide it.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(alignTrailing ? .trailing : .leading)
@@ -558,7 +605,7 @@ struct ArrangeHeader: View {
                     .padding(.vertical, 9)
                     .background(.white, in: Capsule())
 
-                if canReset {
+                if arrangement.isCustomized {
                     Button("Reset", action: onReset)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.white)
@@ -568,6 +615,11 @@ struct ArrangeHeader: View {
                 }
             }
             .padding(.top, 8)
+
+            if let selected {
+                sizeControls(for: selected)
+                    .padding(.top, 14)
+            }
 
             if !hidden.isEmpty {
                 // Hidden buttons wait here; tap one to put it back
@@ -589,10 +641,50 @@ struct ArrangeHeader: View {
         }
     }
 
+    private func sizeControls(for control: ArcControl) -> some View {
+        VStack(alignment: alignTrailing ? .trailing : .leading, spacing: 8) {
+            HStack(spacing: 10) {
+                Label(control.label, systemImage: control.systemImage)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.white)
+
+                if control == arrangement.main {
+                    Text("Main button")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(TimerTint.onTrack)
+                } else {
+                    Button("Make Main") {
+                        Haptics.shared.play(.command)
+                        arrangement.setMain(control)
+                    }
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.black)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(TimerTint.onTrack, in: Capsule())
+                }
+            }
+
+            Slider(value: Binding(
+                get: { arrangement.size(of: control) },
+                set: { arrangement.setSize($0, of: control) }
+            ), in: ArcArrangement.sizeRange) {
+                Text("Button Size")
+            } minimumValueLabel: {
+                Image(systemName: "circle.fill").font(.system(size: 8))
+            } maximumValueLabel: {
+                Image(systemName: "circle.fill").font(.system(size: 18))
+            }
+            .tint(TimerTint.onTrack)
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: 260)
+        }
+    }
+
     private var hiddenRow: some View {
         HStack(spacing: 10) {
             ForEach(hidden) { control in
-                Button { onAdd(control) } label: {
+                Button { arrangement.hidden.remove(control) } label: {
                     Image(systemName: control.systemImage)
                         .font(.system(size: 17, weight: .medium))
                         .foregroundStyle(.white)
@@ -663,7 +755,7 @@ struct Wobble: ViewModifier {
 // MARK: - Arc Button
 struct ArcButton: View {
     let systemImage: String
-    let label: String
+    let label: LocalizedStringKey
     let diameter: CGFloat
     var prominent = false
     var tint: Color = .white
@@ -706,6 +798,7 @@ struct ArcPressStyle: ButtonStyle {
 struct PointerButton: View {
     @ObservedObject var pointer: PointerController
     let diameter: CGFloat
+    var prominent = false
 
     @AppStorage(PointerMode.storageKey) private var mode: PointerMode = .aim
 
@@ -714,18 +807,20 @@ struct PointerButton: View {
 
     var body: some View {
         Image(systemName: mode == .aim ? "cursorarrow.motionlines" : "hand.point.up.left")
-            .font(.system(size: diameter * 0.34, weight: .medium))
-            .foregroundStyle(pointer.isActive ? Color.black : Color.white)
+            .font(.system(size: diameter * (prominent ? 0.38 : 0.34), weight: prominent ? .regular : .medium))
+            .foregroundStyle(pointer.isActive || prominent ? Color.black : Color.white)
             .contentTransition(.symbolEffect(.replace))
             .frame(width: diameter, height: diameter)
             .background {
-                if pointer.isActive {
-                    Circle().fill(.white)
+                if pointer.isActive || prominent {
+                    Circle().fill(.white.opacity(pointer.isActive ? 1 : 0.94))
                 } else {
                     Circle().fill(.ultraThinMaterial)
                 }
             }
-            .overlay(Circle().strokeBorder(.white.opacity(0.14), lineWidth: 1))
+            .overlay(Circle().strokeBorder(.white.opacity(prominent ? 0 : 0.14), lineWidth: 1))
+            // The main button is already white, so a glow says it is held
+            .shadow(color: .white.opacity(pointer.isActive ? 0.5 : 0), radius: 18)
             .scaleEffect(pointer.isActive ? 1.15 : 1.0)
             .contentShape(Circle())
             .gesture(
@@ -746,26 +841,30 @@ struct PointerButton: View {
 }
 
 // MARK: - Scroll Button
-/// Hold and slide the thumb away from here to scroll what's under the Mac's cursor
+/// Hold and slide the thumb away from here to scroll what's under the Mac's
+/// cursor. Double-tap to lock scrolling on (see `ScrollLockSurface`).
 struct ScrollButton: View {
     @ObservedObject var scroll: ScrollController
     let diameter: CGFloat
+    var prominent = false
 
     @GestureState private var isHeld = false
 
     var body: some View {
         Image(systemName: "arrow.up.and.down")
-            .font(.system(size: diameter * 0.34, weight: .medium))
-            .foregroundStyle(scroll.isActive ? Color.black : Color.white)
+            .font(.system(size: diameter * (prominent ? 0.38 : 0.34), weight: prominent ? .regular : .medium))
+            .foregroundStyle(scroll.isActive || prominent ? Color.black : Color.white)
             .frame(width: diameter, height: diameter)
             .background {
-                if scroll.isActive {
-                    Circle().fill(.white)
+                if scroll.isActive || prominent {
+                    Circle().fill(.white.opacity(scroll.isActive ? 1 : 0.94))
                 } else {
                     Circle().fill(.ultraThinMaterial)
                 }
             }
-            .overlay(Circle().strokeBorder(.white.opacity(0.14), lineWidth: 1))
+            .overlay(Circle().strokeBorder(.white.opacity(prominent ? 0 : 0.14), lineWidth: 1))
+            // The main button is already white, so a glow says it is held
+            .shadow(color: .white.opacity(scroll.isActive ? 0.5 : 0), radius: 18)
             .scaleEffect(scroll.isActive ? 1.15 : 1.0)
             .contentShape(Circle())
             .gesture(
@@ -777,14 +876,79 @@ struct ScrollButton: View {
                 if held { scroll.pressBegan() } else { scroll.pressEnded() }
             }
             .accessibilityLabel("Scroll")
-            .accessibilityHint("Hold and slide to scroll what is under the Mac's cursor.")
+            .accessibilityHint("Hold and slide to scroll what is under the Mac's cursor. Double-tap to lock scrolling.")
             .accessibilityAddTraits(.isButton)
+            .accessibilityAction(named: "Lock scrolling") { scroll.lock() }
+    }
+}
+
+// MARK: - Scroll Lock Surface
+/// Covers the whole remote while scrolling is locked: a slide anywhere scrolls.
+/// A double tap or a still long press puts the buttons back. The glowing edge
+/// says the screen is in another mode, and the ring fills as a press unlocks it.
+struct ScrollLockSurface: View {
+    @ObservedObject var scroll: ScrollController
+
+    @GestureState private var isHeld = false
+
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            // Clear enough that the timer stays readable
+            Color.black.opacity(0.25)
+
+            RoundedRectangle(cornerRadius: 48, style: .continuous)
+                .strokeBorder(TimerTint.onTrack.opacity(scroll.isActive ? 0.9 : 0.5), lineWidth: 3)
+                .shadow(color: TimerTint.onTrack.opacity(scroll.isActive ? 0.8 : 0.4), radius: 12)
+
+            VStack(spacing: 14) {
+                Image(systemName: "arrow.up.and.down")
+                    .font(.system(size: 40, weight: .regular))
+                    .foregroundStyle(.black)
+                    .frame(width: 104, height: 104)
+                    .background(TimerTint.onTrack, in: Circle())
+                    .overlay {
+                        Circle()
+                            .trim(from: 0, to: scroll.isUnlocking ? 1 : 0)
+                            .stroke(.white, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                            .rotationEffect(.degrees(-90))
+                            .padding(-10)
+                            .animation(scroll.isUnlocking ? .linear(duration: ScrollController.unlockHold) : .easeOut(duration: 0.15),
+                                       value: scroll.isUnlocking)
+                    }
+
+                Text("Scrolling is locked on")
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(.white)
+                Text("Slide anywhere to scroll. Double-tap or hold to unlock.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+            }
+            .padding(.horizontal, 40)
+            .padding(.bottom, 130)
+        }
+        .ignoresSafeArea()
+        .contentShape(Rectangle())
+        .gesture(
+            DragGesture(minimumDistance: 0)
+                .updating($isHeld) { _, state, _ in state = true }
+                .onChanged { scroll.dragChanged(translation: $0.translation, time: $0.time) }
+        )
+        .onChange(of: isHeld) { _, held in
+            if held { scroll.pressBegan() } else { scroll.pressEnded() }
+        }
+        // While it fades out, touches belong to the buttons again
+        .allowsHitTesting(scroll.isLocked)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction(named: "Unlock scrolling") { scroll.unlock() }
+        .accessibilityAction { scroll.unlock() }
     }
 }
 
 // MARK: - Timer Arc
 /// Time gauge on an arc concentric with the button rows, drawn like a watch's
-/// chapter ring: a hairline track, one tick per minute, and a glowing head.
+/// chapter ring: a hairline track, one tick every three minutes, and a glowing head.
 ///
 /// While the timer is stopped, sliding along the arc sets the limit. The bar
 /// stays where it was set and drains as the talk counts down. With no limit
@@ -795,8 +959,9 @@ struct TimerArc: View {
     /// Minutes being picked mid-drag (0 = no limit), nil when not dragging
     @Binding var pickingMinutes: Int?
 
-    static let maxMinutes = 30
-
+    static let maxMinutes = 90
+    /// A tick per minute would blur into a band; every fifth, longer one is a quarter hour
+    private static let tickCount = maxMinutes / 3
 
     // Line weights step up by φ² from the hairline
     private let hairline: CGFloat = 1
@@ -813,9 +978,9 @@ struct TimerArc: View {
 
         ZStack {
             // Chapter ring
-            ArcTicks(layout: layout, start: start, end: end, count: Self.maxMinutes, lit: 1)
+            ArcTicks(layout: layout, start: start, end: end, count: Self.tickCount, lit: 1)
                 .stroke(.white.opacity(isOverTime ? 0 : 0.2), style: StrokeStyle(lineWidth: hairline, lineCap: .round))
-            ArcTicks(layout: layout, start: start, end: end, count: Self.maxMinutes, lit: isOverTime ? 1 : fraction)
+            ArcTicks(layout: layout, start: start, end: end, count: Self.tickCount, lit: isOverTime ? 1 : fraction)
                 .stroke(color, style: StrokeStyle(lineWidth: hairline * 1.5, lineCap: .round))
                 .animation(glide, value: fraction)
 
@@ -869,7 +1034,7 @@ struct TimerArc: View {
 
     /// Scale shown only while sliding, so the resting arc stays quiet
     private func minuteLabels(start: Double, end: Double) -> some View {
-        ForEach([10, 20, 30], id: \.self) { minute in
+        ForEach([30, 60, 90], id: \.self) { minute in
             let degrees = start + (end - start) * Double(minute) / Double(Self.maxMinutes)
             Text("\(minute)")
                 .font(.system(size: 11, weight: .semibold, design: .rounded))
@@ -886,7 +1051,14 @@ struct TimerArc: View {
         let across = layout.hand == .right ? layout.pivot.x - location.x : location.x - layout.pivot.x
         let degrees = atan2(layout.pivot.y - location.y, across) * 180 / .pi
         let fraction = min(max((degrees - start) / (end - start), 0), 1)
-        return Int((fraction * Double(Self.maxMinutes)).rounded())
+        return Self.snapped(fraction * Double(Self.maxMinutes))
+    }
+
+    /// Every minute can be picked, but multiples of five, which most talks
+    /// use, have a wider catch: at 90 minutes a single one is only ~5 pt long.
+    static func snapped(_ minutes: Double) -> Int {
+        let five = (minutes / 5).rounded() * 5
+        return Int(abs(minutes - five) < 0.8 ? five : minutes.rounded())
     }
 
     private var fraction: Double {
@@ -928,7 +1100,7 @@ enum TimerTint {
 }
 
 // MARK: - Arc Ticks
-/// Minute marks just outside the track; every fifth is φ times longer.
+/// Marks just outside the track; every fifth is φ times longer.
 /// `lit` draws only the marks up to that fraction of the arc.
 struct ArcTicks: Shape {
     let layout: ArcLayout
@@ -988,6 +1160,8 @@ struct TimerReadout: View {
     let pointerActive: Bool
     var scrolling = false
     var typing = false
+    /// A short confirmation that takes the caption's place for a moment
+    var notice: LocalizedStringKey?
     /// Minutes being picked on the arc (0 = no limit), nil when not dragging
     let pickingMinutes: Int?
     let alignTrailing: Bool
@@ -1008,7 +1182,7 @@ struct TimerReadout: View {
                 .foregroundStyle(.secondary)
                 .contentTransition(.opacity)
         }
-        .opacity(timer.isRunning || pointerActive || scrolling || typing || pickingMinutes != nil ? 1 : 0.6)
+        .opacity(timer.isRunning || pointerActive || scrolling || typing || notice != nil || pickingMinutes != nil ? 1 : 0.6)
         .accessibilityElement(children: .combine)
     }
 
@@ -1022,16 +1196,17 @@ struct TimerReadout: View {
         return String(format: "%@%02d:%02d", remaining < 0 ? "+" : "", seconds / 60, seconds % 60)
     }
 
-    private var caption: String {
+    private var caption: LocalizedStringKey {
         if let pickingMinutes { return pickingMinutes == 0 ? "No limit" : "Time limit" }
+        if let notice { return notice }
         if pointerActive { return "Pointer active" }
         if scrolling { return "Scrolling" }
         if typing { return "Typing on Mac" }
         if let total = timer.config.totalDuration {
-            let limit = "\(Int(total) / 60) min"
-            if timer.elapsedTime >= total { return "Over \(limit)" }
-            if timer.isRunning { return "Left of \(limit)" }
-            return timer.elapsedTime > 0 ? "Paused · \(limit)" : "\(limit) limit"
+            let limit = Int(total) / 60
+            if timer.elapsedTime >= total { return "Over \(limit) min" }
+            if timer.isRunning { return "Left of \(limit) min" }
+            return timer.elapsedTime > 0 ? "Paused · \(limit) min" : "\(limit) min limit"
         }
         if timer.isRunning { return "Elapsed" }
         if timer.elapsedTime > 0 { return "Paused" }

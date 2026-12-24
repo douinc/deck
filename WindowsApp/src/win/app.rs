@@ -24,6 +24,7 @@ use super::ble::Ble;
 use super::input::{self, Job};
 use super::spotlight::{self, Spotlight};
 use super::{autostart, copy_wide, lock, system, wide, BleStatus, Shared, WM_APP_SPOTLIGHT, WM_APP_STATE, WM_APP_TRAY};
+use crate::i18n::{self, tr, trf};
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 const CLASS_NAME: PCWSTR = w!("DeckReceiverWindow");
@@ -63,15 +64,16 @@ fn with_app<R>(f: impl FnOnce(&mut App) -> R) -> Option<R> {
 
 pub fn run() {
     system::enable_dpi_awareness();
+    i18n::set_language(system::ui_language());
     let Some(_instance_lock) = system::single_instance() else {
-        message_box("Deck is already running. Look for its icon in the notification area of the taskbar.");
+        message_box(tr("Deck is already running. Look for its icon in the notification area of the taskbar."));
         return;
     };
     autostart::refresh();
 
     let shared = Shared::new(system::display_name());
     let Some(hwnd) = create_main_window() else {
-        message_box("Deck couldn't start (no main window).");
+        message_box(tr("Deck couldn't start (no main window)."));
         return;
     };
     shared.set_hwnd(hwnd);
@@ -266,12 +268,12 @@ fn handle_command(command: usize) {
             if let Err(error) = autostart::set_enabled(enable) {
                 message_box(match error {
                     autostart::AutostartError::DisabledInSettings => {
-                        "Launch at Login is turned off for Deck in Windows Settings. Turn it on in Settings → Apps → Startup."
+                        tr("Launch at Login is turned off for Deck in Windows Settings. Turn it on in Settings → Apps → Startup.")
                     }
                     autostart::AutostartError::ManagedByPolicy => {
-                        "Launch at Login for Deck is managed by your organization."
+                        tr("Launch at Login for Deck is managed by your organization.")
                     }
-                    autostart::AutostartError::Other => "Deck couldn't change Launch at Login.",
+                    autostart::AutostartError::Other => tr("Deck couldn't change Launch at Login."),
                 });
             }
         }
@@ -280,9 +282,9 @@ fn handle_command(command: usize) {
         },
         ID_ABOUT => {
             let name = with_app(|app| app.shared.display_name.clone()).unwrap_or_default();
-            message_box(&format!(
-                "Deck for Windows {VERSION}\n\nReceiver for the Deck presentation remote, over Bluetooth LE.\n\
-                 Phones see this PC as “{name}”.\n\nhttps://github.com/douinc/deck\n© DOU Inc."
+            message_box(&trf(
+                "Deck for Windows {0}\n\nReceiver for the Deck presentation remote, over Bluetooth LE.\nPhones see this PC as “{1}”.\n\nhttps://github.com/douinc/deck\n© DOU Inc.",
+                &[VERSION, &name],
             ));
         }
         ID_QUIT => {
@@ -301,10 +303,10 @@ impl App {
         let status = lock(&self.shared.status).clone();
         let devices = lock(&self.shared.devices).clone();
         if !self.listening {
-            return "Deck is paused".into();
+            return tr("Deck is paused").into();
         }
         if status == BleStatus::Advertising && !devices.is_empty() {
-            return format!("Connected to {}", devices.join(", "));
+            return trf("Connected to {0}", &[&devices.join(", ")]);
         }
         status.summary()
     }
@@ -321,14 +323,14 @@ impl App {
         // 1. Problems first, each with a fix where there is one.
         match &status {
             BleStatus::RadioOff => {
-                items.push(info("Bluetooth is off".into()));
-                items.push((MF_STRING, ID_BLUETOOTH_SETTINGS, "Turn On Bluetooth…".into()));
+                items.push(info(tr("Bluetooth is off").into()));
+                items.push((MF_STRING, ID_BLUETOOTH_SETTINGS, tr("Turn On Bluetooth…").into()));
                 items.push((MF_SEPARATOR, 0, String::new()));
             }
             BleStatus::NoAdapter | BleStatus::PeripheralUnsupported | BleStatus::Error(_) if self.listening => {
                 items.push(info(status.summary()));
                 if status == BleStatus::PeripheralUnsupported {
-                    items.push(info("A Bluetooth adapter with LE peripheral support is needed".into()));
+                    items.push(info(tr("A Bluetooth adapter with LE peripheral support is needed").into()));
                 }
                 items.push((MF_SEPARATOR, 0, String::new()));
             }
@@ -337,30 +339,30 @@ impl App {
 
         // 2. Where things stand, in plain words.
         if !self.listening {
-            items.push(info("Deck is paused".into()));
-            items.push(info("Your phone can't connect while paused".into()));
+            items.push(info(tr("Deck is paused").into()));
+            items.push(info(tr("Your phone can't connect while paused").into()));
         } else if !devices.is_empty() {
             for device in &devices {
-                items.push(info(format!("Connected to {device}")));
+                items.push(info(trf("Connected to {0}", &[device])));
             }
             items.push(info(match last {
-                Some(command) => format!("Last: {command}"),
-                None => "Tap Next on your phone to change slides".into(),
+                Some(command) => trf("Last: {0}", &[command]),
+                None => tr("Tap Next on your phone to change slides").into(),
             }));
         } else if status == BleStatus::Advertising {
-            items.push(info("Waiting for your phone…".into()));
-            items.push(info(format!("Open Deck on your phone and tap “{name}”")));
+            items.push(info(tr("Waiting for your phone…").into()));
+            items.push(info(trf("Open Deck on your phone and tap “{0}”", &[name])));
         } else if status == BleStatus::Starting {
             items.push(info(status.summary()));
         }
         items.push((MF_SEPARATOR, 0, String::new()));
 
-        items.push((MF_STRING, ID_TOGGLE, if self.listening { "Stop Listening" } else { "Start Listening" }.into()));
+        items.push((MF_STRING, ID_TOGGLE, if self.listening { tr("Stop Listening") } else { tr("Start Listening") }.into()));
         let login = if autostart::is_enabled() { MF_STRING | MF_CHECKED } else { MF_STRING };
-        items.push((login, ID_LOGIN, "Launch at Login".into()));
+        items.push((login, ID_LOGIN, tr("Launch at Login").into()));
         items.push((MF_SEPARATOR, 0, String::new()));
-        items.push((MF_STRING, ID_ABOUT, format!("About Deck {VERSION}…")));
-        items.push((MF_STRING, ID_QUIT, "Quit Deck".into()));
+        items.push((MF_STRING, ID_ABOUT, trf("About Deck {0}…", &[VERSION])));
+        items.push((MF_STRING, ID_QUIT, tr("Quit Deck").into()));
 
         unsafe {
             let menu = CreatePopupMenu().ok()?;

@@ -1,0 +1,2 @@
+NSLocalNetworkUsageDescription = "Deck 需要访问本地网络，才能找到并连接你的 Mac。";
+NSBluetoothAlwaysUsageDescription = "没有 Wi-Fi 时，Deck 使用蓝牙连接你的 Mac。";

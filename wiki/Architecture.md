@@ -223,7 +223,7 @@ graph TD
 
     Remote --> Status[StatusBarView]
     Remote --> Arc[TimerArc + TimerReadout]
-    Remote --> Controls[ArcButton x6 + PointerButton + ScrollButton]
+    Remote --> Controls[ArcButton x7 + PointerButton + ScrollButton]
     Remote --> Keys[KeyPanel + KeyCaptureField]
     Remote --> Settings[RemoteSettingsView]
     Remote --> Tips[RemoteTipsOverlay]
@@ -235,15 +235,19 @@ graph TD
 
 | Ring | Radius (× unit) | Holds |
 |------|-----------------|-------|
-| Pocket | inner / φ ≈ 0.43 | Scroll (36°), in the notch between Previous and Next |
-| Inner | 0.70 | Previous (23°), Next (49°), Pointer (75°) |
-| Outer | 1.08 | Reset timer (32°), Start/Pause (47°), Settings (62°), Keyboard (77°) |
-| Timer | outer + (outer − inner) / φ ≈ 1.315 | Timer arc with one tick per minute |
+| Pocket | inner / φ ≈ 0.43 | Scroll (36°), in the notch under the main button |
+| Inner | 0.70 | Previous (23°), the main button (49°), and Next or Pointer (75°) |
+| Outer | 1.08 | Reset timer (29°), Start/Pause (41°), Keep screen on (53°), Settings (65°), Keyboard (77°) |
+| Timer | outer + (outer − inner) / φ ≈ 1.315 | Timer arc with one tick per 3 minutes, longer every 15 |
 | Readout | one more golden step out | Time and caption |
 
 `unit` is the screen width, capped at 55% of the height so the arcs fit short screens. Angles are measured at the pivot from the bottom edge. Switching `Handedness` mirrors the pivot to the other corner.
 
-Arrange mode can also hide any button except Settings (the minus badge) and put it back from the Hidden row in the header. Hidden buttons are stored under `arcHiddenButtons`; Reset shows them all again.
+`ArcArrangement` holds what the user can change: the main button (`arcMainButton`), sizes (`arcButtonSizes`, 0.7 to 1.6 times the default), positions (`arcButtonPositions`) and hidden buttons (`arcHiddenButtons`). Android stores the same four under the same names.
+
+- The main button is Pointer unless the user picks another. It takes Next's slot in the middle of the inner row, and Next takes the slot the main button left empty. In a layout with moved buttons, only the two that trade places move.
+- A layout saved before there was a main button (positions but no `arcMainButton`) keeps Next as the main button and starts with the keep-screen-on button hidden, so nothing lands on a button the user placed.
+- In arrange mode a tap selects a button to resize or make main. Any button except Settings can be hidden (the minus badge) and put back from the Hidden row. Reset clears all four.
 
 Custom button positions are stored normalized (distance from the pivot in units, x across and y up), so a saved layout mirrors with the holding hand and scales to other screen sizes.
 
@@ -253,7 +257,9 @@ The landing page (`index.html`) and App Store panels (`marketing/appstore/rings.
 
 `PresentationTimer` ticks once a second and owns the haptics: an interval pulse, three pulses at the halfway point, a long buzz at the limit, and two pulses every 30 seconds of overrun. `TimerTint` maps progress to the four colors (mint under 75%, amber from 75%, orange from 90%, coral when over).
 
-`TimerArc` doubles as the limit picker. Dragging along it while stopped sets 0 to 30 minutes; hit testing is disabled while the timer runs.
+`TimerArc` doubles as the limit picker. Dragging along it while stopped sets 0 to 90 minutes, with a light magnet on multiples of 5; hit testing is disabled while the timer runs.
+
+Elapsed time is measured from dates, not counted ticks, so it stays right after the phone sleeps. Alerts look for marks passed since the last tick for the same reason. While `keepScreenOn` is set and the remote is showing, the app disables the idle timer (`FLAG_KEEP_SCREEN_ON` on Android).
 
 Every state change is pushed to `LiveActivityManager`, which updates the `DeckLiveActivity` widget extension on the Lock Screen and Dynamic Island. The Live Activity starts when a Mac connects and ends on disconnect.
 
@@ -280,6 +286,8 @@ Trackpad follows the thumb instead:
 ### Scroll
 
 `ScrollController` scrolls the Mac while the scroll button is held and the thumb slides away from it, in either pointer mode. Content follows the thumb. Travel off the main axis by less than half is dropped so a vertical scroll stays vertical, and gain rises with thumb speed like the trackpad's. On the Mac, `PointerService` posts pixel scroll-wheel events at the cursor and carries sub-point remainders.
+
+Two taps on the button (each under 0.25 s, at most 0.4 s apart) set `isLocked`. `ScrollLockSurface` then covers the remote and feeds the same drag handling from anywhere on it. Two taps or a still press of 0.7 s (`unlockHold`) unlock it. Losing the connection or leaving the app also ends the lock.
 
 ### Keyboard
 

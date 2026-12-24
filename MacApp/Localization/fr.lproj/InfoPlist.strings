@@ -1,0 +1,3 @@
+NSLocalNetworkUsageDescription = "Deck a besoin d’accéder au réseau local pour se connecter à votre iPhone et contrôler vos présentations.";
+NSBluetoothAlwaysUsageDescription = "Deck utilise le Bluetooth pour que votre iPhone puisse se connecter quand le Wi-Fi n’est pas disponible.";
+NSAppleEventsUsageDescription = "Deck a besoin d’envoyer des frappes de touches pour contrôler votre logiciel de présentation.";

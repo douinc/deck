@@ -1,10 +1,12 @@
 package com.dou.deck.protocol
 
+import androidx.annotation.StringRes
+import com.dou.deck.R
 import java.util.Locale
 
 /** How hard Snap to Buttons pulls. Mirrors `SnapStrength` in Swift. */
-enum class SnapStrength(val raw: String, val label: String) {
-    LIGHT("light", "Light"), MEDIUM("medium", "Medium"), STRONG("strong", "Strong");
+enum class SnapStrength(val raw: String, @param:StringRes val label: Int) {
+    LIGHT("light", R.string.light), MEDIUM("medium", R.string.medium), STRONG("strong", R.string.strong);
 
     companion object {
         const val STORAGE_KEY = "pointerSnapStrength"

@@ -1,5 +1,6 @@
 import Foundation
 import CoreMotion
+import SwiftUI
 import UIKit
 
 // MARK: - Pointer Mode
@@ -11,7 +12,7 @@ enum PointerMode: String, CaseIterable, Identifiable {
     static let storageKey = "pointerMode"
 
     var id: String { rawValue }
-    var label: String { self == .aim ? "Aim" : "Trackpad" }
+    var label: LocalizedStringKey { self == .aim ? "Aim" : "Trackpad" }
 }
 
 /// Moves the Mac's cursor while the pointer button is held.
@@ -256,10 +257,20 @@ final class PointerController: ObservableObject {
 // MARK: - Scroll Controller
 /// Scrolls the Mac while the scroll button is held and the thumb slides away
 /// from it. Content follows the thumb, as it does on the phone itself.
+///
+/// A double tap locks scrolling on: the whole screen then feeds the same press
+/// and drag events, until another double tap or a still long press unlocks it.
 final class ScrollController: ObservableObject {
 
-    /// True while the scroll button is pressed
+    /// True while the scroll button (or the locked screen) is pressed
     @Published private(set) var isActive = false
+    /// True while the whole screen scrolls
+    @Published private(set) var isLocked = false
+    /// True while a still press on the locked screen counts toward unlocking
+    @Published private(set) var isUnlocking = false
+
+    /// How long a still press takes to unlock
+    static let unlockHold: TimeInterval = 0.7
 
     /// Where scroll messages go (set by the view that owns the connection)
     var send: ((PointerMessage) -> Void)?
@@ -270,24 +281,80 @@ final class ScrollController: ObservableObject {
     private let boostSpeed: Double = 500     // Thumb speed (pt/s) that doubles the gain
     private let maxBoost: Double = 3.0       // A flick covers a long page
     private let axisLock: Double = 0.5       // Travel this far off-axis is treated as wobble
+    private let tapThreshold: TimeInterval = 0.25      // A still press this short is a tap
+    private let doubleTapInterval: TimeInterval = 0.4  // From the end of one tap to the end of the next
 
     // MARK: - State
     private var engaged = false
     private var lastTranslation = CGSize.zero
     private var lastDragTime: Date?
+    private var pressStart: Date?
+    private var lastTap: Date?
+    private var unlockTimer: Timer?
     private let haptics = Haptics.shared
 
     func pressBegan() {
         guard !isActive else { return }
         isActive = true
         engaged = false
+        pressStart = Date()
         lastTranslation = .zero
         lastDragTime = nil
         haptics.prepare(.engage)
+
+        if isLocked {
+            haptics.prepare(.click)
+            isUnlocking = true
+            unlockTimer = Timer.scheduledTimer(withTimeInterval: Self.unlockHold, repeats: false) { [weak self] _ in
+                guard let self, self.isActive, !self.engaged else { return }
+                self.unlock()
+            }
+        }
     }
 
     func pressEnded() {
+        guard isActive else { return }
+        let now = Date()
+        let isTap = !engaged && pressStart.map { now.timeIntervalSince($0) < tapThreshold } ?? false
+        let previousTap = lastTap
+        cancel()
+
+        guard isTap else { return }
+        if let previousTap, now.timeIntervalSince(previousTap) < doubleTapInterval {
+            if isLocked { unlock() } else { lock() }
+        } else {
+            lastTap = now
+        }
+    }
+
+    /// Ends the press without counting it as a tap (app interrupted)
+    func cancel() {
         isActive = false
+        lastTap = nil
+        endUnlocking()
+    }
+
+    // MARK: - Lock
+
+    func lock() {
+        guard !isLocked else { return }
+        cancel()
+        isLocked = true
+        haptics.play(.command)
+    }
+
+    /// `quietly` skips the haptic, for when the remote is going away
+    func unlock(quietly: Bool = false) {
+        cancel()
+        guard isLocked else { return }
+        isLocked = false
+        if !quietly { haptics.play(.click) }
+    }
+
+    private func endUnlocking() {
+        unlockTimer?.invalidate()
+        unlockTimer = nil
+        if isUnlocking { isUnlocking = false }
     }
 
     /// `translation` is the thumb's total travel since the press began
@@ -303,6 +370,7 @@ final class ScrollController: ObservableObject {
         if !engaged {
             guard hypot(translation.width, translation.height) >= slop else { return }
             engaged = true
+            endUnlocking()
             haptics.play(.engage)
             return
         }

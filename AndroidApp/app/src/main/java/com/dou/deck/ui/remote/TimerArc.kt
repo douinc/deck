@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
@@ -30,6 +31,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dou.deck.R
 import com.dou.deck.timer.PresentationTimer
 import com.dou.deck.ui.theme.DeckColors
 import java.util.Locale
@@ -37,11 +39,14 @@ import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
-const val TIMER_MAX_MINUTES = 30
+const val TIMER_MAX_MINUTES = 90
+
+/** A tick per minute would blur into a band; every fifth, longer one is a quarter hour. */
+private const val TICKS = TIMER_MAX_MINUTES / 3
 
 /**
  * Time gauge on an arc concentric with the button rows, drawn like a watch's
- * chapter ring: a hairline track, one tick per minute, and a glowing head.
+ * chapter ring: a hairline track, one tick every three minutes, and a glowing head.
  * While the timer is stopped, sliding along the arc sets the limit. A port of
  * `TimerArc` in `ArcRemoteView.swift`.
  */
@@ -128,12 +133,12 @@ fun TimerArc(
         val barWidth = hairline * ArcLayout.PHI.pow(2)      // ≈ 2.6
         val headDiameter = hairline * ArcLayout.PHI.pow(5)  // ≈ 11
 
-        // Chapter ring: minute ticks just outside the track, every fifth φ² longer
+        // Chapter ring: ticks just outside the track, every fifth φ² longer
         val gap = 6.dp.toPx()
         val minor = 5.dp.toPx()
         val major = minor * ArcLayout.PHI * ArcLayout.PHI
-        for (index in 0..TIMER_MAX_MINUTES) {
-            val position = index.toFloat() / TIMER_MAX_MINUTES
+        for (index in 0..TICKS) {
+            val position = index.toFloat() / TICKS
             val degrees = start + (end - start) * position
             val length = if (index % 5 == 0) major else minor
             val a = layout.point(layout.timerRadius + gap, degrees)
@@ -172,7 +177,7 @@ fun TimerArc(
 
         // Scale shown only while sliding, so the resting arc stays quiet
         if (picking) {
-            for (minute in listOf(10, 20, 30)) {
+            for (minute in listOf(30, 60, 90)) {
                 val degrees = start + (end - start) * minute / TIMER_MAX_MINUTES
                 val at = layout.point(layout.timerRadius + 30.dp.toPx(), degrees)
                 val text = measurer.measure("$minute", TextStyle(color = Color.White.copy(alpha = 0.55f), fontSize = 11.sp, fontWeight = FontWeight.SemiBold))
@@ -185,7 +190,16 @@ fun TimerArc(
 private fun minutes(layout: ArcLayout, location: Offset): Int {
     val degrees = layout.degreesAt(location)
     val fraction = ((degrees - layout.timerStartDegrees) / (layout.timerEndDegrees - layout.timerStartDegrees)).coerceIn(0.0, 1.0)
-    return (fraction * TIMER_MAX_MINUTES).roundToInt()
+    return snapMinutes(fraction * TIMER_MAX_MINUTES)
+}
+
+/**
+ * Every minute can be picked, but multiples of five, which most talks use,
+ * have a wider catch: at 90 minutes a single one is only about 5 dp long.
+ */
+internal fun snapMinutes(minutes: Double): Int {
+    val five = (minutes / 5).roundToInt() * 5
+    return if (abs(minutes - five) < 0.8) five else minutes.roundToInt()
 }
 
 /** The big time readout beside the arcs. A port of `TimerReadout`. */
@@ -198,7 +212,9 @@ fun TimerReadout(
     pickingMinutes: Int?,
     alignEnd: Boolean,
     timeSize: TextUnit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** A short confirmation that takes the caption's place for a moment. */
+    notice: String? = null
 ) {
     val total = timer.config.totalDuration
     val timeText = when {
@@ -211,22 +227,23 @@ fun TimerReadout(
         }
     }
     val caption = when {
-        pickingMinutes != null -> if (pickingMinutes == 0) "No limit" else "Time limit"
-        pointerActive -> "Pointer active"
-        scrolling -> "Scrolling"
-        typing -> "Typing on computer"
+        pickingMinutes != null -> if (pickingMinutes == 0) stringResource(R.string.no_limit) else stringResource(R.string.time_limit)
+        notice != null -> notice
+        pointerActive -> stringResource(R.string.pointer_active)
+        scrolling -> stringResource(R.string.scrolling)
+        typing -> stringResource(R.string.typing_on_computer)
         total != null -> {
-            val limit = "${total / 60} min"
+            val limit = (total / 60).toInt()
             when {
-                timer.elapsedTime >= total -> "Over $limit"
-                timer.isRunning -> "Left of $limit"
-                timer.elapsedTime > 0 -> "Paused · $limit"
-                else -> "$limit limit"
+                timer.elapsedTime >= total -> stringResource(R.string.over_minutes, limit)
+                timer.isRunning -> stringResource(R.string.left_of_minutes, limit)
+                timer.elapsedTime > 0 -> stringResource(R.string.paused_minutes, limit)
+                else -> stringResource(R.string.minutes_limit, limit)
             }
         }
-        timer.isRunning -> "Elapsed"
-        timer.elapsedTime > 0 -> "Paused"
-        else -> "Slide the arc to set a limit"
+        timer.isRunning -> stringResource(R.string.elapsed)
+        timer.elapsedTime > 0 -> stringResource(R.string.paused)
+        else -> stringResource(R.string.slide_the_arc_to_set_a)
     }
     val timeColor = when {
         pickingMinutes != null -> Color.White
@@ -234,7 +251,7 @@ fun TimerReadout(
         total != null && timer.elapsedTime >= total * 0.9 -> DeckColors.Urgent
         else -> Color.White
     }
-    val active = timer.isRunning || pointerActive || scrolling || typing || pickingMinutes != null
+    val active = timer.isRunning || pointerActive || scrolling || typing || notice != null || pickingMinutes != null
 
     Column(modifier.alpha(if (active) 1f else 0.6f), horizontalAlignment = if (alignEnd) Alignment.End else Alignment.Start) {
         Text(

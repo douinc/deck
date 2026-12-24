@@ -279,15 +279,27 @@ class PointerController(context: Context, private val prefs: Prefs, private val 
 /**
  * Scrolls the receiver while the scroll button is held and the thumb slides
  * away from it. Content follows the thumb. A port of `ScrollController`.
+ *
+ * A double tap locks scrolling on: the whole screen then feeds the same press
+ * and drag events, until another double tap or a still long press unlocks it.
  */
 class ScrollController(private val haptics: Haptics) {
+    /** True while the scroll button (or the locked screen) is pressed. */
     var isActive by mutableStateOf(false); private set
+    /** True while the whole screen scrolls. */
+    var isLocked by mutableStateOf(false); private set
+    /** True while a still press on the locked screen counts toward unlocking. */
+    var isUnlocking by mutableStateOf(false); private set
     var send: ((PointerMessage) -> Unit)? = null
 
     private var engaged = false
     private var lastTx = 0f
     private var lastTy = 0f
     private var lastDragTime = -1L
+    private var pressStart = 0L
+    private var lastTap: Long? = null
+    private val main = Handler(Looper.getMainLooper())
+    private val unlockTick = Runnable { if (isActive && !engaged) unlock() }
 
     fun pressBegan() {
         if (isActive) return
@@ -296,10 +308,55 @@ class ScrollController(private val haptics: Haptics) {
         lastTx = 0f
         lastTy = 0f
         lastDragTime = -1L
+        pressStart = SystemClock.uptimeMillis()
+        if (isLocked) {
+            isUnlocking = true
+            main.postDelayed(unlockTick, UNLOCK_HOLD_MS)
+        }
     }
 
     fun pressEnded() {
+        if (!isActive) return
+        val now = SystemClock.uptimeMillis()
+        val isTap = !engaged && now - pressStart < TAP_MS
+        val previousTap = lastTap
+        cancel()
+
+        if (!isTap) return
+        if (previousTap != null && now - previousTap < DOUBLE_TAP_MS) {
+            if (isLocked) unlock() else lock()
+        } else {
+            lastTap = now
+        }
+    }
+
+    /** Ends the press without counting it as a tap (gesture torn down, app paused). */
+    fun cancel() {
         isActive = false
+        lastTap = null
+        endUnlocking()
+    }
+
+    // MARK: - Lock
+
+    fun lock() {
+        if (isLocked) return
+        cancel()
+        isLocked = true
+        haptics.impact()
+    }
+
+    /** `quietly` skips the haptic, for when the remote is going away. */
+    fun unlock(quietly: Boolean = false) {
+        cancel()
+        if (!isLocked) return
+        isLocked = false
+        if (!quietly) haptics.rigid()
+    }
+
+    private fun endUnlocking() {
+        main.removeCallbacks(unlockTick)
+        isUnlocking = false
     }
 
     /** `tx`/`ty`: the thumb's total travel since the press began, in dp. */
@@ -315,6 +372,7 @@ class ScrollController(private val haptics: Haptics) {
         if (!engaged) {
             if (hypot(tx, ty) < SLOP) return
             engaged = true
+            endUnlocking()
             haptics.soft()
             return
         }
@@ -330,11 +388,16 @@ class ScrollController(private val haptics: Haptics) {
         send?.invoke(PointerMessage.Scroll(dx * scale, dy * scale))
     }
 
-    private companion object {
-        const val SLOP = 5f
-        const val GAIN = 2.0
-        const val BOOST_SPEED = 500.0
-        const val MAX_BOOST = 3.0
-        const val AXIS_LOCK = 0.5
+    companion object {
+        /** How long a still press takes to unlock. */
+        const val UNLOCK_HOLD_MS = 700L
+
+        private const val TAP_MS = 250L          // A still press this short is a tap
+        private const val DOUBLE_TAP_MS = 400L   // From the end of one tap to the end of the next
+        private const val SLOP = 5f
+        private const val GAIN = 2.0
+        private const val BOOST_SPEED = 500.0
+        private const val MAX_BOOST = 3.0
+        private const val AXIS_LOCK = 0.5
     }
 }

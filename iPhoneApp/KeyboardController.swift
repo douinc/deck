@@ -309,10 +309,10 @@ struct ComposeField: UIViewRepresentable {
         field.returnKeyType = .send
         field.enablesReturnKeyAutomatically = false   // Return on an empty box is Return on the Mac
         field.attributedPlaceholder = NSAttributedString(
-            string: "Message your Mac",
+            string: String(localized: "Message your Mac"),
             attributes: [.foregroundColor: UIColor.white.withAlphaComponent(0.4)]
         )
-        field.accessibilityLabel = "Message"
+        field.accessibilityLabel = String(localized: "Message")
 
         keyboard.composeField = field
         return field
@@ -516,7 +516,7 @@ struct KeyPanel: View {
             }
             .accessibilityHint("Sends the next key as a Command shortcut.")
 
-            BarKey(label: "Message box", lit: keyboard.isComposing) {
+            BarKey(label: String(localized: "Message box"), lit: keyboard.isComposing) {
                 keyboard.toggleCompose()
             } content: {
                 Image(systemName: "square.and.pencil")
@@ -585,7 +585,7 @@ struct KeyPanel: View {
     }
 
     private var dismissKey: some View {
-        BarKey(label: "Hide keyboard") { keyboard.close() } content: {
+        BarKey(label: String(localized: "Hide keyboard")) { keyboard.close() } content: {
             Image(systemName: "keyboard.chevron.compact.down")
         }
     }
@@ -602,6 +602,7 @@ enum StripKey: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    /// As printed on the keyboard, so not translated
     var label: String {
         switch self {
         case .escape: return "Escape"

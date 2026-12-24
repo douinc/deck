@@ -17,12 +17,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -36,13 +36,18 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -80,6 +85,8 @@ fun DeckRoot() {
 private fun SubscriptionGate() {
     val app = DeckApplication.instance
     val sheets = remember { mutableStateListOf<Sheet>() }
+    /** Settings asked the remote underneath to start arranging its buttons. */
+    var arrangeRequested by remember { mutableStateOf(false) }
     fun push(sheet: Sheet) = sheets.add(sheet)
     fun pop() {
         if (sheets.isNotEmpty()) sheets.removeAt(sheets.lastIndex)
@@ -99,7 +106,11 @@ private fun SubscriptionGate() {
                     // The banner already sits below the status bar
                     Box(Modifier.weight(1f).then(if (status is SubscriptionStatus.Trial) Modifier.consumeWindowInsets(WindowInsets.statusBars) else Modifier)) {
                         if (app.connection.isConnected) {
-                            ArcRemoteScreen(onOpenSettings = { push(Sheet.SETTINGS) })
+                            ArcRemoteScreen(
+                                onOpenSettings = { push(Sheet.SETTINGS) },
+                                arrangeRequested = arrangeRequested,
+                                onArrangeStarted = { arrangeRequested = false }
+                            )
                         } else {
                             Box(Modifier.fillMaxSize().statusBarsPadding()) {
                                 ConnectionScreen(app.connection, onHelp = { push(Sheet.HELP) })
@@ -121,6 +132,10 @@ private fun SubscriptionGate() {
             null -> Unit
             Sheet.SETTINGS -> SettingsScreen(
                 onDone = ::pop,
+                onCustomizeButtons = {
+                    pop()
+                    arrangeRequested = true
+                },
                 onKeyboardBar = { push(Sheet.KEYBOARD_BAR) },
                 onSubscription = { push(Sheet.PAYWALL) }
             )
@@ -147,11 +162,11 @@ private fun TrialBanner(daysRemaining: Int, modifier: Modifier = Modifier, onUpg
         Icon(Icons.Filled.Schedule, null, tint = DeckColors.Orange, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(8.dp))
         Text(
-            "Trial: $daysRemaining day${if (daysRemaining == 1) "" else "s"} left",
+            pluralStringResource(R.plurals.trial_days_left, daysRemaining, daysRemaining),
             color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f)
         )
         Text(
-            "Upgrade", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
+            stringResource(R.string.upgrade), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
             modifier = Modifier.background(DeckColors.Orange, CircleShape).pressable(onUpgrade).padding(horizontal = 12.dp, vertical = 6.dp)
         )
     }
@@ -183,7 +198,7 @@ fun PaywallScreen(onClose: (() -> Unit)?) {
             if (onClose != null) {
                 Box(Modifier.fillMaxWidth()) {
                     Text(
-                        "Close", color = DeckColors.Blue, fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
+                        stringResource(R.string.close), color = DeckColors.Blue, fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.align(Alignment.CenterEnd).pressable(onClose).padding(4.dp)
                     )
                 }
@@ -192,13 +207,13 @@ fun PaywallScreen(onClose: (() -> Unit)?) {
             Icon(painterResource(R.drawable.deck_logo), null, tint = Color.Unspecified, modifier = Modifier.size(88.dp))
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Deck Pro", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Bold)
-                Text("Control your presentations with ease", color = DeckColors.Secondary, fontSize = 17.sp, textAlign = TextAlign.Center)
+                Text(stringResource(R.string.control_your_presentations_with_ease), color = DeckColors.Secondary, fontSize = 17.sp, textAlign = TextAlign.Center)
             }
             Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 listOf(
-                    "Wireless slide control over Bluetooth",
-                    "Pointer, spotlight and remote keyboard",
-                    "Presentation timer with haptics"
+                    stringResource(R.string.wireless_slide_control_over_bluetooth),
+                    stringResource(R.string.pointer_spotlight_and_remote_keyboard),
+                    stringResource(R.string.presentation_timer_with_haptics)
                 ).forEach { feature ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Filled.CheckCircle, null, tint = DeckColors.Green, modifier = Modifier.size(22.dp))
@@ -209,8 +224,8 @@ fun PaywallScreen(onClose: (() -> Unit)?) {
             }
 
             if (subscriptions.status is SubscriptionStatus.Subscribed) {
-                Text("You're subscribed. Thank you!", color = DeckColors.Green, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-                PrimaryButton("Manage Subscription") { open(BillingConstants.manageUrl(context.packageName)) }
+                Text(stringResource(R.string.youre_subscribed_thank_you), color = DeckColors.Green, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                PrimaryButton(stringResource(R.string.manage_subscription)) { open(BillingConstants.manageUrl(context.packageName)) }
             } else {
                 val price = subscriptions.priceText
                 when {
@@ -220,14 +235,14 @@ fun PaywallScreen(onClose: (() -> Unit)?) {
                             color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center
                         )
                         PrimaryButton(
-                            if (subscriptions.offerHasFreeTrial) "Start Free Trial" else "Subscribe",
+                            if (subscriptions.offerHasFreeTrial) stringResource(R.string.start_free_trial) else stringResource(R.string.subscribe),
                             enabled = !subscriptions.isPurchasing
                         ) { (context as? Activity)?.let { subscriptions.purchase(it) } }
-                        Text("Cancel anytime in Google Play. Renews automatically until cancelled.", color = DeckColors.Secondary, fontSize = 12.sp, textAlign = TextAlign.Center)
+                        Text(stringResource(R.string.cancel_anytime_in_google_play_renews), color = DeckColors.Secondary, fontSize = 12.sp, textAlign = TextAlign.Center)
                     }
                     subscriptions.productLoadFailed -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("Subscriptions aren't available right now. Check your connection and Google Play.", color = DeckColors.Secondary, fontSize = 15.sp, textAlign = TextAlign.Center)
-                        PrimaryButton("Try Again") {
+                        Text(stringResource(R.string.subscriptions_arent_available_right_now_check), color = DeckColors.Secondary, fontSize = 15.sp, textAlign = TextAlign.Center)
+                        PrimaryButton(stringResource(R.string.try_again)) {
                             subscriptions.refresh()
                             (context as? Activity)?.let { subscriptions.purchase(it) }
                         }
@@ -235,7 +250,7 @@ fun PaywallScreen(onClose: (() -> Unit)?) {
                     else -> CircularProgressIndicator(color = Color.White)
                 }
                 Text(
-                    "Restore Purchases", color = DeckColors.Blue, fontSize = 15.sp, fontWeight = FontWeight.Medium,
+                    stringResource(R.string.restore_purchases), color = DeckColors.Blue, fontSize = 15.sp, fontWeight = FontWeight.Medium,
                     modifier = Modifier.pressable({ subscriptions.restore() }).padding(8.dp)
                 )
             }
@@ -243,9 +258,9 @@ fun PaywallScreen(onClose: (() -> Unit)?) {
             subscriptions.errorMessage?.let { Text(it, color = DeckColors.Orange, fontSize = 13.sp, textAlign = TextAlign.Center) }
 
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Terms of Service", color = DeckColors.Blue, fontSize = 13.sp, modifier = Modifier.pressable({ open(BillingConstants.TERMS_URL) }))
+                Text(stringResource(R.string.terms_of_service), color = DeckColors.Blue, fontSize = 13.sp, modifier = Modifier.pressable({ open(BillingConstants.TERMS_URL) }))
                 Text("·", color = DeckColors.Secondary)
-                Text("Privacy Policy", color = DeckColors.Blue, fontSize = 13.sp, modifier = Modifier.pressable({ open(BillingConstants.PRIVACY_URL) }))
+                Text(stringResource(R.string.privacy_policy), color = DeckColors.Blue, fontSize = 13.sp, modifier = Modifier.pressable({ open(BillingConstants.PRIVACY_URL) }))
             }
         }
     }
