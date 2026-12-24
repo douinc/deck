@@ -8,8 +8,9 @@ Deck has two phone remotes, two desktop receivers and an Apple Watch companion.
 - Apple Watch App (`DeckWatch` v2.3.3): Companion watch app with tap, double tap, wrist flick and Digital Crown controls
 - Android App (`Deck`, `AndroidApp/`): Remote control, Kotlin + Jetpack Compose, Bluetooth LE only
 - Windows App (`Deck.exe`, `WindowsApp/`): Tray app receiver, Rust (`windows` crate), Bluetooth LE only
+- USB Receiver (`UsbReceiver/`): Seeed XIAO nRF52840 firmware (Arduino, C++), a Bluetooth LE receiver that acts as a USB keyboard and mouse. See `wiki/USB-Receiver.md`
 
-Any remote (iPhone, Android) works with any receiver (Mac, Windows): they share one wire protocol, specified in `wiki/Protocol.md`. Change the protocol there and in `Shared/RemoteCommand.swift` together, and keep the Kotlin (`AndroidApp/app/src/main/java/com/dou/deck/protocol/`) and Rust (`WindowsApp/src/protocol.rs`, `keymap.rs`) ports in step.
+Any remote (iPhone, Android) works with any receiver (Mac, Windows): they share one wire protocol, specified in `wiki/Protocol.md`. Change the protocol there and in `Shared/RemoteCommand.swift` together, and keep the Kotlin (`AndroidApp/app/src/main/java/com/dou/deck/protocol/`), Rust (`WindowsApp/src/protocol.rs`, `keymap.rs`) and C++ (`UsbReceiver/protocol.h`, `keymap.h`) ports in step.
 
 ## Apple tech stack
 
@@ -33,6 +34,7 @@ deck/
 ├── WatchApp/            # Apple Watch companion app
 ├── AndroidApp/          # Android remote (Gradle, Kotlin, Compose)
 ├── WindowsApp/          # Windows receiver (Cargo, Rust)
+├── UsbReceiver/         # USB dongle receiver firmware (XIAO nRF52840)
 ├── LiveActivityWidget/  # iPhone timer Live Activity
 ├── marketing/remote-keyboard/ # Current store panels and films
 ├── Shared/              # Shared code (RemoteCommand.swift)

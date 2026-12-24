@@ -5,14 +5,14 @@ Every Deck remote (iPhone, Android) talks to every Deck receiver (Mac, Windows) 
 | Role | Apps |
 |---|---|
 | Remote (sends) | iPhone (`iPhoneApp/`), Android (`AndroidApp/`) |
-| Receiver (acts) | Mac (`MacApp/`), Windows (`WindowsApp/`) |
+| Receiver (acts) | Mac (`MacApp/`), Windows (`WindowsApp/`), [[USB-Receiver]] (`UsbReceiver/`) |
 
 ## Transports
 
 | Transport | Remotes | Receivers |
 |---|---|---|
 | MultipeerConnectivity (Wi-Fi, Apple only) | iPhone | Mac |
-| Bluetooth LE GATT | iPhone, Android | Mac, Windows |
+| Bluetooth LE GATT | iPhone, Android | Mac, Windows, USB receiver |
 
 Each message is one string. Over MultipeerConnectivity it is one `MCSession` data packet; over Bluetooth it is one GATT write or notification. Nothing is framed, length-prefixed or reassembled.
 
@@ -34,6 +34,8 @@ No pairing, bonding or encryption is required on any characteristic.
 **Discovery (remote).**
 1. Scan for the service UUID, keeping duplicates: a receiver that stops appearing for 10 s is gone.
 2. For each new receiver, connect briefly, read `name` (the receiver's full display name, e.g. "Donny's MacBook Pro"), then disconnect. List it by that name. Back off 5 s before retrying a receiver that failed.
+
+**Telling receivers apart.** Remotes show a different icon for each kind of receiver. It is only a hint: a `name` starting with `Deck USB ` is the [[USB-Receiver]], otherwise a receiver that advertises a local name is a Mac and one that doesn't is Windows. A receiver found over MultipeerConnectivity is always a Mac.
 
 **Connecting (remote).**
 1. Connect. Where the remote negotiates the MTU itself (Android: `requestMtu(517)`, plus high connection priority), do it now, before anything else, so `hello` isn't cut to 20 bytes. If Android receives no MTU callback within 1.5 seconds, it proceeds with service discovery using the default packet limit until a successful callback arrives. iOS negotiates on its own.

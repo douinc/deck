@@ -374,6 +374,65 @@ build-windows:
     cd WindowsApp && cargo build --release
 
 # ─────────────────────────────────────────────────────────────────────────────
+# USB Receiver (UsbReceiver/, Seeed XIAO nRF52840 firmware)
+# ─────────────────────────────────────────────────────────────────────────────
+
+usb_fqbn := "Seeeduino:nrf52:xiaonRF52840Sense"
+usb_tools := justfile_directory() + "/build/arm-toolchain"
+
+# Run the USB receiver's protocol and key map tests on this machine
+test-usb:
+    mkdir -p build
+    clang++ -std=c++11 -Wall -Wextra -fsanitize=address,undefined UsbReceiver/tests/test.cpp -o build/usb-receiver-test
+    ./build/usb-receiver-test
+
+# Install the Apple silicon toolchain for the USB receiver into build/ (once).
+# Seeed's core only ships Intel tools, which don't run without Rosetta.
+setup-usb:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    arduino-cli core list | grep -q '^Seeeduino:nrf52' || arduino-cli core install Seeeduino:nrf52 \
+        --additional-urls https://files.seeedstudio.com/arduino/package_seeeduino_boards_index.json
+    mkdir -p {{ usb_tools }}
+    cd {{ usb_tools }}
+    if [ ! -x gcc/bin/arm-none-eabi-g++ ]; then
+        archive=arm-gnu-toolchain-14.2.rel1-darwin-arm64-arm-none-eabi.tar.xz
+        [ -f "$archive" ] || curl -fL -o "$archive" "https://developer.arm.com/-/media/Files/downloads/gnu/14.2.rel1/binrel/$archive"
+        echo "c7c78ffab9bebfce91d99d3c24da6bf4b81c01e16cf551eb2ff9f25b9e0a3818  $archive" | shasum -a 256 -c -
+        mkdir -p gcc
+        tar -xJf "$archive" -C gcc --strip-components 1
+        rm "$archive"
+    fi
+    UV_TOOL_DIR="$PWD/uv" UV_TOOL_BIN_DIR="$PWD/bin" uv tool install -q adafruit-nrfutil==0.5.3.post16
+    echo "✅ USB receiver toolchain ready"
+
+# Build the USB receiver firmware (run `just setup-usb` once first).
+# ctags (Intel only too) would generate function prototypes; the sketch needs none.
+build-usb:
+    arduino-cli compile -b {{ usb_fqbn }} --output-dir build/usb-receiver \
+        --build-property 'compiler.path={{ usb_tools }}/gcc/bin/' \
+        --build-property 'tools.ctags.cmd.path=/usr/bin/true' \
+        --build-property 'tools.nrfutil.cmd={{ usb_tools }}/bin/adafruit-nrfutil' \
+        --build-property 'compiler.c.elf.extra_flags=-Wl,--wrap=tud_descriptor_string_cb' UsbReceiver
+
+# Build and flash the USB receiver on the connected board
+flash-usb: build-usb
+    #!/usr/bin/env bash
+    set -euo pipefail
+    port=${USB_RECEIVER_PORT:-$(arduino-cli board list | awk '/xiaonRF52840/ && /^\/dev/ {print $1; exit}')}
+    if [ -z "$port" ]; then echo "❌ No board found. Plug it in, or set USB_RECEIVER_PORT."; exit 1; fi
+    # A 1200 baud touch reboots the running firmware into the bootloader
+    {{ usb_tools }}/bin/adafruit-nrfutil dfu serial -pkg build/usb-receiver/UsbReceiver.ino.zip \
+        -p "$port" -b 115200 --singlebank --touch 1200
+
+# Show the USB receiver's status output
+monitor-usb:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    port=${USB_RECEIVER_PORT:-$(arduino-cli board list | awk '/xiaonRF52840/ && /^\/dev/ {print $1; exit}')}
+    arduino-cli monitor -p "$port"
+
+# ─────────────────────────────────────────────────────────────────────────────
 # Homebrew Tap
 # ─────────────────────────────────────────────────────────────────────────────
 
