@@ -1,0 +1,2 @@
+NSLocalNetworkUsageDescription = "Deck benötigt Zugriff auf das lokale Netzwerk, um deinen Mac zu finden und sich mit ihm zu verbinden.";
+NSBluetoothAlwaysUsageDescription = "Deck verwendet Bluetooth, um sich auch ohne WLAN mit deinem Mac zu verbinden.";

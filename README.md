@@ -82,11 +82,11 @@ For Bluetooth connections, turn on Bluetooth on both devices. The Windows adapte
 |---|---|
 | Present | Tap Next or Previous to send the right or left arrow. For click-driven slides, enable **Next Button Left-Clicks**. |
 | Move and click | Hold **Pointer** and aim the phone, or choose **Trackpad** and slide your thumb. Tap to click. **Spotlight** highlights the cursor. **Snap to Buttons** helps hit small targets on Mac and Windows (Windows receiver 2.3.2 or later). |
-| Scroll | Move the cursor over the page, hold **Scroll** and slide vertically or horizontally. |
+| Scroll | Move the cursor over the page, hold **Scroll** and slide vertically or horizontally. Double-tap it to scroll with the whole screen; double-tap again or hold still to unlock. |
 | Type or dictate | Tap **Keyboard** to type directly into the focused field. Use the microphone on your phone’s keyboard for iPhone Dictation or Android voice typing. Tap the pencil to compose before sending. |
 | Use shortcuts | Tap a modifier and then a key. Try **Ctrl → A** on Windows or **⌘ → A** on Mac to select all. Customize the key strip or hold the arrow pad to repeat. |
-| Track time | Set a limit up to 30 minutes or count up. Follow the timer on the iPhone Lock Screen or in an Android notification. |
-| Arrange controls | Stop the timer, then hold a button such as Next to move or hide controls. Switch hands to mirror the layout. |
+| Track time | Set a limit up to 90 minutes or count up. The sun button keeps the phone's screen on. Follow the timer on the iPhone Lock Screen or in an Android notification. |
+| Arrange controls | Stop the timer, then hold a button such as Next to move, resize or hide controls, or to pick a different main button. Switch hands to mirror the layout. |
 
 ### On Apple Watch
 

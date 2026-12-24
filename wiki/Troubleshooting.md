@@ -135,13 +135,17 @@ The timer arc is locked while the timer runs. Pause it, then slide along the arc
 
 Arranging is also locked while the timer runs. Pause the timer, then touch and hold any button except the pointer and scroll buttons.
 
+### The buttons are gone and the screen scrolls
+
+Scrolling is locked. Double-tap anywhere, or hold still until the ring fills.
+
 ### A button is missing
 
 It was hidden in Arrange Buttons. Touch and hold a button until they wobble, then tap the missing one in the **Hidden** row, or tap **Reset**.
 
 ### No buzzes
 
-Check **Haptic Alerts** in Settings and use **Test Haptic**. Buzzes only fire while the timer is running.
+Check **Haptic Alerts** in Settings and use **Test Haptic**. Buzzes only fire while the timer is running. If the phone locks during a talk, turn on **Keep Screen On**.
 
 ### The timer isn't on the Lock Screen
 

@@ -16,10 +16,10 @@ final class WelcomeViewModel: ObservableObject {
 
         var title: String {
             switch self {
-            case .introduction: return "Welcome"
-            case .accessibilityPermission: return "Allow Deck"
-            case .connectiPhone: return "Connect iPhone"
-            case .complete: return "All Set!"
+            case .introduction: return String(localized: "Welcome")
+            case .accessibilityPermission: return String(localized: "Allow Deck")
+            case .connectiPhone: return String(localized: "Connect iPhone")
+            case .complete: return String(localized: "All Set!")
             }
         }
     }
@@ -34,7 +34,7 @@ final class WelcomeViewModel: ObservableObject {
     @Published private(set) var localNetworkDenied: Bool = false
 
     /// The name the iPhone shows for this Mac, so instructions can quote it.
-    let macDisplayName: String = Host.current().localizedName ?? "your Mac"
+    let macDisplayName: String = Host.current().localizedName ?? String(localized: "your Mac")
 
     // MARK: - Services
 

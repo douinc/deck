@@ -62,6 +62,18 @@ android {
         buildConfig = false
     }
 
+    // Lists the languages in res/values-* to Android's per-app language setting
+    androidResources {
+        generateLocaleConfig = true
+    }
+
+    // A language picked for Deck alone must be there even if the phone doesn't use it
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+
     lint {
         abortOnError = true
         warningsAsErrors = false

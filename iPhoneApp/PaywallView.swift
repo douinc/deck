@@ -59,7 +59,7 @@ struct PaywallView: View {
 
 /// Feature row with checkmark for paywall benefits list
 struct FeatureRow: View {
-    let text: String
+    let text: LocalizedStringKey
 
     var body: some View {
         HStack(spacing: 12) {

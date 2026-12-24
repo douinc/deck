@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
@@ -20,9 +21,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -31,23 +34,29 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Keyboard
+import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.NearMe
 import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PanTool
+import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Slideshow
+import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -67,6 +76,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
@@ -77,6 +89,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.dou.deck.DeckApplication
 import com.dou.deck.Handedness
+import com.dou.deck.R
 import com.dou.deck.protocol.PointerMessage
 import com.dou.deck.remote.KeyboardController
 import com.dou.deck.remote.PointerController
@@ -89,13 +102,14 @@ import com.dou.deck.ui.theme.glass
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import kotlinx.coroutines.delay
 
 /**
  * The remote: slide controls, pointer, scroll, keyboard and timer on arcs
  * around the holding thumb. A port of `ArcRemoteView.swift`.
  */
 @Composable
-fun ArcRemoteScreen(onOpenSettings: () -> Unit) {
+fun ArcRemoteScreen(onOpenSettings: () -> Unit, arrangeRequested: Boolean, onArrangeStarted: () -> Unit) {
     val app = DeckApplication.instance
     val prefs = app.prefs
     val connection = app.connection
@@ -119,47 +133,77 @@ fun ArcRemoteScreen(onOpenSettings: () -> Unit) {
 
     // Presenting: keep the screen (and with it the Bluetooth link) awake
     val view = LocalView.current
+    DisposableEffect(prefs.keepScreenOn) {
+        view.keepScreenOn = prefs.keepScreenOn
+        onDispose { view.keepScreenOn = false }
+    }
     DisposableEffect(Unit) {
         connection.onSnap = pointer::didSnap
-        view.keepScreenOn = true
         onDispose {
             connection.onSnap = null
-            view.keepScreenOn = false
             pointer.cancel()
-            scroll.pressEnded()
+            scroll.unlock(quietly = true)
             keyboard.close()
         }
     }
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) {
         pointer.cancel()
-        scroll.pressEnded()
+        scroll.cancel()
     }
     // Hands the receiver its own input source back while Deck is away
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { keyboard.close() }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        keyboard.close()
+        scroll.unlock(quietly = true)
+    }
 
     var showDisconnect by remember { mutableStateOf(false) }
     var arranging by remember { mutableStateOf(false) }
     var pickingMinutes by remember { mutableStateOf<Int?>(null) }
-    var positions by remember { mutableStateOf(ArcControl.decodePositions(prefs.arcPositions)) }
-    var hidden by remember { mutableStateOf(ArcControl.decodeHidden(prefs.hiddenControls)) }
+    // Loading may adopt an older layout; saving it back marks it as adopted
+    var arrangement by remember { mutableStateOf(ArcArrangement.load(prefs).also { if (it.isCustomized) it.save(prefs) }) }
+    /** The button whose size the arrange header is changing. */
+    var selected by remember { mutableStateOf<ArcControl?>(null) }
+    /** Shown for a moment under the time after the screen button is tapped. */
+    var screenNotice by remember { mutableStateOf<Boolean?>(null) }
     var dragging by remember { mutableStateOf<ArcControl?>(null) }
     val density = LocalDensity.current
     var readoutSize by remember { mutableStateOf(with(density) { Offset(190.dp.toPx(), 110.dp.toPx()) }) }
     var statusBarHeight by remember { mutableStateOf(0) }
 
-    fun savePositions() {
-        prefs.arcPositions = ArcControl.encodePositions(positions)
+    fun store(value: ArcArrangement) {
+        arrangement = value
+        value.save(prefs)
     }
 
-    fun setHidden(value: Set<ArcControl>) {
-        hidden = value
-        prefs.hiddenControls = ArcControl.encodeHidden(value)
+    fun startArranging() {
+        selected = arrangement.main.takeIf { it !in arrangement.hidden }
+        arranging = true
     }
 
     fun finishArranging() {
         dragging = null
+        selected = null
         arranging = false
-        savePositions()
+        arrangement.save(prefs)
+    }
+
+    // Settings → Customize Buttons comes back here to arrange
+    LaunchedEffect(arrangeRequested) {
+        if (arrangeRequested) {
+            startArranging()
+            onArrangeStarted()
+        }
+    }
+    // The main button can also be picked in Settings, which opens over this screen
+    LaunchedEffect(prefs.arcMainButton) {
+        val stored = ArcArrangement.load(prefs)
+        if (stored.main != arrangement.main) arrangement = stored
+    }
+    LaunchedEffect(screenNotice) {
+        if (screenNotice != null) {
+            delay(2_000)
+            screenNotice = null
+        }
     }
 
     // Home Screen-style jiggle while arranging
@@ -182,7 +226,7 @@ fun ArcRemoteScreen(onOpenSettings: () -> Unit) {
     ) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             StatusBar(
-                connection.connectedName ?: "Connected",
+                connection.connectedName ?: stringResource(R.string.connected),
                 Modifier.onSizeChanged { statusBarHeight = it.height }
             ) { showDisconnect = true }
 
@@ -190,15 +234,17 @@ fun ArcRemoteScreen(onOpenSettings: () -> Unit) {
                 val layout = with(density) { ArcLayout(maxWidth.toPx(), maxHeight.toPx(), hand, 24.dp.toPx()) }
                 val currentLayout by rememberUpdatedState(layout)
 
-                fun positionOf(control: ArcControl): Offset {
-                    positions[control]?.let { return layout.point(it) }
-                    val radius = when (control.ring) {
-                        ArcControl.Ring.POCKET -> layout.pocketRadius
-                        ArcControl.Ring.INNER -> layout.innerRadius
-                        ArcControl.Ring.OUTER -> layout.outerRadius
-                    }
-                    return layout.point(radius, control.defaultDegrees)
+                // Keep the whole button on screen, however large it was made
+                fun clamped(point: Offset, diameter: Float, layout: ArcLayout): Offset {
+                    val inset = diameter / 2 + with(density) { 4.dp.toPx() }
+                    return Offset(
+                        point.x.coerceIn(inset, maxOf(inset, layout.width - inset)),
+                        point.y.coerceIn(inset, maxOf(inset, layout.height - inset))
+                    )
                 }
+
+                fun positionOf(control: ArcControl, layout: ArcLayout): Offset =
+                    clamped(layout.point(arrangement.normalizedPosition(control)), arrangement.diameter(control, layout), layout)
 
                 if (arranging) {
                     // Tapping empty space finishes arranging, like the Home Screen
@@ -219,19 +265,24 @@ fun ArcRemoteScreen(onOpenSettings: () -> Unit) {
                         timer.updateConfig { it.copy(totalDuration = if (minutes == 0) null else minutes * 60L) }
                         pickingMinutes = null
                     },
-                    modifier = Modifier.graphicsLayer { alpha = if (arranging || keyboard.isActive) 0.4f else 1f }
+                    modifier = Modifier.graphicsLayer {
+                        alpha = if (scroll.isLocked) 0.15f else if (arranging || keyboard.isActive) 0.4f else 1f
+                    }
                 )
 
                 if (arranging) {
                     ArrangeHeader(
                         alignEnd = hand == Handedness.LEFT,
-                        canReset = positions.isNotEmpty() || hidden.isNotEmpty(),
-                        hidden = ArcControl.entries.filter { it in hidden },
-                        onAdd = { setHidden(hidden - it) },
+                        arrangement = arrangement,
+                        selected = selected,
+                        onChange = { store(it) },
+                        onMakeMain = {
+                            app.haptics.impact()
+                            store(arrangement.withMain(it))
+                        },
                         onReset = {
-                            positions = emptyMap()
-                            savePositions()
-                            setHidden(emptySet())
+                            store(ArcArrangement())
+                            selected = arrangement.main
                         },
                         onDone = { finishArranging() },
                         modifier = Modifier
@@ -247,6 +298,7 @@ fun ArcRemoteScreen(onOpenSettings: () -> Unit) {
                         scrolling = scroll.isActive,
                         typing = keyboard.isActive,
                         pickingMinutes = pickingMinutes,
+                        notice = screenNotice?.let { if (it) stringResource(R.string.screen_stays_on) else stringResource(R.string.screen_can_turn_off) },
                         alignEnd = hand == Handedness.LEFT,
                         timeSize = with(density) { (layout.unit * 0.19f).toSp() },
                         modifier = Modifier
@@ -262,22 +314,22 @@ fun ArcRemoteScreen(onOpenSettings: () -> Unit) {
                     scroll.isActive -> ArcControl.SCROLL
                     else -> null
                 }
-                val canArrange = { !arranging && !timer.isRunning && !pointer.isActive && !scroll.isActive }
-                val visible = ArcControl.entries.filter { it !in hidden }
+                val canArrange = { !arranging && !timer.isRunning && !pointer.isActive && !scroll.isActive && !scroll.isLocked }
+                val visible = ArcControl.entries.filter { it !in arrangement.hidden }
 
                 visible.forEach { control ->
                     key(control) {
-                        val diameterPx = if (control == ArcControl.NEXT) layout.primaryDiameter else layout.secondaryDiameter
+                        val diameterPx = arrangement.diameter(control, layout)
                         val diameter = with(density) { diameterPx.toDp() }
-                        val center = positionOf(control)
+                        val center = positionOf(control, layout)
                         val seed = control.defaultDegrees.toFloat()
                         Box(
                             Modifier
                                 .offset { IntOffset((center.x - diameterPx / 2).roundToInt(), (center.y - diameterPx / 2).roundToInt()) }
                                 .size(diameter)
-                                .zIndex(if (dragging == control) 2f else 1f)
+                                .zIndex(if (dragging == control || (arranging && selected == control)) 2f else 1f)
                                 .graphicsLayer {
-                                    alpha = if ((busy != null && control != busy) || keyboard.isActive) 0.3f else 1f
+                                    alpha = if (scroll.isLocked) 0f else if ((busy != null && control != busy) || keyboard.isActive) 0.3f else 1f
                                     if (arranging) {
                                         rotationZ = sin(wobbleTime * 24 + seed) * 4.5f
                                         translationX = sin(wobbleTime * 19 + seed * 1.7f) * 1.4f * density.density
@@ -285,39 +337,43 @@ fun ArcRemoteScreen(onOpenSettings: () -> Unit) {
                                     }
                                 }
                                 .then(
-                                    if (!arranging) Modifier else Modifier.pointerInput(control, layout.width, layout.height, hand) {
+                                    if (!arranging) Modifier else Modifier.pointerInput(control) {
+                                        detectTapGestures { selected = control }
+                                    }.pointerInput(control, layout.width, layout.height, hand) {
                                         var origin = Offset.Zero
                                         var travel = Offset.Zero
                                         detectDragGestures(
                                             onDragStart = {
-                                                origin = positionOf(control)
+                                                origin = positionOf(control, currentLayout)
                                                 travel = Offset.Zero
                                                 dragging = control
+                                                selected = control
                                             },
                                             onDragEnd = {
                                                 dragging = null
-                                                savePositions()
+                                                arrangement.save(prefs)
                                             },
                                             onDragCancel = {
                                                 dragging = null
-                                                savePositions()
+                                                arrangement.save(prefs)
                                             },
                                             onDrag = { change, amount ->
                                                 change.consume()
                                                 travel += amount
                                                 val l = currentLayout
-                                                // Keep the whole button on screen
-                                                val inset = diameterPx / 2 + 4.dp.toPx()
-                                                val x = (origin.x + travel.x).coerceIn(inset, l.width - inset)
-                                                val y = (origin.y + travel.y).coerceIn(inset, l.height - inset)
-                                                positions = positions + (control to l.normalized(Offset(x, y)))
+                                                val target = clamped(origin + travel, arrangement.diameter(control, l), l)
+                                                arrangement = arrangement.withPosition(control, l.normalized(target))
                                             }
                                         )
                                     }
                                 )
                         ) {
+                            if (arranging && selected == control) {
+                                Box(Modifier.requiredSize(diameter + 10.dp).align(Alignment.Center).border(3.dp, DeckColors.OnTrack, CircleShape))
+                            }
                             ControlBody(
                                 control = control,
+                                prominent = control == arrangement.main,
                                 diameter = diameter,
                                 interactive = !arranging,
                                 pointer = pointer,
@@ -326,7 +382,12 @@ fun ArcRemoteScreen(onOpenSettings: () -> Unit) {
                                 canArrange = canArrange,
                                 onArrange = {
                                     app.haptics.impact()
-                                    arranging = true
+                                    startArranging()
+                                },
+                                onToggleScreen = {
+                                    prefs.keepScreenOn = !prefs.keepScreenOn
+                                    screenNotice = prefs.keepScreenOn
+                                    app.haptics.impact()
                                 },
                                 onOpenSettings = onOpenSettings
                             )
@@ -335,13 +396,14 @@ fun ArcRemoteScreen(onOpenSettings: () -> Unit) {
                             val badge = with(density) { 40.dp.toPx() }
                             val corner = center - Offset(diameterPx / 2, diameterPx / 2)
                             RemoveBadge(
-                                "Hide ${control.label}",
+                                stringResource(R.string.hide, stringResource(control.label)),
                                 Modifier
                                     .offset { IntOffset((corner.x - badge / 2 + 6.dp.toPx()).roundToInt(), (corner.y - badge / 2 + 6.dp.toPx()).roundToInt()) }
                                     .zIndex(3f)
                             ) {
                                 dragging = null
-                                setHidden(hidden + control)
+                                if (selected == control) selected = null
+                                store(arrangement.copy(hidden = arrangement.hidden + control))
                             }
                         }
                     }
@@ -387,6 +449,10 @@ fun ArcRemoteScreen(onOpenSettings: () -> Unit) {
             KeyboardHost(keyboard = keyboard, pointer = pointer, hand = hand)
         }
 
+        AnimatedVisibility(scroll.isLocked, Modifier.zIndex(8f), enter = fadeIn(), exit = fadeOut()) {
+            ScrollLockSurface(scroll)
+        }
+
         if (!prefs.hasSeenRemoteTips) {
             RemoteTipsOverlay { prefs.hasSeenRemoteTips = true }
         }
@@ -395,16 +461,16 @@ fun ArcRemoteScreen(onOpenSettings: () -> Unit) {
     if (showDisconnect) {
         AlertDialog(
             onDismissRequest = { showDisconnect = false },
-            title = { Text("Disconnect?") },
-            text = { Text("Your phone will stop controlling ${connection.connectedName ?: "this computer"}. You can reconnect anytime.") },
+            title = { Text(stringResource(R.string.disconnect_question)) },
+            text = { Text(stringResource(R.string.your_phone_will_stop_controlling_you, connection.connectedName ?: stringResource(R.string.this_computer))) },
             confirmButton = {
                 TextButton(onClick = {
                     showDisconnect = false
                     timer.pause()
                     connection.disconnect()
-                }) { Text("Disconnect", color = DeckColors.Red) }
+                }) { Text(stringResource(R.string.disconnect), color = DeckColors.Red) }
             },
-            dismissButton = { TextButton(onClick = { showDisconnect = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { showDisconnect = false }) { Text(stringResource(R.string.cancel)) } }
         )
     }
 }
@@ -412,6 +478,7 @@ fun ArcRemoteScreen(onOpenSettings: () -> Unit) {
 @Composable
 private fun ControlBody(
     control: ArcControl,
+    prominent: Boolean,
     diameter: androidx.compose.ui.unit.Dp,
     interactive: Boolean,
     pointer: PointerController,
@@ -419,6 +486,7 @@ private fun ControlBody(
     keyboard: KeyboardController,
     canArrange: () -> Boolean,
     onArrange: () -> Unit,
+    onToggleScreen: () -> Unit,
     onOpenSettings: () -> Unit
 ) {
     val app = DeckApplication.instance
@@ -427,35 +495,41 @@ private fun ControlBody(
     val allowArrange = { !control.isHeld && canArrange() }
     when (control) {
         ArcControl.PREVIOUS -> ArcButton(
-            Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Previous", diameter,
-            enabled = interactive, canArrange = allowArrange, onArrange = onArrange
+            Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.previous), diameter,
+            prominent = prominent, enabled = interactive, canArrange = allowArrange, onArrange = onArrange
         ) { connection.previousSlide() }
         ArcControl.NEXT -> ArcButton(
-            Icons.AutoMirrored.Filled.KeyboardArrowRight, "Next", diameter, prominent = true,
-            enabled = interactive, canArrange = allowArrange, onArrange = onArrange
+            Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.next), diameter,
+            prominent = prominent, enabled = interactive, canArrange = allowArrange, onArrange = onArrange
         ) {
             if (app.prefs.nextClicks) connection.click() else connection.nextSlide()
         }
-        ArcControl.POINTER -> PointerButton(pointer, app.prefs.pointerMode, diameter, interactive)
+        ArcControl.POINTER -> PointerButton(pointer, app.prefs.pointerMode, diameter, interactive, prominent)
         ArcControl.RESET_TIMER -> ArcButton(
-            Icons.Filled.Replay, "Reset timer", diameter,
-            enabled = interactive, canArrange = allowArrange, onArrange = onArrange
+            Icons.Filled.Replay, stringResource(R.string.reset_timer), diameter,
+            prominent = prominent, enabled = interactive, canArrange = allowArrange, onArrange = onArrange
         ) { timer.reset() }
         ArcControl.TOGGLE_TIMER -> ArcButton(
             if (timer.isRunning) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-            if (timer.isRunning) "Pause timer" else "Start timer", diameter,
+            if (timer.isRunning) stringResource(R.string.pause_timer) else stringResource(R.string.start_timer), diameter,
             tint = if (timer.isRunning) DeckColors.Orange else DeckColors.Green,
-            enabled = interactive, canArrange = allowArrange, onArrange = onArrange
+            prominent = prominent, enabled = interactive, canArrange = allowArrange, onArrange = onArrange
         ) { timer.toggle() }
         ArcControl.SETTINGS -> ArcButton(
-            Icons.Filled.Settings, "Settings", diameter,
-            enabled = interactive, canArrange = allowArrange, onArrange = onArrange
+            Icons.Filled.Settings, stringResource(R.string.settings), diameter,
+            prominent = prominent, enabled = interactive, canArrange = allowArrange, onArrange = onArrange
         ) { onOpenSettings() }
         ArcControl.KEYBOARD -> ArcButton(
-            Icons.Filled.Keyboard, "Keyboard", diameter,
-            enabled = interactive, canArrange = allowArrange, onArrange = onArrange
+            Icons.Filled.Keyboard, stringResource(R.string.keyboard), diameter,
+            prominent = prominent, enabled = interactive, canArrange = allowArrange, onArrange = onArrange
         ) { keyboard.open() }
-        ArcControl.SCROLL -> ScrollButton(scroll, diameter, interactive)
+        ArcControl.SCROLL -> ScrollButton(scroll, diameter, interactive, prominent)
+        ArcControl.KEEP_AWAKE -> ArcButton(
+            if (app.prefs.keepScreenOn) Icons.Filled.LightMode else Icons.Filled.Bedtime,
+            if (app.prefs.keepScreenOn) stringResource(R.string.keep_screen_on_on) else stringResource(R.string.keep_screen_on_off), diameter,
+            tint = if (app.prefs.keepScreenOn) DeckColors.WrapUp else Color.White,
+            prominent = prominent, enabled = interactive, canArrange = allowArrange, onArrange = onArrange
+        ) { onToggleScreen() }
     }
 }
 
@@ -464,9 +538,9 @@ private fun StatusBar(name: String, modifier: Modifier = Modifier, onDisconnect:
     Row(modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(8.dp).background(DeckColors.Green, CircleShape))
         Spacer(Modifier.width(8.dp))
-        Text("Controlling $name", color = DeckColors.Secondary, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1, modifier = Modifier.weight(1f))
+        Text(stringResource(R.string.controlling, name), color = DeckColors.Secondary, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1, modifier = Modifier.weight(1f))
         Text(
-            "Disconnect", color = DeckColors.Red.copy(alpha = 0.8f), fontSize = 15.sp,
+            stringResource(R.string.disconnect), color = DeckColors.Red.copy(alpha = 0.8f), fontSize = 15.sp,
             modifier = Modifier.pressable(onDisconnect).padding(4.dp)
         )
     }
@@ -476,35 +550,60 @@ private fun StatusBar(name: String, modifier: Modifier = Modifier, onDisconnect:
 @Composable
 private fun ArrangeHeader(
     alignEnd: Boolean,
-    canReset: Boolean,
-    hidden: List<ArcControl>,
-    onAdd: (ArcControl) -> Unit,
+    arrangement: ArcArrangement,
+    /** The button last touched; its size and role can be changed here. */
+    selected: ArcControl?,
+    onChange: (ArcArrangement) -> Unit,
+    onMakeMain: (ArcControl) -> Unit,
     onReset: () -> Unit,
     onDone: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val hidden = ArcControl.entries.filter { it in arrangement.hidden }
     Column(modifier.zIndex(3f), horizontalAlignment = if (alignEnd) Alignment.End else Alignment.Start) {
-        Text("Arrange Buttons", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.arrange_buttons), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.size(6.dp))
         Text(
-            "Drag each button to where your thumb wants it. Tap − to hide one you don't use.",
+            stringResource(R.string.drag_each_button_to_where_your),
             color = DeckColors.Secondary, fontSize = 15.sp, textAlign = if (alignEnd) TextAlign.End else TextAlign.Start
         )
         Row(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                "Done", color = Color.Black, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
+                stringResource(R.string.done), color = Color.Black, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.background(Color.White, CircleShape).pressable(onDone).padding(horizontal = 18.dp, vertical = 9.dp)
             )
-            if (canReset) {
+            if (arrangement.isCustomized) {
                 Text(
-                    "Reset", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
+                    stringResource(R.string.reset), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.glass(CircleShape).pressable(onReset).padding(horizontal = 18.dp, vertical = 9.dp)
                 )
             }
         }
+        if (selected != null) {
+            Row(Modifier.padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(selected.icon, null, tint = Color.White, modifier = Modifier.size(20.dp))
+                Text(stringResource(selected.label), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                if (selected == arrangement.main) {
+                    Text(stringResource(R.string.main_button_badge), color = DeckColors.OnTrack, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                } else {
+                    Text(
+                        stringResource(R.string.make_main), color = Color.Black, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.background(DeckColors.OnTrack, CircleShape).pressable({ onMakeMain(selected) }).padding(horizontal = 12.dp, vertical = 6.dp)
+                    )
+                }
+            }
+            val sizeLabel = stringResource(R.string.button_size)
+            Slider(
+                value = arrangement.sizeOf(selected),
+                onValueChange = { onChange(arrangement.withSize(selected, it)) },
+                valueRange = ArcArrangement.SIZE_RANGE,
+                colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = DeckColors.OnTrack, inactiveTrackColor = Color.White.copy(alpha = 0.2f)),
+                modifier = Modifier.widthIn(max = 220.dp).semantics { contentDescription = sizeLabel }
+            )
+        }
         AnimatedVisibility(hidden.isNotEmpty(), enter = fadeIn(), exit = fadeOut()) {
             Column(Modifier.padding(top = 14.dp), horizontalAlignment = if (alignEnd) Alignment.End else Alignment.Start) {
-                Text("Hidden", color = DeckColors.Secondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.hidden), color = DeckColors.Secondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 // Hidden buttons wait here; tap one to put it back
                 Row(
                     Modifier.horizontalScroll(rememberScrollState()).padding(4.dp),
@@ -513,12 +612,12 @@ private fun ArrangeHeader(
                     hidden.forEach { control ->
                         key(control) {
                             AnimatedVisibility(true, enter = scaleIn() + fadeIn(), exit = scaleOut() + fadeOut()) {
-                                Box(Modifier.size(52.dp).pressable({ onAdd(control) })) {
+                                Box(Modifier.size(52.dp).pressable({ onChange(arrangement.copy(hidden = arrangement.hidden - control)) })) {
                                     Box(
                                         Modifier.align(Alignment.BottomEnd).size(48.dp).glass(CircleShape),
                                         contentAlignment = Alignment.Center
                                     ) {
-                                        Icon(control.icon, "Add ${control.label}", tint = Color.White, modifier = Modifier.size(22.dp))
+                                        Icon(control.icon, stringResource(R.string.add, stringResource(control.label)), tint = Color.White, modifier = Modifier.size(22.dp))
                                     }
                                     Box(
                                         Modifier.size(18.dp).background(DeckColors.OnTrack, CircleShape),
@@ -558,16 +657,16 @@ private fun RemoteTipsOverlay(onDismiss: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.CheckCircle, null, tint = DeckColors.Green)
                 Spacer(Modifier.width(8.dp))
-                Text("You're connected!", color = DeckColors.Green, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.youre_connected), color = DeckColors.Green, fontSize = 20.sp, fontWeight = FontWeight.Bold)
             }
-            HintRow(Icons.Filled.Slideshow, "On your computer, start your slideshow and click on it once so it's in front.", Color.White)
-            HintRow(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Tap the big white button for the next slide.", Color.White)
-            HintRow(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Tap the arrow below it to go back.", Color.White)
-            HintRow(Icons.Filled.NearMe, "Hold the pointer button and aim your phone to move the cursor. Tap it to click.", Color.White)
-            HintRow(Icons.Filled.PanTool, "Touch and hold any other button to rearrange the layout to fit your thumb.", Color.White)
-            HintRow(Icons.Filled.Timer, "Press ▶ on the timer to track your talk. Your phone gently buzzes to keep you on time.", Color.White)
-            HintRow(Icons.Filled.Notifications, "While connected, the timer also shows in your notifications.", Color.White)
-            PrimaryButton("Got It", onClick = onDismiss)
+            HintRow(Icons.Filled.Slideshow, stringResource(R.string.on_your_computer_start_your_slideshow), Color.White)
+            HintRow(Icons.Filled.NearMe, stringResource(R.string.hold_the_big_white_button_and), Color.White)
+            HintRow(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.tap_the_arrows_on_either_side), Color.White)
+            HintRow(Icons.Filled.SwapVert, stringResource(R.string.hold_the_scroll_button_and_slide), Color.White)
+            HintRow(Icons.Filled.PanTool, stringResource(R.string.touch_and_hold_any_other_button), Color.White)
+            HintRow(Icons.Filled.Timer, stringResource(R.string.press_on_the_timer_to_track), Color.White)
+            HintRow(Icons.Filled.Notifications, stringResource(R.string.while_connected_the_timer_also_shows), Color.White)
+            PrimaryButton(stringResource(R.string.got_it), onClick = onDismiss)
         }
     }
 }

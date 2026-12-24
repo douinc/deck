@@ -47,7 +47,7 @@ struct WatchConnectGuideView: View {
 
 private struct GuideStep: View {
     let number: Int
-    let text: String
+    let text: LocalizedStringKey
 
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
@@ -74,8 +74,8 @@ struct WatchTipsView: View {
     private struct Tip: Identifiable {
         let id = UUID()
         let icon: String
-        let title: String
-        let text: String
+        let title: LocalizedStringKey
+        let text: LocalizedStringKey
     }
 
     private var tips: [Tip] {
@@ -119,8 +119,8 @@ struct WatchTipsView: View {
 
 private struct TipCard: View {
     let icon: String
-    let title: String
-    let text: String
+    let title: LocalizedStringKey
+    let text: LocalizedStringKey
 
     var body: some View {
         VStack(spacing: 8) {

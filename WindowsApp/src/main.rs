@@ -8,10 +8,12 @@
 #![cfg_attr(not(test), windows_subsystem = "windows")]
 #![cfg_attr(not(windows), allow(dead_code))]
 
+mod i18n;
 mod keymap;
 mod motion;
 mod protocol;
 mod snap;
+mod strings;
 #[cfg(windows)]
 mod win;
 

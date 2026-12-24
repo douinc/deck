@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- On iPhone and Android, choose the main button, the largest one under your thumb. It is now the pointer; Next and Previous sit on either side of it. If you had already arranged your buttons, Next stays the main button until you change it in Settings.
+- Change the size of each button in Arrange Buttons. Tap a button to select it, then use the slider or **Make Main**.
+- Double-tap the scroll button to lock scrolling. The whole screen then scrolls the computer until you double-tap again or hold still.
+- A new button on the outer arc keeps the phone's screen on, or lets it turn off. The same switch is in Settings.
+- The timer limit goes up to 90 minutes, on the arc and in the presets.
+- The timer keeps correct time after the phone has slept.
+- Deck is available in Korean, Japanese, Simplified Chinese, Spanish, French, German and Brazilian Portuguese on iPhone, Apple Watch, Android, Mac and Windows, and on the website. It follows the device's language.
+
 ## v2.3.3
 
 - On iPhone and Android, choose Snap Strength (Light, Medium or Strong) under Settings → Pointer. A stronger snap reaches buttons from farther away and holds the cursor longer. Mac and Windows receivers need this release; older receivers keep Medium.

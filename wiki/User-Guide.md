@@ -25,25 +25,29 @@ The remote is laid out on arcs around the thumb of the hand holding the phone.
 
 | Control | Where | What it does |
 |---------|-------|--------------|
-| **Next** | Inner arc, large white button | Next slide (right arrow key) |
+| **Pointer** | Inner arc, large white button | Hold and aim to move the cursor. Tap to click. |
+| **Next** | Inner arc, above the pointer | Next slide (right arrow key) |
 | **Previous** | Inner arc | Previous slide (left arrow key) |
-| **Pointer** | Inner arc | Hold and aim to move the cursor. Tap to click. |
-| **Scroll** | Under Next | Hold and slide your thumb to scroll what is under the cursor |
+| **Scroll** | Under the pointer | Hold and slide your thumb to scroll what is under the cursor. Double-tap to lock scrolling. |
 | **Reset timer** | Outer arc | Sets the timer back to zero |
 | **Start / Pause timer** | Outer arc | Green play when stopped, orange pause when running |
+| **Keep screen on** | Outer arc, sun icon | Keeps the phone's screen on while the remote is open, or lets it turn off as usual |
 | **Settings** | Outer arc | Opens the settings sheet |
 | **Keyboard** | Outer arc, above the pointer | Opens your phone keyboard to type on the computer |
 | **Timer arc** | Outside the buttons | Shows remaining time. Slide along it to set a limit. |
 | **Disconnect** | Top right | Disconnects from the computer after a confirmation |
 
+Any button can be the large one: see [Arranging buttons](#arranging-buttons).
+
 The first time you connect, a tips card explains these controls.
 
 ### Timer
 
-- **Set a limit:** with the timer stopped, slide your thumb along the timer arc. It moves in 1-minute steps up to 30 minutes. Slide to zero for no limit. Presets for 5, 10, 15, 20 and 30 minutes are also in Settings.
+- **Set a limit:** with the timer stopped, slide your thumb along the timer arc. It moves in 1-minute steps up to 90 minutes and catches lightly on every fifth one. Slide to zero for no limit. Presets from 5 to 90 minutes are also in Settings.
 - **With a limit** the readout counts down, then counts up the overrun with a `+`.
 - **With no limit** the readout shows elapsed time and the arc sweeps once a minute.
 - The arc cannot be changed while the timer is running, so a stray thumb can't alter it mid-talk.
+- **Keep the screen on:** the sun button on the outer arc keeps the phone from locking for as long as the remote is open. It is on by default. If you turn it off and the phone locks, buzzes may come late and the computer may disconnect.
 
 Colors follow how much of the limit is used:
 
@@ -82,6 +86,8 @@ The pointer needs Deck 2.0 or later on the Mac.
 
 Put the cursor over what you want to scroll. Then hold the scroll button and slide your thumb: the content follows it, up, down or sideways. A quick slide scrolls further than a slow one. Scrolling needs Deck 2.2 or later on the Mac.
 
+**Scroll lock.** Double-tap the scroll button to scroll with the whole screen: the edges glow, the phone taps back, and a slide anywhere scrolls the computer. Double-tap again, or hold still until the ring fills, to get the buttons back.
+
 ### Keyboard
 
 Point at a text field, tap the pointer button to click it, then tap the keyboard button and type.
@@ -104,9 +110,9 @@ The keyboard needs Deck 2.2 or later on the Mac. ⌃, ⌥, ⇧, forward delete, 
 ### Arranging buttons
 
 1. With the timer stopped, touch and hold any button except the pointer and scroll buttons for about a second. The buttons start to wobble.
-2. Drag each button to where your thumb wants it.
+2. Drag each button to where your thumb wants it. Tap one to select it, then use the slider at the top to resize it, or **Make Main** to make it the large button.
 3. Tap the **−** on a button you don't use to hide it. Hidden buttons wait in the **Hidden** row at the top; tap one to bring it back. Settings can't be hidden.
-4. Tap **Done** or any empty space. **Reset** restores the default arcs and shows every button again.
+4. Tap **Done** or any empty space. **Reset** restores the default arcs, sizes and main button, and shows every button again.
 
 Your layout is saved and mirrors itself when you switch holding hand. Arranging is locked while the timer runs.
 
@@ -115,6 +121,8 @@ Your layout is saved and mirrors itself when you switch holding hand. Arranging 
 | Setting | What it does |
 |---------|--------------|
 | **Holding Hand** | Left or Right. Flips the whole layout. |
+| **Main Button** | Which button is the large one under your thumb. It trades places with the previous main button. |
+| **Customize Buttons** | Opens Arrange Buttons, to move, resize and hide buttons |
 | **Next Button Left-Clicks** | Next sends a left click at the cursor instead of the right arrow key. For slides and apps that advance on click. |
 | **Pointer Mode** | Aim moves the cursor by pointing the phone; Trackpad moves it by sliding your thumb |
 | **Spotlight** | Dim the screen around the cursor while the pointer button is held |
@@ -123,6 +131,7 @@ Your layout is saved and mirrors itself when you switch holding hand. Arranging 
 | **Pointer Speed** | Cursor travel per movement |
 | **Haptics → Controls** | Off, Light, Medium or Strong: how hard buttons, keys and the pointer tap back. Timer buzzes are not affected. |
 | **Haptics → Snap to Buttons** | Off, Light, Medium or Strong: the tap when the cursor snaps onto a button. On Android, how different the levels feel depends on the phone. |
+| **Keep Screen On** | Stops the phone from locking while the remote is open. Same as the sun button. |
 | **Haptic Alerts** | Turn timer buzzes on or off |
 | **Interval** | How often the regular pulse fires |
 | **Duration** | Time limit presets |
@@ -131,6 +140,10 @@ Your layout is saved and mirrors itself when you switch holding hand. Arranging 
 ### Connecting and help
 
 Check the computer’s menu bar or tray if it does not appear. Keep the phone app open during your talk. On iPhone, **Help → Connection Diagnostics** provides details you can send to support. See [[Troubleshooting]] for platform-specific steps.
+
+### Language
+
+Deck follows your device's language: English, Korean, Japanese, Simplified Chinese, Spanish, French, German or Brazilian Portuguese. To use another one for Deck alone, go to Settings → Apps → Deck → Language on iPhone, Settings → Apps → Deck → Language on Android 13 or later, or System Settings → General → Language & Region → Applications on a Mac.
 
 ## Apple Watch
 

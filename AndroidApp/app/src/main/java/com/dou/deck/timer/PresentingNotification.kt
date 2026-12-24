@@ -26,8 +26,8 @@ class PresentingNotification(private val context: Context) {
     private val manager = NotificationManagerCompat.from(context)
 
     init {
-        val channel = NotificationChannel(CHANNEL_ID, "Presenting", NotificationManager.IMPORTANCE_LOW).apply {
-            description = "Shows the connected computer and your talk timer while you present."
+        val channel = NotificationChannel(CHANNEL_ID, context.getString(R.string.presenting), NotificationManager.IMPORTANCE_LOW).apply {
+            description = context.getString(R.string.shows_the_connected_computer_and_your)
             setShowBadge(false)
         }
         context.getSystemService(NotificationManager::class.java)?.createNotificationChannel(channel)
@@ -50,7 +50,7 @@ class PresentingNotification(private val context: Context) {
         )
         val builder = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_deck)
-            .setContentTitle("Presenting on $receiverName")
+            .setContentTitle(context.getString(R.string.presenting_on, receiverName))
             .setContentIntent(open)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -59,7 +59,7 @@ class PresentingNotification(private val context: Context) {
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
 
         val total = timer.config.totalDuration
-        val limit = total?.let { "${it / 60} min" }
+        val limit = total?.let { (it / 60).toInt() }
         if (timer.isRunning) {
             val now = System.currentTimeMillis()
             builder.setShowWhen(true).setUsesChronometer(true)
@@ -67,17 +67,17 @@ class PresentingNotification(private val context: Context) {
             if (remaining != null && remaining > 0) {
                 builder.setChronometerCountDown(true)
                     .setWhen(now + remaining * 1000)
-                    .setContentText("Left of $limit")
+                    .setContentText(context.getString(R.string.left_of_minutes, total.toInt() / 60))
             } else {
                 builder.setWhen(now - timer.elapsedTime * 1000)
-                    .setContentText(if (limit != null) "Over $limit" else "Elapsed")
+                    .setContentText(if (limit != null) context.getString(R.string.over_minutes, limit) else context.getString(R.string.elapsed))
             }
         } else {
             builder.setShowWhen(false).setContentText(
                 when {
-                    timer.elapsedTime > 0 -> "Paused · ${PresentationTimer.format(timer.elapsedTime)}"
-                    limit != null -> "Timer ready · $limit limit"
-                    else -> "Timer ready"
+                    timer.elapsedTime > 0 -> context.getString(R.string.paused_time, PresentationTimer.format(timer.elapsedTime))
+                    limit != null -> context.getString(R.string.timer_ready_min_limit, limit)
+                    else -> context.getString(R.string.timer_ready)
                 }
             )
         }

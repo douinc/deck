@@ -2,6 +2,7 @@
 
 use windows::core::{w, PWSTR};
 use windows::Win32::Foundation::{GetLastError, ERROR_ALREADY_EXISTS, HANDLE};
+use windows::Win32::Globalization::GetUserDefaultUILanguage;
 use windows::Win32::System::SystemInformation::{ComputerNamePhysicalDnsHostname, GetComputerNameExW};
 use windows::Win32::System::Threading::CreateMutexW;
 use windows::Win32::UI::HiDpi::{SetProcessDpiAwarenessContext, DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2};
@@ -25,6 +26,11 @@ pub fn display_name() -> String {
         }
     }
     std::env::var("COMPUTERNAME").unwrap_or_else(|_| "Windows PC".into())
+}
+
+/// The LANGID Windows shows its own menus in.
+pub fn ui_language() -> u16 {
+    unsafe { GetUserDefaultUILanguage() }
 }
 
 /// Holds a named mutex for the life of the process. Returns `None` if

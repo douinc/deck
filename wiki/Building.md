@@ -158,6 +158,7 @@ The landing page, the App Store panels and the film share one look: Archivo set 
 | Asset | Source | Output |
 |-------|--------|--------|
 | Landing page | `index.html` | [deck.dou.so](https://deck.dou.so) |
+| Translated landing pages | `localization/landing/*.json` and `index.html` | `python3 scripts/build-site.py` writes `ko/`, `ja/`, `zh/`, `es/`, `fr/`, `de/` and `pt/` |
 | Support page | `support/index.html` | [deck.dou.so/support](https://deck.dou.so/support) |
 | Privacy and terms | `PRIVACY_POLICY.html`, `TERMS_OF_SERVICE.html` | Linked from the site and the paywall |
 | Web captures and font | `public/web/` | Used by the site |

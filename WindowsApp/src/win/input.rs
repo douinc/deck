@@ -33,6 +33,7 @@ use super::ime::ImeGuard;
 use super::spotlight::SpotlightLink;
 use super::targets::Targets;
 use super::{lock, Shared};
+use crate::i18n::tr;
 use crate::keymap::{self, plan_text, Stroke, TypePiece, WinMods};
 use crate::motion::{self, Accumulator, Rect};
 use crate::protocol::{KeyboardMessage, Message, PointerMessage, SlideCommand, SnapStrength, MAX_DELETE};
@@ -321,11 +322,11 @@ impl Worker {
 
 fn friendly_name(command: SlideCommand) -> &'static str {
     match command {
-        SlideCommand::Next => "Next Slide",
-        SlideCommand::Previous => "Previous Slide",
-        SlideCommand::Start => "Start Slideshow",
-        SlideCommand::End => "End Slideshow",
-        SlideCommand::Black => "Black Screen",
+        SlideCommand::Next => tr("Next Slide"),
+        SlideCommand::Previous => tr("Previous Slide"),
+        SlideCommand::Start => tr("Start Slideshow"),
+        SlideCommand::End => tr("End Slideshow"),
+        SlideCommand::Black => tr("Black Screen"),
     }
 }
 

@@ -73,6 +73,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
@@ -89,6 +90,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.dou.deck.DeckApplication
 import com.dou.deck.Handedness
+import com.dou.deck.R
 import com.dou.deck.protocol.KeyboardMessage
 import com.dou.deck.protocol.StripKey
 import com.dou.deck.remote.KeyboardController
@@ -96,11 +98,11 @@ import com.dou.deck.remote.PointerController
 import com.dou.deck.ui.pressable
 import com.dou.deck.ui.theme.DeckColors
 import com.dou.deck.ui.theme.glass
+import kotlin.math.abs
+import kotlin.math.hypot
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.math.abs
-import kotlin.math.hypot
 
 private val BarHeight = 46.dp
 
@@ -111,6 +113,7 @@ private val BarHeight = 46.dp
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun KeyboardHost(keyboard: KeyboardController, pointer: PointerController, hand: Handedness, modifier: Modifier = Modifier) {
+    val captureLabel = stringResource(R.string.type_on_computer)
     val captureFocus = remember { FocusRequester() }
     val ime = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
@@ -136,7 +139,7 @@ fun KeyboardHost(keyboard: KeyboardController, pointer: PointerController, hand:
                 .size(1.dp)
                 .alpha(0f)
                 .focusRequester(captureFocus)
-                .semantics { contentDescription = "Type on computer" }
+                .semantics { contentDescription = captureLabel }
         )
 
         AnimatedVisibility(
@@ -268,10 +271,10 @@ private fun Echo(keyboard: KeyboardController, hand: Handedness) {
     ) {
         when {
             keyboard.armed.isNotEmpty() -> Text(
-                "${KeyboardMessage.symbols(keyboard.armed)} + next key",
+                stringResource(R.string.next_key, KeyboardMessage.symbols(keyboard.armed)),
                 color = DeckColors.Secondary, fontSize = 15.sp, fontWeight = FontWeight.Medium
             )
-            keyboard.draft.isEmpty() -> Text("Type or dictate", color = DeckColors.Secondary, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+            keyboard.draft.isEmpty() -> Text(stringResource(R.string.type_or_dictate), color = DeckColors.Secondary, fontSize = 15.sp, fontWeight = FontWeight.Medium)
             else -> {
                 // Show the end of what was typed, where the caret is
                 Text(
@@ -288,6 +291,7 @@ private fun Echo(keyboard: KeyboardController, hand: Handedness) {
 /** The message box: an ordinary, visible field; nothing reaches the receiver until sent. */
 @Composable
 private fun ComposeField(keyboard: KeyboardController, modifier: Modifier) {
+    val messageLabel = stringResource(R.string.message)
     val focus = remember { FocusRequester() }
     val ime = LocalSoftwareKeyboardController.current
     LaunchedEffect(Unit) {
@@ -314,10 +318,10 @@ private fun ComposeField(keyboard: KeyboardController, modifier: Modifier) {
                     false
                 }
             }
-            .semantics { contentDescription = "Message" },
+            .semantics { contentDescription = messageLabel },
         decorationBox = { inner ->
             Box(contentAlignment = Alignment.CenterStart) {
-                if (keyboard.message.text.isEmpty()) Text("Message your computer", color = Color.White.copy(alpha = 0.4f), fontSize = 17.sp)
+                if (keyboard.message.text.isEmpty()) Text(stringResource(R.string.message_your_computer), color = Color.White.copy(alpha = 0.4f), fontSize = 17.sp)
                 inner()
             }
         }
@@ -327,12 +331,13 @@ private fun ComposeField(keyboard: KeyboardController, modifier: Modifier) {
 @Composable
 private fun SendButton(keyboard: KeyboardController) {
     val empty = keyboard.message.text.isEmpty()
+    val sendLabel = if (empty) stringResource(R.string.return_key) else stringResource(R.string.send_to_computer)
     Box(
         Modifier
             .size(34.dp)
             .background(Color.White.copy(alpha = if (empty) 0.12f else 0.94f), CircleShape)
             .pressable({ keyboard.sendMessage() }, scaleTo = 0.92f)
-            .semantics { contentDescription = if (empty) "Return" else "Send to computer" },
+            .semantics { contentDescription = sendLabel },
         contentAlignment = Alignment.Center
     ) {
         Icon(
@@ -347,10 +352,10 @@ private fun SendButton(keyboard: KeyboardController) {
 @Composable
 private fun ActionGroup(keyboard: KeyboardController) {
     Row(Modifier.glass(CircleShape).padding(horizontal = 4.dp)) {
-        BarKey("Command", lit = KeyboardMessage.Modifier.COMMAND in keyboard.armed, onClick = { keyboard.toggle(KeyboardMessage.Modifier.COMMAND) }) {
+        BarKey(stringResource(R.string.command), lit = KeyboardMessage.Modifier.COMMAND in keyboard.armed, onClick = { keyboard.toggle(KeyboardMessage.Modifier.COMMAND) }) {
             Text("⌘", fontSize = 17.sp, color = it)
         }
-        BarKey("Message box", lit = keyboard.isComposing, onClick = { keyboard.toggleCompose() }) {
+        BarKey(stringResource(R.string.message_box), lit = keyboard.isComposing, onClick = { keyboard.toggleCompose() }) {
             Icon(Icons.Filled.EditNote, null, tint = it, modifier = Modifier.size(20.dp))
         }
     }
@@ -407,7 +412,7 @@ private fun ArrowGroup(keyboard: KeyboardController, hand: Handedness) {
 
 @Composable
 private fun DismissKey(keyboard: KeyboardController) {
-    BarKey("Hide keyboard", onClick = { keyboard.close() }) {
+    BarKey(stringResource(R.string.hide_keyboard), onClick = { keyboard.close() }) {
         Icon(Icons.Filled.KeyboardHide, null, tint = it, modifier = Modifier.size(20.dp))
     }
 }
@@ -444,6 +449,13 @@ private val ArrowKeys = listOf(KeyboardMessage.Key.RIGHT, KeyboardMessage.Key.DO
  */
 @Composable
 private fun ArrowPad(keyboard: KeyboardController) {
+    val padLabel = stringResource(R.string.arrow_keys_hold_and_slide_towards)
+    val arrowLabels = mapOf(
+        KeyboardMessage.Key.UP to stringResource(R.string.up),
+        KeyboardMessage.Key.DOWN to stringResource(R.string.down),
+        KeyboardMessage.Key.LEFT to stringResource(R.string.left),
+        KeyboardMessage.Key.RIGHT to stringResource(R.string.right)
+    )
     var held by remember { mutableStateOf(false) }
     var direction by remember { mutableStateOf<KeyboardMessage.Key?>(null) }
     val scope = rememberCoroutineScope()
@@ -488,9 +500,9 @@ private fun ArrowPad(keyboard: KeyboardController) {
             .size(42.dp, BarHeight)
             .zIndex(if (held) 1f else 0f)
             .semantics {
-                contentDescription = "Arrow keys. Hold and slide towards an arrow."
+                contentDescription = padLabel
                 customActions = ArrowKeys.map { key ->
-                    CustomAccessibilityAction(key.wire.replaceFirstChar { it.uppercase() }) { keyboard.press(key); true }
+                    CustomAccessibilityAction(arrowLabels.getValue(key)) { keyboard.press(key); true }
                 }
             }
             .holdAndSlide(

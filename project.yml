@@ -121,6 +121,7 @@ targets:
     sources:
       - path: LiveActivityWidget
       - path: iPhoneApp/PresentationAttributes.swift
+      - path: Shared/Localization
     info:
       path: LiveActivityWidget/Info.plist
       properties:

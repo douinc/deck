@@ -57,7 +57,7 @@ struct OnboardingView: View {
         }
     }
 
-    private var primaryTitle: String {
+    private var primaryTitle: LocalizedStringKey {
         switch page {
         case 0: return "Get Started"
         case 1: return "Deck Is on My Mac"
@@ -126,8 +126,8 @@ private struct PermissionPage: View {
 // MARK: - Page Layout
 
 private struct OnboardingPage<Visual: View>: View {
-    let title: String
-    let message: String
+    let title: LocalizedStringKey
+    let message: LocalizedStringKey
     @ViewBuilder let visual: () -> Visual
 
     var body: some View {

@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<!-- Built from index.html by scripts/build-site.py. Do not edit. -->
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deck – Tastatur und Presenter für Mac und Windows auf dem Smartphone</title>
+<meta name="description" content="Mach dein iPhone oder Android-Smartphone zu Presenter, Trackpad und Tastatur für Mac oder Windows. Steuere Folien, scrolle und tippe quer durch den Raum.">
+<link rel="canonical" href="https://deck.dou.so/de/">
+<link rel="alternate" hreflang="en" href="https://deck.dou.so/">
+<link rel="alternate" hreflang="ko" href="https://deck.dou.so/ko/">
+<link rel="alternate" hreflang="ja" href="https://deck.dou.so/ja/">
+<link rel="alternate" hreflang="zh-Hans" href="https://deck.dou.so/zh/">
+<link rel="alternate" hreflang="es" href="https://deck.dou.so/es/">
+<link rel="alternate" hreflang="fr" href="https://deck.dou.so/fr/">
+<link rel="alternate" hreflang="de" href="https://deck.dou.so/de/">
+<link rel="alternate" hreflang="pt-BR" href="https://deck.dou.so/pt/">
+<link rel="alternate" hreflang="x-default" href="https://deck.dou.so/">
+<script>
+// A first visit to the English page goes to the reader's own language.
+// Picking a language is remembered, so English stays English once chosen.
+(function () {
+  const saved = (() => { try { return localStorage.getItem('deck-language'); } catch (error) { return null; } })();
+  if (saved || document.documentElement.lang !== 'en' || location.protocol === 'file:') return;
+  const pages = { ko: '/ko/', ja: '/ja/', zh: '/zh/', es: '/es/', fr: '/fr/', de: '/de/', pt: '/pt/' };
+  for (const language of navigator.languages || [navigator.language]) {
+    const code = language.toLowerCase().split('-')[0];
+    if (code === 'en') return;
+    if (pages[code]) { location.replace(pages[code] + location.search + location.hash); return; }
+  }
+})();
+</script>
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:url" content="https://deck.dou.so/de/">
+<meta property="og:title" content="Deck – Tastatur und Presenter für Mac und Windows auf dem Smartphone">
+<meta property="og:description" content="Mach dein iPhone oder Android-Smartphone zu Presenter, Trackpad und Tastatur für Mac oder Windows. Steuere Folien, scrolle und tippe quer durch den Raum.">
+<meta property="og:image" content="https://deck.dou.so/public/web/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#8fedcc">
+<link rel="icon" type="image/png" href="/public/logo/ios-logo.png">
+<link rel="preload" href="/public/web/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* The look follows the App Store panels in marketing/appstore: Archivo set
+   condensed, and fields in the app's own timer tints (ArcRemoteView.TimerTint). */
+@font-face {
+  font-family: "Archivo";
+  src: url("/public/web/archivo.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+
+:root {
+  --mint: #8fedcc;
+  --amber: #ffd17a;
+  --orange: #ff9e5c;
+  --coral: #ff6b66;
+  --gutter: clamp(20px, 5vw, 64px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: #000;
+  color: #fff;
+  font-family: "Archivo", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  overflow-wrap: break-word;
+  font-size: 1.0625rem;
+  font-weight: 450;
+  font-stretch: 98%;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+img { display: block; max-width: 100%; }
+a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+/* ── Fields ───────────────────────────────────────────────────────────── */
+.field {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--field);
+  color: var(--ink);
+  transition: background-color 0.45s ease;
+  --band: rgba(255, 255, 255, 0.075);
+  --line: rgba(0, 0, 0, 0.3);
+}
+.mint   { --field: var(--mint);   --ink: #000; }
+.amber  { --field: var(--amber);  --ink: #000; }
+.orange { --field: var(--orange); --ink: #000; }
+.coral  { --field: var(--coral);  --ink: #000; }
+.night  { --field: #000; --ink: #fff; --band: rgba(255, 255, 255, 0.032); --line: rgba(255, 255, 255, 0.24); }
+.paper  { --field: #fff; --ink: #000; }
+
+svg.rings, svg.trace { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+svg.rings { z-index: -1; }
+svg.trace { z-index: 2; }
+
+.wrap { width: 100%; max-width: 1320px; margin-inline: auto; padding-inline: var(--gutter); }
+
+/* ── Type ─────────────────────────────────────────────────────────────── */
+.display {
+  margin: 0;
+  font-size: clamp(3.75rem, 9.5vw, 8.5rem);
+  line-height: 0.9;
+  font-weight: 800;
+  font-stretch: 62%;
+  letter-spacing: -0.012em;
+  word-spacing: 0.09em;
+}
+h1.display { font-size: clamp(4.4rem, 11.2vw, 10.25rem); }
+.lead {
+  margin: clamp(20px, 2.4vw, 34px) 0 0;
+  max-width: 27em;
+  font-size: clamp(1.1875rem, 1.75vw, 1.5rem);
+  line-height: 1.5;
+  font-weight: 500;
+  font-stretch: 96%;
+  letter-spacing: -0.012em;
+  opacity: 0.8;
+  text-wrap: balance;
+}
+.note { margin: 18px 0 0; max-width: 34em; font-size: 0.9375rem; opacity: 0.72; }
+
+/* Archivo has no Korean, Japanese or Chinese. The system face that steps in is
+   square and full height, so headlines need less size and more air. */
+:lang(ko) { word-break: keep-all; }
+:is(html:lang(ko), html:lang(ja), html:lang(zh)) .display { font-size: clamp(2.6rem, 6.4vw, 5.75rem); line-height: 1.12; letter-spacing: -0.03em; }
+:is(html:lang(ko), html:lang(ja), html:lang(zh)) h1.display { font-size: clamp(3rem, 7.4vw, 6.75rem); }
+/* Longer words than English */
+:is(html:lang(es), html:lang(fr), html:lang(de), html:lang(pt)) .display { font-size: clamp(3.1rem, 7.8vw, 7rem); }
+:is(html:lang(es), html:lang(fr), html:lang(de), html:lang(pt)) h1.display { font-size: clamp(3.4rem, 8.8vw, 8rem); }
+
+/* ── Buttons ──────────────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 54px; padding: 0 26px;
+  border: 2px solid var(--ink); border-radius: 999px;
+  background: var(--ink); color: var(--field);
+  font: inherit; font-weight: 700; font-size: 1.0625rem; text-decoration: none;
+  cursor: pointer;
+}
+.btn:hover { opacity: 0.86; }
+.btn.small { min-height: 42px; padding: 0 18px; font-size: 0.9375rem; }
+
+/* ── Header ───────────────────────────────────────────────────────────── */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 22px; }
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; font-size: 1.9rem; font-weight: 800; font-stretch: 62%; line-height: 1; }
+.brand img { width: 42px; height: 42px; border-radius: 22.5%; background: #fff; }
+.top nav { display: flex; align-items: center; gap: clamp(14px, 2.4vw, 30px); font-weight: 650; }
+.top nav a:not(.btn) { text-decoration: none; }
+.top nav a:not(.btn):hover { text-decoration: underline; }
+.top select { field-sizing: content; max-width: 9.5em; padding: 4px 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.top select option { background: #fff; color: #000; }
+
+/* ── Split sections: copy left, device right ──────────────────────────── */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 72px);
+  align-items: center;
+  padding-block: clamp(72px, 9vw, 128px);
+}
+.hero .split { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); padding-top: clamp(28px, 4vw, 56px); }
+.stage { display: flex; justify-content: flex-end; min-width: 0; }
+
+/* ── iPhone ───────────────────────────────────────────────────────────── */
+.phone {
+  --w: clamp(236px, 25.5vw, 336px);
+  position: relative;
+  flex: none;
+  width: var(--w);
+  height: calc(var(--w) * 2868 / 1320);
+  margin: calc(var(--w) * 0.03);
+  border-radius: calc(var(--w) * 0.141);
+  background: #000;
+  box-shadow:
+    0 0 0 calc(var(--w) * 0.021) #000,
+    0 0 0 calc(var(--w) * 0.0275) #4a4b50,
+    0 calc(var(--w) * 0.07) calc(var(--w) * 0.14) calc(var(--w) * 0.01) rgba(0, 0, 0, 0.32);
+}
+.phone img { width: 100%; height: 100%; border-radius: inherit; }
+.phone::after { /* Dynamic Island */
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: calc(var(--w) * 0.032);
+  width: calc(var(--w) * 0.285);
+  height: calc(var(--w) * 0.084);
+  margin-left: calc(var(--w) * -0.1425);
+  border-radius: 999px;
+  background: #000;
+}
+.film img, .film iframe { width: 100%; height: 100%; display: block; border: 0; }
+.film a::after {
+  content: "▶";
+  position: absolute; top: 50%; left: 58%; transform: translate(-50%, -50%);
+  display: grid; place-items: center; width: clamp(44px, 7vw, 92px); aspect-ratio: 1;
+  border-radius: 50%; background: #000; color: white; font-size: clamp(20px, 3vw, 40px);
+}
+.film a:hover::after { background: #222; }
+.film-link { display: inline-block; margin-top: 16px; }
+/* Timer section keeps three captures stacked and shows one */
+.phone.stack img { position: absolute; inset: 0; opacity: 0; transition: opacity 0.35s ease; }
+.phone.stack img.on { opacity: 1; }
+
+/* ── Film ─────────────────────────────────────────────────────────────── */
+.film-block { padding-block: clamp(72px, 9vw, 128px); }
+.film-head { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(20px, 5vw, 72px); align-items: end; }
+.film-head .lead { margin: 0 0 0.5em; }
+.film {
+  position: relative; display: block;
+  margin-top: clamp(32px, 4.5vw, 60px);
+  aspect-ratio: 16 / 9;
+  border-radius: clamp(16px, 2.4vw, 32px);
+  overflow: hidden;
+  width: 100%;
+  height: auto;
+  background: #000;
+}
+.stores { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-top:28px; }
+.stores a { height:clamp(40px, 6vw, 54px); display:block; }
+.stores a:hover { opacity:.84; }
+.stores img { height:100%; width:auto; }
+.stores a:last-child { overflow:hidden; aspect-ratio:564/168; }
+.stores a:last-child img { height:148.81%; max-width:none; transform:translate(-6.347%, -16.4%); }
+.steps .stores { margin-top:0; }
+.hero h1 { font-size:clamp(3.4rem, 10.2vw, 9.6rem); }
+
+/* ── Timer stops ──────────────────────────────────────────────────────── */
+.stops { margin: clamp(26px, 3vw, 40px) 0 0; padding: 0; border: 0; }
+.stops legend { padding: 0; margin-bottom: 10px; font-size: 0.9375rem; font-weight: 600; opacity: 0.72; }
+.stops .seg { display: inline-flex; padding: 4px; border: 2px solid #000; border-radius: 999px; }
+.stops label { position: relative; cursor: pointer; }
+.stops input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.stops span {
+  display: block; padding: 9px 18px; border-radius: 999px;
+  font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.stops input:checked + span { background: #000; color: var(--field); transition: color 0.45s ease; }
+.stops input:focus-visible + span { outline: 3px solid #000; outline-offset: 3px; }
+
+/* ── Pointer: a Mac slide under the spotlight ─────────────────────────── */
+.aim { margin: clamp(28px, 3.4vw, 48px) 0 0; padding: 0; list-style: none; font-size: clamp(2.25rem, 4.4vw, 4rem); line-height: 1.1; font-weight: 800; font-stretch: 62%; word-spacing: 0.09em; }
+.aim li + li { opacity: 0.55; }
+.pointer-stage {
+  position: relative;
+  width: 100%; max-width: 520px;
+  aspect-ratio: 100 / 146;
+  container-type: inline-size;
+  --sw: 90cqw;
+}
+.laptop { position: absolute; left: 5cqw; top: 0; width: var(--sw); }
+.laptop::after { /* base */
+  content: "";
+  display: block;
+  height: calc(var(--sw) * 0.027);
+  margin: 0 calc(var(--sw) * -0.046);
+  border-radius: 3px 3px calc(var(--sw) * 0.023) calc(var(--sw) * 0.023);
+  background: linear-gradient(#6b6c70, #2c2c2f 60%);
+}
+.slide {
+  position: relative;
+  height: calc(var(--sw) * 0.625);
+  padding: calc(var(--sw) * 0.065) calc(var(--sw) * 0.074);
+  border: calc(var(--sw) * 0.0176) solid #1a1a1c;
+  border-bottom-width: calc(var(--sw) * 0.023);
+  border-radius: calc(var(--sw) * 0.03) calc(var(--sw) * 0.03) 0 0;
+  background: #fff;
+  color: #000;
+  overflow: hidden;
+  cursor: none;
+  touch-action: pan-y;
+  --hx: 70%; --hy: 50%;
+}
+.slide h3 { margin: 0 0 calc(var(--sw) * 0.044); font-size: calc(var(--sw) * 0.067); line-height: 1.1; font-weight: 800; font-stretch: 70%; letter-spacing: -0.01em; word-spacing: 0.09em; }
+.bars { margin: 0; padding: 0; list-style: none; display: grid; gap: calc(var(--sw) * 0.026); }
+.bars li { display: flex; align-items: center; font-size: calc(var(--sw) * 0.0335); font-weight: 500; line-height: 1; }
+.bars b { flex: none; width: 22%; font-weight: 500; }
+.bars i { flex: none; height: calc(var(--sw) * 0.06); width: calc(var(--v) * 1.25); border-radius: 0 calc(var(--sw) * 0.01) calc(var(--sw) * 0.01) 0; background: #d6d6d9; }
+.bars .hot i { background: var(--coral); }
+.bars span { margin-left: calc(var(--sw) * 0.021); font-weight: 700; white-space: nowrap; }
+/* SpotlightOverlay: 65% dim around a hole that follows the pointer */
+.dim {
+  position: absolute; inset: 0;
+  --r: calc(var(--sw) * 0.116);
+  background: radial-gradient(circle var(--r) at var(--hx) var(--hy), transparent calc(var(--r) - 2px), rgba(0, 0, 0, 0.65) var(--r));
+  pointer-events: none;
+}
+.cursor { position: absolute; left: var(--hx); top: var(--hy); width: calc(var(--sw) * 0.055); margin: calc(var(--sw) * -0.006) 0 0 calc(var(--sw) * -0.011); pointer-events: none; }
+.pointer-stage .phone { --w: 44cqw; position: absolute; right: 2cqw; top: calc(var(--sw) * 0.535); margin: 0; }
+
+/* ── Arrange: two phones ──────────────────────────────────────────────── */
+.pair { position: relative; width: 100%; max-width: 500px; aspect-ratio: 100 / 152; container-type: inline-size; }
+.pair .phone { --w: 55cqw; position: absolute; margin: 0; }
+.pair .phone:first-child { left: 2cqw; top: 2cqw; }
+.pair .phone:last-child { right: 2cqw; top: 28cqw; }
+
+/* ── Apple Watch ──────────────────────────────────────────────────────── */
+.watch-wrap { width:min(100%, 520px); height:auto; }
+
+/* ── Set up ───────────────────────────────────────────────────────────── */
+.setup { padding-block: clamp(72px, 9vw, 128px); }
+.steps { margin: clamp(36px, 5vw, 64px) 0 0; padding: 0; list-style: none; counter-reset: step; border-bottom: 2px solid #000; }
+.steps > li {
+  display: grid;
+  grid-template-columns: clamp(64px, 9vw, 128px) minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 20px clamp(24px, 4vw, 56px);
+  align-items: start;
+  padding-block: clamp(26px, 3.2vw, 40px);
+  border-top: 2px solid #000;
+  counter-increment: step;
+}
+.steps > li::before {
+  content: counter(step);
+  font-size: clamp(4rem, 8vw, 7rem);
+  line-height: 0.82;
+  font-weight: 800;
+  font-stretch: 62%;
+}
+.steps h3 { margin: 0; font-size: clamp(1.75rem, 3vw, 2.5rem); line-height: 1; font-weight: 800; font-stretch: 68%; word-spacing: 0.06em; }
+.steps p { margin: 12px 0 0; max-width: 30em; opacity: 0.8; }
+.steps .do { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; justify-items: start; min-width: 0; }
+.steps .do p { margin: 0; font-size: 0.9375rem; }
+.term { position: relative; width: 100%; border-radius: 18px; background: #000; color: #fff; }
+.term pre {
+  margin: 0; padding: 22px 96px 22px 22px;
+  overflow-x: auto;
+  font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9375rem; line-height: 1.8;
+}
+.term .btn { position: absolute; right: 12px; top: 12px; --ink: #fff; --field: #000; }
+.term code { font-family: inherit; }
+.steps code { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
+
+/* ── What's new: one row per release, newest first (mirrors CHANGELOG.md) ─ */
+.news { padding-block: clamp(72px, 9vw, 128px); }
+.releases { margin: clamp(36px, 5vw, 64px) 0 0; padding: 0; list-style: none; border-bottom: 2px solid var(--line); }
+.releases > li {
+  display: grid;
+  grid-template-columns: clamp(130px, 17vw, 240px) minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 16px clamp(24px, 4vw, 56px);
+  align-items: start;
+  padding-block: clamp(26px, 3.2vw, 40px);
+  border-top: 2px solid var(--line);
+}
+.releases .ver { margin: 0; font-size: clamp(3rem, 6.2vw, 5.5rem); line-height: 0.82; font-weight: 800; font-stretch: 62%; }
+.releases > li:first-child .ver { color: var(--mint); }
+.releases h3 { margin: 0; font-size: clamp(1.75rem, 3vw, 2.5rem); line-height: 1; font-weight: 800; font-stretch: 68%; word-spacing: 0.06em; }
+.releases .tag {
+  display: inline-block; margin-top: 14px; padding: 5px 12px;
+  border-radius: 999px; background: var(--mint); color: #000;
+  font-size: 0.8125rem; font-weight: 700;
+}
+.releases ul { margin: 0; padding-left: 1.15em; }
+.releases ul li { opacity: 0.8; }
+.releases ul li + li { margin-top: 10px; }
+.news .note a { font-weight: 650; }
+
+/* ── Close ────────────────────────────────────────────────────────────── */
+.icon {
+  --w: clamp(150px, 17vw, 230px);
+  flex: none;
+  width: var(--w); height: var(--w);
+  margin: calc(var(--w) * 0.5) clamp(0px, 6vw, 90px);
+  border-radius: 22.5%;
+  background: #fff;
+  box-shadow: 0 calc(var(--w) * 0.08) calc(var(--w) * 0.16) rgba(0, 0, 0, 0.22);
+}
+.icon img { width: 100%; height: 100%; border-radius: inherit; }
+
+footer { padding-block: 34px 44px; font-size: 0.9375rem; }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 28px; }
+footer nav { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+footer a { text-decoration: none; }
+footer a:hover { text-decoration: underline; }
+footer p { margin: 0; opacity: 0.6; }
+footer .langs { flex-basis: 100%; }
+footer .langs [aria-current] { font-weight: 700; }
+
+/* ── Small screens: headline on top, device below, like the store panels ─ */
+@media (max-width: 860px) {
+  .split, .hero .split, .film-head { grid-template-columns: minmax(0, 1fr); }
+  .stage { justify-content: center; }
+  .phone { --w: min(70vw, 300px); }
+  .stage > .phone { margin-left: 12%; }
+  .pointer-stage, .pair { max-width: 440px; }
+  .watch-wrap { width:min(90vw, 440px); }
+  .icon { --w: min(42vw, 180px); margin-block: calc(var(--w) * 0.45); }
+  .steps > li { grid-template-columns: 52px minmax(0, 1fr); }
+  .steps > li::before { font-size: 3.5rem; }
+  .steps .do { grid-column: 1 / -1; }
+  .releases > li { grid-template-columns: minmax(0, 1fr); }
+  .releases .ver { font-size: 3.5rem; }
+  .term pre { padding: 18px 18px 18px 18px; font-size: 0.875rem; }
+  .term .btn { position: static; margin: 0 0 14px 18px; }
+}
+@media (max-width: 560px) {
+  .stops .seg { flex-wrap: wrap; border-radius: 28px; }
+  .stops span { padding: 11px clamp(8px, 3vw, 16px); font-size: 0.9375rem; }
+  .top nav .wide { display: none; }
+  .top, .top nav, .brand { gap: 10px; }
+  .top .btn { padding-inline: 12px; white-space: nowrap; }
+  .top nav { font-size: .94rem; }
+}
+
+/* One orchestrated moment: the hero arcs open out from the thumb's pivot */
+@media (prefers-reduced-motion: no-preference) {
+  svg.rings.intro > * { animation: ring-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(var(--i) * 70ms); }
+  @keyframes ring-in { from { opacity: 0; transform: scale(0.82); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="field mint hero" data-rings="p-hero">
+  <div class="wrap top">
+    <a class="brand" href="/de/"><img src="/public/web/logo.webp" alt="" width="42" height="42">Deck</a>
+    <nav aria-label="Hauptmenü">
+      <a class="wide" href="#demo">Demo ansehen</a>
+      <a class="wide" href="#updates">Neuigkeiten</a>
+      <a href="/support">Support</a>
+      <select class="wide" aria-label="Sprache">
+        <option value="/" lang="en">English</option>
+        <option value="/ko/" lang="ko">한국어</option>
+        <option value="/ja/" lang="ja">日本語</option>
+        <option value="/zh/" lang="zh-Hans">简体中文</option>
+        <option value="/es/" lang="es">Español</option>
+        <option value="/fr/" lang="fr">Français</option>
+        <option selected value="/de/" lang="de">Deutsch</option>
+        <option value="/pt/" lang="pt-BR">Português (Brasil)</option>
+      </select>
+      <a class="btn small" href="#setup">Deck laden</a>
+    </nav>
+  </div>
+  <div class="wrap split">
+    <div>
+      <h1 class="display">Dein Handy.<br>Deine Fernbedienung.</h1>
+      <p class="lead">Steuere deinen Mac oder Windows-PC mit iPhone oder Android. Folien wechseln, zeigen, scrollen und tippen, von überall im Raum.</p>
+      <div class="stores">
+          <a href="https://apps.apple.com/en/app/deck-presentation-remote/id6758130180"><img src="/public/web/app-store.svg" width="120" height="40" alt="Laden im App Store"></a>
+          <a href="https://play.google.com/store/apps/details?id=com.dou.deck&amp;pcampaignid=web_share"><img src="/public/web/google-play.png" width="646" height="250" alt="Jetzt bei Google Play"></a>
+        </div>
+      <p class="note">Verbinde dein Smartphone mit der <a href="#setup">kostenlosen App für Mac oder Windows</a>.</p>
+    </div>
+    <div class="stage">
+      <div class="phone" id="p-hero"><img src="/public/web/remote.webp" width="720" height="1564" alt="Foliensteuerung, Tastatur, Zeiger, Scrolltaste und Timer von Deck."></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section class="field night" id="demo" aria-labelledby="film-h">
+  <div class="wrap film-block">
+    <div class="film-head">
+      <h2 class="display" id="film-h">Deck<br>in Aktion.</h2>
+      <p class="lead">Sieh, wie ein Tipp auf dem Smartphone eine Präsentation startet, ein Wischen den Cursor bewegt und ein Tastenkürzel Text auswählt.</p>
+    </div>
+    <div class="film">
+      <a href="https://youtu.be/OWpumppCfY8" aria-label="Demo von Deck v2.3.0 abspielen">
+        <img src="/public/web/remote-poster.webp" width="1280" height="720" loading="lazy" alt="">
+      </a>
+    </div>
+    <a class="film-link" href="https://youtu.be/OWpumppCfY8">Auf YouTube ansehen</a>
+  </div>
+</section>
+
+<section class="field coral" data-rings="p-keys" aria-labelledby="keys-h">
+  <div class="wrap split">
+    <div>
+      <h2 class="display" id="keys-h">Tippen,<br>direkt von<br>der Bühne.</h2>
+      <p class="lead">Klicke auf ein Textfeld auf deinem Computer. Tippe auf dem Smartphone oder sprich über die iPhone-Diktierfunktion oder die Samsung-Spracheingabe.</p>
+      <p class="lead">Tippe unter Windows auf Strg (Ctrl) und dann auf A, um alles auszuwählen. Auf dem Mac nimmst du Command und A.</p>
+    </div>
+    <div class="stage">
+      <div class="phone" id="p-keys"><img src="/public/web/shortcut.webp" width="720" height="1564" loading="lazy" alt="Deck-Tastatur, auf der Strg (Ctrl) und A zusammen hervorgehoben sind."></div>
+    </div>
+  </div>
+</section>
+
+<section class="field amber" data-rings="p-thumb" data-trace aria-labelledby="thumb-h">
+  <div class="wrap split">
+    <div>
+      <h2 class="display" id="thumb-h">Gemacht für<br>einen Daumen.</h2>
+      <p class="lead">Wechsle Folien mit einem Tipp. Halte die Scrolltaste gedrückt und streiche mit dem Daumen, um Fragen oder Notizen durchzusehen.</p>
+    </div>
+    <div class="stage">
+      <div class="phone" id="p-thumb"><img src="/public/web/scroll.webp" width="720" height="1564" loading="lazy" alt="Die aktive Scrolltaste unten auf der Deck-Fernbedienung."></div>
+    </div>
+  </div>
+</section>
+
+<section class="field orange" id="timer" data-rings="p-timer" aria-labelledby="timer-h">
+  <div class="wrap split">
+    <div>
+      <h2 class="display" id="timer-h">Pünktlich<br>fertig.</h2>
+      <p class="lead">Zieh den Bogen, um dein Limit zu setzen. Dein Smartphone vibriert zur Halbzeit und wenn die Zeit um ist.</p>
+      <fieldset class="stops">
+        <legend>So sieht ein 20-Minuten-Vortrag aus:</legend>
+        <div class="seg">
+          <label><input type="radio" name="stop" value="mint"><span>12:18 übrig</span></label>
+          <label><input type="radio" name="stop" value="amber"><span>4:00 übrig</span></label>
+          <label><input type="radio" name="stop" value="orange" checked><span>1:15 übrig</span></label>
+        </div>
+      </fieldset>
+      <p class="note">Auf dem iPhone verfolgst du den Countdown auf dem Sperrbildschirm und in der Dynamic Island.</p>
+    </div>
+    <div class="stage">
+      <div class="phone stack" id="p-timer" role="img" aria-label="Der Timer von Deck. Ziffern und Bogen wechseln von Mint über Bernstein zu Orange, je weniger Zeit bleibt.">
+        <img src="/public/web/run-mint.webp" width="720" height="1564" loading="lazy" alt="" data-stop="mint">
+        <img src="/public/web/run-amber.webp" width="720" height="1564" loading="lazy" alt="" data-stop="amber">
+        <img class="on" src="/public/web/run-urgent.webp" width="720" height="1564" loading="lazy" alt="" data-stop="orange">
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="field night" data-rings="p-pointer" aria-labelledby="pointer-h">
+  <div class="wrap split">
+    <div>
+      <h2 class="display" id="pointer-h">Zeigen wie<br>mit dem Laser.</h2>
+      <p class="lead">Ziele mit dem Smartphone oder streiche im Trackpad-Modus mit dem Daumen. Auf dem Mac rastet der Cursor an Buttons und Links in der Nähe ein.</p>
+      <ul class="aim">
+        <li>Halten zum Zielen.</li>
+        <li>Tippen zum Klicken.</li>
+      </ul>
+      <p class="note">Probier es hier aus: Beweg dich über die Folie.</p>
+    </div>
+    <div class="stage">
+      <div class="pointer-stage">
+        <div class="laptop" role="img" aria-label="Eine Folie auf einem Mac. Das Spotlight von Deck dunkelt alles bis auf einen Kreis um den Cursor ab.">
+          <div class="slide" id="slide">
+            <h3>Wohin die 20 Minuten gehen</h3>
+            <ul class="bars">
+              <li style="--v:15%"><b>Intro</b><i></i><span>3 Min.</span></li>
+              <li style="--v:45%" class="hot"><b>Live-Demo</b><i></i><span>9 Min.</span></li>
+              <li style="--v:25%"><b>Ergebnisse</b><i></i><span>5 Min.</span></li>
+              <li style="--v:15%"><b>Fragen</b><i></i><span>3 Min.</span></li>
+            </ul>
+            <div class="dim"></div>
+            <svg class="cursor" viewBox="0 0 24 24"><path d="M5 2.5v17.2l4.6-4.3 3 6.9 3-1.3-3-6.8h6.3z" fill="#000" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+        <div class="phone" id="p-pointer"><img src="/public/web/pointer.webp" width="720" height="1564" loading="lazy" alt="Die Deck-Fernbedienung mit gehaltener Zeigertaste. Die anderen Tasten sind abgeblendet und darunter steht „Zeiger aktiv“."></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="field coral" data-rings="p-arrange" aria-labelledby="arrange-h">
+  <div class="wrap split">
+    <div>
+      <h2 class="display" id="arrange-h">Jede Taste,<br>wo du willst.</h2>
+      <p class="lead">Halte eine Taste gedrückt und zieh sie dorthin, wo dein Daumen sie haben will. Linkshänder? Dreh das Layout um.</p>
+    </div>
+    <div class="stage">
+      <div class="pair">
+        <div class="phone"><img src="/public/web/left.webp" width="720" height="1564" loading="lazy" alt="Die Deck-Fernbedienung, gespiegelt für die linke Hand."></div>
+        <div class="phone" id="p-arrange"><img src="/public/web/arranging.webp" width="720" height="1564" loading="lazy" alt="Modus „Tasten anordnen“: Zieh jede Taste dorthin, wo dein Daumen sie haben will."></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="field night" data-rings="w-watch" data-ring-center aria-labelledby="watch-h">
+  <div class="wrap split">
+    <div>
+      <h2 class="display" id="watch-h">Oder aus dem<br>Handgelenk.</h2>
+      <p class="lead">Tippe mit den Fingern doppelt, dreh schnell das Handgelenk oder dreh die Digital Crown, um Folien mit der Apple Watch zu wechseln.</p>
+      <p class="note">Doppeltippen erfordert eine Apple Watch Series 9 oder neuer oder eine Ultra 2. Unterstützung für Wear OS kommt bald.</p>
+    </div>
+    <div class="stage">
+      <img class="watch-wrap" id="w-watch" src="/public/web/watch-product.webp" width="720" height="720" loading="lazy" alt="Deck auf der Apple Watch mit Foliensteuerung und Timer.">
+    </div>
+  </div>
+</section>
+
+<section class="field paper" id="setup" aria-labelledby="setup-h">
+  <div class="wrap setup">
+    <h2 class="display" id="setup-h">Zweimal laden,<br>dann präsentieren.</h2>
+    <ol class="steps">
+      <li>
+        <div>
+          <h3>Installiere Deck auf deinem Computer</h3>
+          <p>Lade unter Windows Deck.exe und öffne die Datei. Installiere auf dem Mac das DMG oder nutze Homebrew und erlaube dann den Zugriff unter „Bedienungshilfen“.</p>
+        </div>
+        <div class="do">
+          <div class="term">
+            <pre><code id="brew">brew tap douinc/tap
+brew install --cask deck</code></pre>
+            <button class="btn small" type="button" data-copy="brew" data-copied="Kopiert" data-manual="Drücke ⌘C">Kopieren</button>
+          </div>
+          <p><a href="https://github.com/douinc/deck/releases/latest">Hol dir die App für Mac oder Windows</a>. Wenn Homebrew den Tap als nicht vertrauenswürdig meldet, führe einmal <code>brew trust douinc/tap</code> aus.</p>
+        </div>
+      </li>
+      <li>
+        <div>
+          <h3>Installiere Deck auf dem Smartphone</h3>
+          <p>Die iPhone-App enthält Deck für die Apple Watch. Teste sie 7 Tage kostenlos, danach kostet sie auf dem iPhone 19,99 $ pro Jahr.</p>
+        </div>
+        <div class="do">
+          <div class="stores">
+          <a href="https://apps.apple.com/en/app/deck-presentation-remote/id6758130180"><img src="/public/web/app-store.svg" width="120" height="40" alt="Laden im App Store"></a>
+          <a href="https://play.google.com/store/apps/details?id=com.dou.deck&amp;pcampaignid=web_share"><img src="/public/web/google-play.png" width="646" height="250" alt="Jetzt bei Google Play"></a>
+        </div>
+        </div>
+      </li>
+      <li>
+        <div>
+          <h3>Wähle deinen Computer</h3>
+          <p>Schalte Bluetooth ein, öffne Deck auf beiden Geräten und tippe auf dem Smartphone auf den Namen deines Computers.</p>
+        </div>
+        <div class="do">
+          <p>iPhone und Mac kannst du auch über dasselbe WLAN verbinden.</p>
+          <p>Brauchst du Hilfe beim Verbinden? <a href="/support">Zum Support</a>.</p>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="field night" id="updates" aria-labelledby="updates-h">
+  <div class="wrap news">
+    <h2 class="display" id="updates-h">Das ist<br>neu.</h2>
+    <p class="lead">Deck wird zwischen den Vorträgen immer besser. Das kam mit jeder Version dazu.</p>
+    <ol class="releases" reversed>
+      <li>
+        <p class="ver"><span class="sr-only">Version </span>2.3.3</p>
+        <div>
+          <h3>Einraststärke</h3>
+          <span class="tag">Aktuell</span>
+        </div>
+        <ul>
+          <li>Wähle, wie stark Buttons den Cursor anziehen: Leicht, Mittel oder Stark, unter Einstellungen → Zeiger auf iPhone und Android.</li>
+          <li>Stärkeres Einrasten erreicht Buttons aus größerer Entfernung und hält den Cursor länger.</li>
+          <li>Der Impuls beim Einrasten ist auf jeder Stufe kräftiger, sodass du ihn spürst, ohne hinzusehen.</li>
+          <li>Aktualisiere Deck auch auf deinem Mac oder Windows-PC. Ältere Empfänger bleiben bei „Mittel“.</li>
+        </ul>
+      </li>
+      <li>
+        <p class="ver"><span class="sr-only">Version </span>2.3.2</p>
+        <div>
+          <h3>„An Buttons einrasten“ unter Windows</h3>
+        </div>
+        <ul>
+          <li>Unter Windows gleitet der Cursor jetzt zu Bedienelementen in der Nähe, und ein Ring zieht sich um ihn zusammen, je näher er kommt.</li>
+          <li>Stelle die Haptikstärke für Tasten und fürs Einrasten getrennt ein, unter Einstellungen → Haptik.</li>
+          <li>Android sucht weiter nach deinem Computer, wenn der Bluetooth-Aufbau hängen bleibt.</li>
+        </ul>
+      </li>
+      <li>
+        <p class="ver"><span class="sr-only">Version </span>2.3.1</p>
+        <div>
+          <h3>Android und Windows</h3>
+        </div>
+        <ul>
+          <li>Eine neue Fernbedienung für Android und ein Empfänger für Windows. Jedes Smartphone steuert jeden Computer über Bluetooth.</li>
+          <li>Dein Smartphone gibt einen leichten Impuls, wenn der Cursor an einem Bedienelement einrastet.</li>
+          <li>Auf dem Mac gleitet der Cursor sanft zu Bedienelementen, mit einem Ring, der enger wird, je stärker der Zug ist.</li>
+        </ul>
+      </li>
+      <li>
+        <p class="ver"><span class="sr-only">Version </span>2.3.0</p>
+        <div>
+          <h3>Deine eigene Tastaturleiste</h3>
+        </div>
+        <ul>
+          <li>Wähle die Tasten in der Leiste über der Tastatur und bring sie in deine Reihenfolge.</li>
+          <li>Kombiniere ⌃ ⌥ ⇧ ⌘ für jeden Kurzbefehl und nutze die neuen Navigationstasten.</li>
+          <li>„An Buttons einrasten“ hilft dem Cursor, auf dem Mac kleine Ziele zu treffen.</li>
+        </ul>
+      </li>
+      <li>
+        <p class="ver"><span class="sr-only">Version </span>2.2.0</p>
+        <div>
+          <h3>Tippen mit dem Smartphone</h3>
+        </div>
+        <ul>
+          <li>Tippe auf deinem Computer mit der Tastatur deines Smartphones.</li>
+          <li>Trackpad-Modus: Streiche mit dem Daumen, um den Cursor zu bewegen.</li>
+          <li>Halte und streiche, um zu scrollen, und blende Tasten aus, die du nicht brauchst.</li>
+        </ul>
+      </li>
+    </ol>
+    <p class="note">Ältere Versionen findest du im <a href="https://github.com/douinc/deck/blob/main/CHANGELOG.md">vollständigen Änderungsprotokoll</a>.</p>
+  </div>
+</section>
+
+<section class="field mint" data-rings="i-close" data-ring-center aria-labelledby="close-h">
+  <div class="wrap split">
+    <div>
+      <h2 class="display" id="close-h">Kein Dongle.<br>Kein Konto.<br>Keine Cloud.</h2>
+      <p class="lead">Deck verbindet dein Smartphone direkt mit deinem Computer. Du kannst ohne Internetzugang präsentieren.</p>
+      <div class="stores">
+          <a href="https://apps.apple.com/en/app/deck-presentation-remote/id6758130180"><img src="/public/web/app-store.svg" width="120" height="40" alt="Laden im App Store"></a>
+          <a href="https://play.google.com/store/apps/details?id=com.dou.deck&amp;pcampaignid=web_share"><img src="/public/web/google-play.png" width="646" height="250" alt="Jetzt bei Google Play"></a>
+        </div>
+    </div>
+    <div class="stage">
+      <div class="icon" id="i-close"><img src="/public/web/logo.webp" width="320" height="320" loading="lazy" alt="Das App-Symbol von Deck"></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <nav aria-label="Fußzeile">
+      <a href="/support">Support</a>
+      <a href="#updates">Neuigkeiten</a>
+      <a href="/PRIVACY_POLICY.html">Datenschutz</a>
+      <a href="/TERMS_OF_SERVICE.html">Nutzungsbedingungen</a>
+      <a href="https://github.com/douinc/deck">GitHub</a>
+    </nav>
+    <p>© 2026 DOU Inc. MIT-Lizenz.</p>
+    <nav class="langs" aria-label="Sprache">
+      <a href="/" hreflang="en" lang="en">English</a>
+      <a href="/ko/" hreflang="ko" lang="ko">한국어</a>
+      <a href="/ja/" hreflang="ja" lang="ja">日本語</a>
+      <a href="/zh/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a>
+      <a href="/es/" hreflang="es" lang="es">Español</a>
+      <a href="/fr/" hreflang="fr" lang="fr">Français</a>
+      <a aria-current="page" href="/de/" hreflang="de" lang="de">Deutsch</a>
+      <a href="/pt/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+// Thumb arcs, extended out of the phone and across each field.
+// Geometry mirrors ArcLayout in iPhoneApp/ArcRemoteView.swift (and
+// marketing/appstore/rings.js): the pivot sits just outside the bottom corner
+// on the holding side; the rows sit at 0.70 / 1.08 / 1.315 screen widths from it.
+(function () {
+  const NS = 'http://www.w3.org/2000/svg';
+  const PHI = 1.618034;
+  const INNER = 0.70, OUTER = 1.08;
+  const TIMER = OUTER + (OUTER - INNER) / PHI;
+  const FAR = [TIMER + 0.38, TIMER + 0.38 + 0.615, TIMER + 0.38 + 0.615 + 0.995];
+  const el = (name, attrs) => {
+    const node = document.createElementNS(NS, name);
+    for (const key in attrs) node.setAttribute(key, attrs[key]);
+    return node;
+  };
+  let introPlayed = false;
+
+  function draw(field) {
+    const target = document.getElementById(field.dataset.rings);
+    const f = field.getBoundingClientRect(), t = target.getBoundingClientRect();
+    if (!t.width || !f.width) return;
+    const W = f.width, H = f.height, w = t.width, h = t.height;
+    const x = t.left - f.left, y = t.top - f.top;
+    const centered = 'ringCenter' in field.dataset;
+    const k = w / 1320;
+    // In a 1320 px capture the pivot is at (1386, 2766)
+    const px = centered ? x + w / 2 : x + 1386 * k;
+    const py = centered ? y + h / 2 : y + 2766 * k;
+    const unit = centered ? w * 0.8 : w;
+    const at = (r, deg) => {
+      const a = deg * Math.PI / 180;
+      return [px - r * Math.cos(a), py - r * Math.sin(a)];
+    };
+
+    field.querySelectorAll(':scope > svg.rings, :scope > svg.trace').forEach(s => s.remove());
+    const svg = el('svg', { class: 'rings', viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'none', 'aria-hidden': 'true' });
+    let i = 0;
+    const add = node => { node.style.setProperty('--i', i++); node.style.transformOrigin = `${px}px ${py}px`; svg.append(node); };
+    for (const r of [INNER, OUTER, TIMER].concat(FAR)) {
+      add(el('circle', { cx: px, cy: py, r: r * unit, fill: 'var(--band)' }));
+    }
+    for (const r of [INNER, OUTER, TIMER]) {
+      add(el('circle', { cx: px, cy: py, r: r * unit, fill: 'none', stroke: 'var(--line)', 'stroke-width': 1.25 }));
+    }
+    // Minute ticks on the timer ring, continuing the 30 the app draws on screen
+    if (!centered) {
+      const start = 40.8, step = (85.4 - 40.8) / 30;
+      let d = '';
+      for (let n = -40; n <= 110; n++) {
+        const deg = start + step * n;
+        const len = (n % 5 === 0 ? 13.1 : 5) * 3 * k;
+        const a = at(TIMER * unit + 18 * k, deg), b = at(TIMER * unit + 18 * k + len, deg);
+        d += `M${a[0].toFixed(1)} ${a[1].toFixed(1)}L${b[0].toFixed(1)} ${b[1].toFixed(1)}`;
+      }
+      add(el('path', { d, stroke: 'var(--line)', 'stroke-width': 1.5, 'stroke-linecap': 'round', fill: 'none' }));
+    }
+    if (field.classList.contains('hero') && !introPlayed) { svg.classList.add('intro'); introPlayed = true; }
+    field.prepend(svg);
+
+    // Trace the two button rows on the screen, broken where a button sits
+    if ('trace' in field.dataset) {
+      const top = el('svg', { class: 'trace', viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'none', 'aria-hidden': 'true' });
+      const id = 'screen-' + target.id;
+      const mask = el('mask', { id, maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: W, height: H });
+      mask.append(el('rect', { x, y, width: w, height: h, rx: w * 0.141, fill: '#fff' }));
+      const buttons = [[INNER, 23, 0.175], [INNER, 49, 0.235], [INNER, 75, 0.175], [OUTER, 32, 0.175], [OUTER, 47, 0.175], [OUTER, 62, 0.175], [OUTER, 77, 0.175]];
+      for (const [r, deg, diameter] of buttons) {
+        const c = at(r * unit, deg);
+        mask.append(el('circle', { cx: c[0], cy: c[1], r: diameter * unit / 2 + 23 * k, fill: '#000' }));
+      }
+      top.append(mask);
+      for (const r of [INNER, OUTER]) {
+        top.append(el('circle', {
+          cx: px, cy: py, r: r * unit, fill: 'none', stroke: 'var(--field)', 'stroke-width': Math.max(2, 9.9 * k),
+          'stroke-dasharray': `${(3.3 * k).toFixed(2)} ${(36 * k).toFixed(2)}`, 'stroke-linecap': 'round', mask: `url(#${id})`,
+        }));
+      }
+      field.append(top);
+    }
+  }
+
+  const fields = document.querySelectorAll('[data-rings]');
+  if ('ResizeObserver' in window) {
+    const ro = new ResizeObserver(entries => entries.forEach(e => draw(e.target)));
+    fields.forEach(f => ro.observe(f));
+  } else {
+    fields.forEach(draw);
+  }
+})();
+
+// Load the player only when requested. Local files lack YouTube's required referrer.
+const promo = document.querySelector('.film a');
+promo.addEventListener('click', event => {
+  if (location.protocol === 'file:' || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  const player = document.createElement('iframe');
+  player.src = 'https://www.youtube-nocookie.com/embed/' + new URL(promo.href).pathname.slice(1) + '?autoplay=1&playsinline=1';
+  player.title = promo.getAttribute('aria-label');
+  player.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+  player.referrerPolicy = 'strict-origin-when-cross-origin';
+  promo.replaceWith(player);
+  player.focus();
+});
+
+// Timer: each stop shows its capture on its own tint
+(function () {
+  const section = document.getElementById('timer');
+  const shots = section.querySelectorAll('.phone.stack img');
+  section.addEventListener('change', event => {
+    const stop = event.target.value;
+    section.classList.remove('mint', 'amber', 'orange');
+    section.classList.add(stop);
+    shots.forEach(img => img.classList.toggle('on', img.dataset.stop === stop));
+  });
+})();
+
+// Pointer: the spotlight follows the cursor across the slide
+(function () {
+  const slide = document.getElementById('slide');
+  slide.addEventListener('pointermove', event => {
+    const r = slide.getBoundingClientRect();
+    slide.style.setProperty('--hx', (event.clientX - r.left - slide.clientLeft) + 'px');
+    slide.style.setProperty('--hy', (event.clientY - r.top - slide.clientTop) + 'px');
+  });
+})();
+
+// Languages: go there, and remember the choice
+(function () {
+  const remember = path => { try { localStorage.setItem('deck-language', path); } catch (error) { /* private mode */ } };
+  const picker = document.querySelector('.top select');
+  picker.addEventListener('change', () => {
+    remember(picker.value);
+    location.href = picker.value + location.hash;
+  });
+  document.querySelectorAll('.langs a').forEach(link => link.addEventListener('click', () => remember(link.getAttribute('href'))));
+})();
+
+// Copy the Homebrew commands
+document.querySelectorAll('[data-copy]').forEach(button => {
+  const label = button.textContent;
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(document.getElementById(button.dataset.copy).textContent);
+      button.textContent = button.dataset.copied;
+    } catch (error) {
+      button.textContent = button.dataset.manual;
+      getSelection().selectAllChildren(document.getElementById(button.dataset.copy));
+    }
+    setTimeout(() => { button.textContent = label; }, 2000);
+  });
+});
+</script>
+</body>
+</html>

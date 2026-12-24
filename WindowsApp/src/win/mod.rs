@@ -27,6 +27,8 @@ use std::sync::{Arc, Mutex};
 use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
 use windows::Win32::UI::WindowsAndMessaging::{PostMessageW, WM_APP};
 
+use crate::i18n::{tr, trf};
+
 /// Posted to the main window when `Shared` changed (status or devices).
 pub const WM_APP_STATE: u32 = WM_APP + 1;
 /// Posted to the main window to turn the spotlight on (wParam 1) or off (0).
@@ -51,15 +53,15 @@ pub enum BleStatus {
 impl BleStatus {
     pub fn summary(&self) -> String {
         match self {
-            BleStatus::Starting => "Starting Bluetooth…".into(),
-            BleStatus::Advertising => "Ready: advertising over Bluetooth".into(),
-            BleStatus::Paused => "Deck is paused".into(),
-            BleStatus::NoAdapter => "No Bluetooth adapter found".into(),
+            BleStatus::Starting => tr("Starting Bluetooth…").into(),
+            BleStatus::Advertising => tr("Ready: advertising over Bluetooth").into(),
+            BleStatus::Paused => tr("Deck is paused").into(),
+            BleStatus::NoAdapter => tr("No Bluetooth adapter found").into(),
             BleStatus::PeripheralUnsupported => {
-                "This PC's Bluetooth can't act as a receiver (peripheral role not supported)".into()
+                tr("This PC's Bluetooth can't act as a receiver (peripheral role not supported)").into()
             }
-            BleStatus::RadioOff => "Bluetooth is off".into(),
-            BleStatus::Error(e) => format!("Bluetooth error: {e}"),
+            BleStatus::RadioOff => tr("Bluetooth is off").into(),
+            BleStatus::Error(e) => trf("Bluetooth error: {0}", &[e]),
         }
     }
 }

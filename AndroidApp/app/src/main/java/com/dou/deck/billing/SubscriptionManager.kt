@@ -19,6 +19,7 @@ import com.android.billingclient.api.QueryPurchasesParams
 import com.android.billingclient.api.acknowledgePurchase
 import com.android.billingclient.api.queryProductDetails
 import com.android.billingclient.api.queryPurchasesAsync
+import com.dou.deck.R
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
@@ -44,7 +45,7 @@ sealed class SubscriptionStatus {
  * otherwise a 7-day local trial starts on first launch; after that, the
  * paywall.
  */
-class SubscriptionManager(context: Context) : PurchasesUpdatedListener {
+class SubscriptionManager(private val context: Context) : PurchasesUpdatedListener {
 
     var status by mutableStateOf<SubscriptionStatus>(SubscriptionStatus.NotDetermined); private set
     var product by mutableStateOf<ProductDetails?>(null); private set
@@ -167,15 +168,15 @@ class SubscriptionManager(context: Context) : PurchasesUpdatedListener {
     val priceText: String?
         get() {
             val phase = offer?.pricingPhases?.pricingPhaseList?.lastOrNull() ?: return null
-            val period = when (phase.billingPeriod) {
-                "P1Y" -> "year"
-                "P1M" -> "month"
-                "P1W" -> "week"
-                "P6M" -> "6 months"
-                "P3M" -> "3 months"
-                else -> phase.billingPeriod
+            val price = phase.formattedPrice
+            return when (phase.billingPeriod) {
+                "P1Y" -> context.getString(R.string.price_per_year, price)
+                "P1M" -> context.getString(R.string.price_per_month, price)
+                "P1W" -> context.getString(R.string.price_per_week, price)
+                "P6M" -> context.getString(R.string.price_per_six_months, price)
+                "P3M" -> context.getString(R.string.price_per_three_months, price)
+                else -> "$price / ${phase.billingPeriod}"
             }
-            return "${phase.formattedPrice} / $period"
         }
 
     fun purchase(activity: Activity) {
@@ -197,14 +198,14 @@ class SubscriptionManager(context: Context) : PurchasesUpdatedListener {
             .build()
         val result = client.launchBillingFlow(activity, params)
         isPurchasing = result.responseCode == BillingClient.BillingResponseCode.OK
-        if (!isPurchasing) errorMessage = "Couldn't start the purchase (${result.debugMessage.ifEmpty { "code ${result.responseCode}" }})."
+        if (!isPurchasing) errorMessage = context.getString(R.string.couldnt_start_the_purchase, result.debugMessage.ifEmpty { "code ${result.responseCode}" })
     }
 
     /** Play restores automatically; this just re-reads what Play knows. */
     fun restore() {
         scope.launch {
             updateStatus()
-            if (status !is SubscriptionStatus.Subscribed) errorMessage = "No active Deck Pro subscription found for this Google account."
+            if (status !is SubscriptionStatus.Subscribed) errorMessage = context.getString(R.string.no_active_deck_pro_subscription_found)
         }
     }
 
@@ -220,7 +221,7 @@ class SubscriptionManager(context: Context) : PurchasesUpdatedListener {
                 }
                 BillingClient.BillingResponseCode.USER_CANCELED -> Unit
                 BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> updateStatus()
-                else -> errorMessage = "Purchase failed (${result.debugMessage.ifEmpty { "code ${result.responseCode}" }})."
+                else -> errorMessage = context.getString(R.string.purchase_failed, result.debugMessage.ifEmpty { "code ${result.responseCode}" })
             }
         }
     }

@@ -153,8 +153,8 @@ private struct IntroductionStepView: View {
 
 private struct FeatureRow: View {
     let icon: String
-    let title: String
-    let description: String
+    let title: LocalizedStringKey
+    let description: LocalizedStringKey
 
     var body: some View {
         HStack(spacing: 14) {
@@ -439,8 +439,8 @@ private struct CompleteStepView: View {
 private struct StatusHeader: View {
     let icon: String
     let color: Color
-    let title: String
-    let subtitle: String
+    let title: LocalizedStringKey
+    let subtitle: LocalizedStringKey
 
     var body: some View {
         VStack(spacing: 12) {
@@ -479,8 +479,8 @@ private struct NumberedStep: View {
 }
 
 private struct WarningBox: View {
-    let text: String
-    let buttonTitle: String
+    let text: LocalizedStringKey
+    let buttonTitle: LocalizedStringKey
     let action: () -> Void
 
     var body: some View {

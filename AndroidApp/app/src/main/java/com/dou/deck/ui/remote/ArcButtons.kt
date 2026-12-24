@@ -1,5 +1,6 @@
 package com.dou.deck.ui.remote
 
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -8,6 +9,11 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -16,6 +22,7 @@ import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,21 +32,35 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.dou.deck.PointerMode
+import com.dou.deck.R
 import com.dou.deck.remote.PointerController
 import com.dou.deck.remote.ScrollController
+import com.dou.deck.ui.theme.DeckColors
 
 /** How long a button is held before the remote goes into arrange mode. */
 private const val ARRANGE_HOLD_MS = 800L
@@ -160,12 +181,13 @@ fun Modifier.holdAndSlide(
 
 /** Hold to move the cursor (aim the phone, or slide the thumb); tap to click. */
 @Composable
-fun PointerButton(pointer: PointerController, mode: PointerMode, diameter: Dp, interactive: Boolean = true) {
+fun PointerButton(pointer: PointerController, mode: PointerMode, diameter: Dp, interactive: Boolean = true, prominent: Boolean = false) {
     HeldButton(
         icon = if (mode == PointerMode.AIM) Icons.Filled.NearMe else Icons.Filled.TouchApp,
-        label = if (mode == PointerMode.AIM) "Pointer. Hold and point the phone to move the cursor. Tap to click."
-        else "Pointer. Hold and slide across the screen to move the cursor. Tap to click.",
+        label = if (mode == PointerMode.AIM) stringResource(R.string.pointer_aim_description)
+        else stringResource(R.string.pointer_trackpad_description),
         active = pointer.isActive,
+        prominent = prominent,
         diameter = diameter,
         modifier = if (!interactive) Modifier else Modifier.holdAndSlide(
             onBegin = { pointer.pressBegan() },
@@ -176,25 +198,102 @@ fun PointerButton(pointer: PointerController, mode: PointerMode, diameter: Dp, i
     )
 }
 
-/** Hold and slide to scroll what is under the receiver's cursor. */
+/** Hold and slide to scroll what is under the receiver's cursor; double-tap to lock scrolling on. */
 @Composable
-fun ScrollButton(scroll: ScrollController, diameter: Dp, interactive: Boolean = true) {
+fun ScrollButton(scroll: ScrollController, diameter: Dp, interactive: Boolean = true, prominent: Boolean = false) {
+    val lockLabel = stringResource(R.string.lock_scrolling)
     HeldButton(
         icon = Icons.Filled.SwapVert,
-        label = "Scroll. Hold and slide to scroll what is under the cursor.",
+        label = stringResource(R.string.scroll_hold_and_slide_to_scroll),
         active = scroll.isActive,
+        prominent = prominent,
         diameter = diameter,
-        modifier = if (!interactive) Modifier else Modifier.holdAndSlide(
-            onBegin = { scroll.pressBegan() },
-            onMove = { dx, dy, t -> scroll.dragChanged(dx, dy, t) },
-            onEnd = { scroll.pressEnded() }
-        )
+        modifier = if (!interactive) Modifier else Modifier
+            .semantics { customActions = listOf(CustomAccessibilityAction(lockLabel) { scroll.lock(); true }) }
+            .scrollGesture(scroll)
     )
 }
 
+private fun Modifier.scrollGesture(scroll: ScrollController) = holdAndSlide(
+    onBegin = { scroll.pressBegan() },
+    onMove = { dx, dy, t -> scroll.dragChanged(dx, dy, t) },
+    onEnd = { scroll.pressEnded() },
+    onCancel = { scroll.cancel() }
+)
+
+/**
+ * Covers the whole remote while scrolling is locked: a slide anywhere scrolls.
+ * A double tap or a still long press puts the buttons back. The glowing edge
+ * says the screen is in another mode, and the ring fills as a press unlocks it.
+ */
 @Composable
-private fun HeldButton(icon: ImageVector, label: String, active: Boolean, diameter: Dp, modifier: Modifier) {
+fun ScrollLockSurface(scroll: ScrollController, modifier: Modifier = Modifier) {
+    val edge by animateFloatAsState(if (scroll.isActive) 0.9f else 0.5f, tween(150), label = "edge")
+    val ring by animateFloatAsState(
+        if (scroll.isUnlocking) 1f else 0f,
+        if (scroll.isUnlocking) tween(ScrollController.UNLOCK_HOLD_MS.toInt(), easing = LinearEasing) else tween(150),
+        label = "unlock"
+    )
+    val unlockLabel = stringResource(R.string.unlock_scrolling)
+    Box(
+        modifier
+            .fillMaxSize()
+            // Clear enough that the timer stays readable
+            .background(Color.Black.copy(alpha = 0.25f))
+            .drawBehind {
+                val width = 3.dp.toPx()
+                val corner = CornerRadius(40.dp.toPx())
+                // A few wide, faint strokes make the glow
+                for (step in 4 downTo 0) {
+                    drawRoundRect(
+                        DeckColors.OnTrack.copy(alpha = if (step == 0) edge else edge * 0.10f),
+                        cornerRadius = corner, style = Stroke(width * (1 + step * 3))
+                    )
+                }
+            }
+            .semantics(mergeDescendants = true) {
+                role = Role.Button
+                onClick(unlockLabel) { scroll.unlock(); true }
+            }
+            .scrollGesture(scroll),
+        contentAlignment = Alignment.BottomCenter
+    ) {
+        Column(
+            Modifier.navigationBarsPadding().padding(horizontal = 40.dp).padding(bottom = 96.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Box(
+                Modifier
+                    .size(124.dp)
+                    .drawBehind {
+                        val width = 5.dp.toPx()
+                        drawArc(
+                            Color.White, startAngle = -90f, sweepAngle = 360f * ring, useCenter = false,
+                            topLeft = Offset(width / 2, width / 2), size = Size(size.width - width, size.height - width),
+                            style = Stroke(width, cap = StrokeCap.Round)
+                        )
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                Box(Modifier.size(104.dp).background(DeckColors.OnTrack, CircleShape), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Filled.SwapVert, null, tint = Color.Black, modifier = Modifier.size(52.dp))
+                }
+            }
+            Spacer(Modifier.size(14.dp))
+            Text(stringResource(R.string.scrolling_is_locked_on), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+            Spacer(Modifier.size(6.dp))
+            Text(
+                stringResource(R.string.slide_anywhere_to_scroll_double_tap),
+                color = DeckColors.Secondary, fontSize = 15.sp, textAlign = TextAlign.Center
+            )
+        }
+    }
+}
+
+@Composable
+private fun HeldButton(icon: ImageVector, label: String, active: Boolean, prominent: Boolean, diameter: Dp, modifier: Modifier) {
     val scale by animateFloatAsState(if (active) 1.15f else 1f, tween(150), label = "held")
+    val filled = active || prominent
     Box(
         Modifier
             .size(diameter)
@@ -203,8 +302,8 @@ private fun HeldButton(icon: ImageVector, label: String, active: Boolean, diamet
                 scaleY = scale
             }
             .clip(CircleShape)
-            .background(if (active) Color.White else Color.White.copy(alpha = 0.10f), CircleShape)
-            .border(1.dp, Color.White.copy(alpha = 0.14f), CircleShape)
+            .background(Color.White.copy(alpha = if (active) 1f else if (prominent) 0.94f else 0.10f), CircleShape)
+            .border(1.dp, Color.White.copy(alpha = if (filled) 0f else 0.14f), CircleShape)
             .semantics {
                 contentDescription = label
                 role = Role.Button
@@ -212,7 +311,10 @@ private fun HeldButton(icon: ImageVector, label: String, active: Boolean, diamet
             .then(modifier),
         contentAlignment = Alignment.Center
     ) {
-        Icon(icon, null, tint = if (active) Color.Black else Color.White, modifier = Modifier.size(diameter * 0.42f))
+        Icon(
+            icon, null, tint = if (filled) Color.Black else Color.White,
+            modifier = Modifier.size(diameter * (if (prominent) 0.5f else 0.42f))
+        )
     }
 }
 

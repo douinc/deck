@@ -30,6 +30,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.BluetoothDisabled
@@ -37,13 +38,12 @@ import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Laptop
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.MedicalServices
+import androidx.compose.material.icons.filled.PanTool
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.VpnLock
-import androidx.compose.material.icons.automirrored.filled.HelpOutline
-import androidx.compose.material.icons.filled.PanTool
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -58,6 +58,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -67,9 +68,9 @@ import com.dou.deck.ble.BlePermissions
 import com.dou.deck.connection.ConnectionManager
 import com.dou.deck.ui.theme.DeckColors
 import com.dou.deck.ui.theme.glass
-import kotlinx.coroutines.delay
 import java.text.DateFormat
 import java.util.Date
+import kotlinx.coroutines.delay
 
 private sealed class Phase {
     data class Blocked(val reason: BlockReason) : Phase()
@@ -118,7 +119,7 @@ fun ConnectionScreen(connection: ConnectionManager, onHelp: () -> Unit) {
             Icon(painterResource(R.drawable.deck_logo), null, tint = Color.Unspecified, modifier = Modifier.size(28.dp))
             Spacer(Modifier.width(8.dp))
             Text("Deck", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-            GlassCapsuleButton("Help", icon = Icons.AutoMirrored.Filled.HelpOutline, onClick = onHelp)
+            GlassCapsuleButton(stringResource(R.string.help), icon = Icons.AutoMirrored.Filled.HelpOutline, onClick = onHelp)
         }
 
         Column(
@@ -147,7 +148,7 @@ fun ConnectionScreen(connection: ConnectionManager, onHelp: () -> Unit) {
             when (phase) {
                 is Phase.Blocked -> BlockedCard(phase.reason, onGranted = { connection.beginDiscovery() })
                 Phase.Searching -> if (connection.isSearchTakingLong) {
-                    ChecklistCard(searchChecklist)
+                    ChecklistCard(searchChecklist())
                 } else {
                     CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(28.dp))
                     Row(
@@ -156,7 +157,7 @@ fun ConnectionScreen(connection: ConnectionManager, onHelp: () -> Unit) {
                     ) {
                         Icon(Icons.Filled.Download, null, tint = DeckColors.Blue, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Don't have Deck on your computer yet?", color = DeckColors.Blue, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                        Text(stringResource(R.string.dont_have_deck_on_your_computer), color = DeckColors.Blue, fontSize = 15.sp, fontWeight = FontWeight.Medium)
                     }
                 }
                 Phase.Found -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -166,64 +167,68 @@ fun ConnectionScreen(connection: ConnectionManager, onHelp: () -> Unit) {
                 }
                 is Phase.Connecting -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(28.dp))
-                    if (isConnectingSlow) ChecklistCard(connectingChecklist)
+                    if (isConnectingSlow) ChecklistCard(connectingChecklist())
                     Text(
-                        "Cancel", color = DeckColors.Secondary, fontSize = 15.sp, fontWeight = FontWeight.Medium,
+                        stringResource(R.string.cancel), color = DeckColors.Secondary, fontSize = 15.sp, fontWeight = FontWeight.Medium,
                         modifier = Modifier.pressable({ connection.cancelConnecting() }).padding(8.dp)
                     )
                 }
                 is Phase.Failed -> Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    ChecklistCard(connectingChecklist)
-                    PrimaryButton("Try Again", icon = Icons.Filled.Refresh) { connection.retryFailedConnection() }
+                    ChecklistCard(connectingChecklist())
+                    PrimaryButton(stringResource(R.string.try_again), icon = Icons.Filled.Refresh) { connection.retryFailedConnection() }
                 }
             }
         }
     }
 }
 
+@Composable
 private fun headline(phase: Phase) = when (phase) {
     is Phase.Blocked -> when (phase.reason) {
-        BlockReason.PERMISSION -> "Deck can't look for your computer"
-        BlockReason.BLUETOOTH_OFF -> "Bluetooth is off"
-        BlockReason.LOCATION_OFF -> "Location is off"
-        BlockReason.UNSUPPORTED -> "Bluetooth LE isn't available"
+        BlockReason.PERMISSION -> stringResource(R.string.deck_cant_look_for_your_computer)
+        BlockReason.BLUETOOTH_OFF -> stringResource(R.string.bluetooth_is_off)
+        BlockReason.LOCATION_OFF -> stringResource(R.string.location_is_off)
+        BlockReason.UNSUPPORTED -> stringResource(R.string.bluetooth_le_isnt_available)
     }
-    Phase.Searching -> "Looking for your computer…"
-    Phase.Found -> "Tap your computer to connect"
-    is Phase.Connecting -> "Connecting to ${phase.name}…"
-    is Phase.Failed -> "Couldn't connect"
+    Phase.Searching -> stringResource(R.string.looking_for_your_computer)
+    Phase.Found -> stringResource(R.string.tap_your_computer_to_connect)
+    is Phase.Connecting -> stringResource(R.string.connecting_to, phase.name)
+    is Phase.Failed -> stringResource(R.string.couldnt_connect)
 }
 
+@Composable
 private fun subheadline(phase: Phase, takingLong: Boolean) = when (phase) {
     is Phase.Blocked -> when (phase.reason) {
-        BlockReason.PERMISSION -> "Deck needs the Nearby devices permission to find your computer over Bluetooth."
-        BlockReason.BLUETOOTH_OFF -> "Deck connects to your computer over Bluetooth. Turn it on to continue."
-        BlockReason.LOCATION_OFF -> "On this version of Android, Bluetooth scanning only works while Location is on."
-        BlockReason.UNSUPPORTED -> "This phone doesn't support Bluetooth Low Energy, which Deck needs."
+        BlockReason.PERMISSION -> stringResource(R.string.deck_needs_the_nearby_devices_permission)
+        BlockReason.BLUETOOTH_OFF -> stringResource(R.string.deck_connects_to_your_computer_over)
+        BlockReason.LOCATION_OFF -> stringResource(R.string.on_this_version_of_android_bluetooth)
+        BlockReason.UNSUPPORTED -> stringResource(R.string.this_phone_doesnt_support_bluetooth_low)
     }
-    Phase.Searching -> if (takingLong) "This is taking longer than usual. Check these things:"
-    else "Make sure Deck is open on your computer and Bluetooth is on for both."
-    Phase.Found -> "We found your computer. Choose it below."
-    is Phase.Connecting -> "This usually takes a few seconds."
+    Phase.Searching -> if (takingLong) stringResource(R.string.this_is_taking_longer_than_usual)
+    else stringResource(R.string.make_sure_deck_is_open_on)
+    Phase.Found -> stringResource(R.string.we_found_your_computer_choose_it)
+    is Phase.Connecting -> stringResource(R.string.this_usually_takes_a_few_seconds)
     is Phase.Failed -> "${phase.name} didn't answer. This is usually easy to fix:"
 }
 
-private val searchChecklist = listOf(
-    ChecklistItem(Icons.Filled.Laptop, "Deck is open on your computer",
-        "Look for the Deck icon in the Mac menu bar or the Windows system tray. If it's not there, open Deck."),
-    ChecklistItem(Icons.Filled.Bluetooth, "Bluetooth on for both",
-        "Turn on Bluetooth on your phone and your computer, and keep them within a few meters."),
-    ChecklistItem(Icons.Filled.Download, "Don't have Deck on your computer?",
-        "Download it free from ${DeckLinks.DOWNLOAD_DISPLAY}.")
+@Composable
+private fun searchChecklist() = listOf(
+    ChecklistItem(Icons.Filled.Laptop, stringResource(R.string.deck_is_open_on_your_computer),
+        stringResource(R.string.look_for_the_deck_icon_in)),
+    ChecklistItem(Icons.Filled.Bluetooth, stringResource(R.string.bluetooth_on_for_both),
+        stringResource(R.string.turn_on_bluetooth_on_your_phone)),
+    ChecklistItem(Icons.Filled.Download, stringResource(R.string.dont_have_deck_checklist),
+        stringResource(R.string.download_it_free_from, DeckLinks.DOWNLOAD_DISPLAY))
 )
 
-private val connectingChecklist = listOf(
-    ChecklistItem(Icons.Filled.Laptop, "Look at your computer",
-        "If it asks to allow Deck to use Bluetooth, click Allow."),
-    ChecklistItem(Icons.Filled.Settings, "Allow Bluetooth on the Mac",
-        "On a Mac: System Settings → Privacy & Security → Bluetooth → turn on Deck."),
-    ChecklistItem(Icons.Filled.Refresh, "Restart Deck on your computer",
-        "Quit Deck from its menu bar or tray icon, then open it again.")
+@Composable
+private fun connectingChecklist() = listOf(
+    ChecklistItem(Icons.Filled.Laptop, stringResource(R.string.look_at_your_computer),
+        stringResource(R.string.if_it_asks_to_allow_deck)),
+    ChecklistItem(Icons.Filled.Settings, stringResource(R.string.allow_bluetooth_on_the_mac),
+        stringResource(R.string.on_a_mac_system_settings_privacy)),
+    ChecklistItem(Icons.Filled.Refresh, stringResource(R.string.restart_deck_on_your_computer),
+        stringResource(R.string.quit_deck_from_its_menu_bar))
 )
 
 /** One tappable receiver. The first gets a gentle pulse so it's obvious what to tap. */
@@ -246,7 +251,7 @@ private fun ReceiverRow(name: String, isSuggested: Boolean, onClick: () -> Unit)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(name, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-            Text("Tap to connect over Bluetooth", color = DeckColors.Secondary, fontSize = 12.sp)
+            Text(stringResource(R.string.tap_to_connect_over_bluetooth), color = DeckColors.Secondary, fontSize = 12.sp)
         }
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = DeckColors.Secondary)
     }
@@ -270,13 +275,13 @@ private fun BlockedCard(reason: BlockReason, onGranted: () -> Unit) {
     ) {
         when (reason) {
             BlockReason.PERMISSION -> {
-                HintRow(Icons.Filled.TouchApp, "Tap Allow Nearby Devices below, then Allow.", DeckColors.Orange)
-                HintRow(Icons.Filled.Settings, "Said no before? Settings → Apps → Deck → Permissions → Nearby devices.", DeckColors.Orange)
-                PrimaryButton("Allow Nearby Devices", icon = Icons.Filled.Bluetooth) { permissions.launch(BlePermissions.required) }
+                HintRow(Icons.Filled.TouchApp, stringResource(R.string.tap_allow_nearby_devices_below_then), DeckColors.Orange)
+                HintRow(Icons.Filled.Settings, stringResource(R.string.said_no_before_settings_apps_deck), DeckColors.Orange)
+                PrimaryButton(stringResource(R.string.allow_nearby_devices), icon = Icons.Filled.Bluetooth) { permissions.launch(BlePermissions.required) }
             }
             BlockReason.BLUETOOTH_OFF -> {
-                HintRow(Icons.Filled.BluetoothDisabled, "Turn on Bluetooth. Deck finds your computer as soon as it's on.", DeckColors.Orange)
-                PrimaryButton("Turn On Bluetooth", icon = Icons.Filled.Bluetooth) {
+                HintRow(Icons.Filled.BluetoothDisabled, stringResource(R.string.turn_on_bluetooth_deck_finds_your), DeckColors.Orange)
+                PrimaryButton(stringResource(R.string.turn_on_bluetooth), icon = Icons.Filled.Bluetooth) {
                     try {
                         enable.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE))
                     } catch (_: Exception) {
@@ -285,12 +290,12 @@ private fun BlockedCard(reason: BlockReason, onGranted: () -> Unit) {
                 }
             }
             BlockReason.LOCATION_OFF -> {
-                HintRow(Icons.Filled.LocationOn, "Deck doesn't use your location; Android only requires the switch to be on for Bluetooth scanning.", DeckColors.Orange)
-                PrimaryButton("Open Location Settings", icon = Icons.Filled.Settings) {
+                HintRow(Icons.Filled.LocationOn, stringResource(R.string.deck_doesnt_use_your_location_android), DeckColors.Orange)
+                PrimaryButton(stringResource(R.string.open_location_settings), icon = Icons.Filled.Settings) {
                     context.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
                 }
             }
-            BlockReason.UNSUPPORTED -> HintRow(Icons.Filled.BluetoothDisabled, "Deck can't run on this device.", DeckColors.Orange)
+            BlockReason.UNSUPPORTED -> HintRow(Icons.Filled.BluetoothDisabled, stringResource(R.string.deck_cant_run_on_this_device), DeckColors.Orange)
         }
     }
 }
@@ -308,30 +313,30 @@ fun openAppSettings(context: Context) {
 @Composable
 fun HelpScreen(onDone: () -> Unit, onDiagnostics: () -> Unit) {
     val context = LocalContext.current
-    SheetScreen("Help", onDone) {
-        SettingsSection("Setting up") {
-            HelpStep(1, "Install Deck on your computer", "It's free for Mac and Windows. Download it from ${DeckLinks.DOWNLOAD_DISPLAY}.")
-            HelpStep(2, "Open Deck on your computer", "A small Deck icon appears in the Mac menu bar or the Windows system tray. It waits for your phone.")
-            HelpStep(3, "Allow Deck to change slides", "The first time, a Mac asks you to allow Deck in Accessibility settings. Turn on the switch next to Deck.")
-            HelpStep(4, "Connect from your phone", "Turn on Bluetooth on both, open Deck on your phone, and tap your computer's name.")
+    SheetScreen(stringResource(R.string.help), onDone) {
+        SettingsSection(stringResource(R.string.setting_up)) {
+            HelpStep(1, stringResource(R.string.install_deck_on_your_computer), stringResource(R.string.its_free_for_mac_and_windows, DeckLinks.DOWNLOAD_DISPLAY))
+            HelpStep(2, stringResource(R.string.open_deck_on_your_computer), stringResource(R.string.a_small_deck_icon_appears_in))
+            HelpStep(3, stringResource(R.string.allow_deck_to_change_slides), stringResource(R.string.the_first_time_a_mac_asks))
+            HelpStep(4, stringResource(R.string.connect_from_your_phone), stringResource(R.string.turn_on_bluetooth_on_both_open))
         }
         SettingsSection {
             SettingsRow(onClick = { shareDownloadLink(context) }) {
                 Icon(Icons.Filled.Share, null, tint = DeckColors.Blue)
                 Spacer(Modifier.width(12.dp))
-                Text("Send Download Link", color = DeckColors.Blue, fontSize = 17.sp)
+                Text(stringResource(R.string.send_download_link), color = DeckColors.Blue, fontSize = 17.sp)
             }
         }
-        SettingsSection("Common problems") {
-            HelpTip(Icons.Filled.Bluetooth, "Computer not showing up?", "Make sure Bluetooth is on for both devices and Deck is running on the computer. Stay within a few meters.")
-            HelpTip(Icons.Filled.VpnLock, "Mac asks about Bluetooth?", "Allow it: System Settings → Privacy & Security → Bluetooth → Deck.")
-            HelpTip(Icons.Filled.PanTool, "Slides don't change?", "Click the Deck icon on your computer. If it shows a warning, follow the steps. Then click your slideshow window once so it's in front.")
+        SettingsSection(stringResource(R.string.common_problems)) {
+            HelpTip(Icons.Filled.Bluetooth, stringResource(R.string.computer_not_showing_up), stringResource(R.string.make_sure_bluetooth_is_on_for))
+            HelpTip(Icons.Filled.VpnLock, stringResource(R.string.mac_asks_about_bluetooth), stringResource(R.string.allow_it_system_settings_privacy_security))
+            HelpTip(Icons.Filled.PanTool, stringResource(R.string.slides_dont_change), stringResource(R.string.click_the_deck_icon_on_your))
         }
-        SettingsSection(footer = "Technical details to share if you contact support.") {
+        SettingsSection(footer = stringResource(R.string.technical_details_to_share_if_you)) {
             SettingsRow(onClick = onDiagnostics) {
                 Icon(Icons.Filled.MedicalServices, null, tint = DeckColors.Blue)
                 Spacer(Modifier.width(12.dp))
-                Text("Connection Diagnostics", color = DeckColors.Blue, fontSize = 17.sp)
+                Text(stringResource(R.string.connection_diagnostics), color = DeckColors.Blue, fontSize = 17.sp)
             }
         }
     }

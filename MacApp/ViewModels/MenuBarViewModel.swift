@@ -19,7 +19,7 @@ final class MenuBarViewModel: ObservableObject {
     @Published private(set) var localNetworkDenied: Bool = false
 
     /// The name iPhones see for this Mac, quoted in instructions.
-    let macDisplayName: String = Host.current().localizedName ?? "this Mac"
+    let macDisplayName: String = Host.current().localizedName ?? String(localized: "this Mac")
 
     // MARK: - Services
 
@@ -120,11 +120,11 @@ final class MenuBarViewModel: ObservableObject {
 
     private static func friendlyName(_ command: RemoteCommand) -> String {
         switch command {
-        case .nextSlide: return "Next slide ▶"
-        case .previousSlide: return "◀ Previous slide"
-        case .startPresentation: return "Start slideshow"
-        case .endPresentation: return "End slideshow"
-        case .blackScreen: return "Black screen"
+        case .nextSlide: return String(localized: "Next slide ▶")
+        case .previousSlide: return String(localized: "◀ Previous slide")
+        case .startPresentation: return String(localized: "Start slideshow")
+        case .endPresentation: return String(localized: "End slideshow")
+        case .blackScreen: return String(localized: "Black screen")
         case .keepalive, .keepaliveAck: return "—"
         }
     }

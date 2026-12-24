@@ -6,7 +6,31 @@
 <title>Deck — Remote keyboard and presentation clicker for Mac and Windows</title>
 <meta name="description" content="Turn your iPhone or Android phone into a presentation remote, trackpad and keyboard for Mac or Windows. Control slides, scroll and type from across the room.">
 <link rel="canonical" href="https://deck.dou.so/">
+<link rel="alternate" hreflang="en" href="https://deck.dou.so/">
+<link rel="alternate" hreflang="ko" href="https://deck.dou.so/ko/">
+<link rel="alternate" hreflang="ja" href="https://deck.dou.so/ja/">
+<link rel="alternate" hreflang="zh-Hans" href="https://deck.dou.so/zh/">
+<link rel="alternate" hreflang="es" href="https://deck.dou.so/es/">
+<link rel="alternate" hreflang="fr" href="https://deck.dou.so/fr/">
+<link rel="alternate" hreflang="de" href="https://deck.dou.so/de/">
+<link rel="alternate" hreflang="pt-BR" href="https://deck.dou.so/pt/">
+<link rel="alternate" hreflang="x-default" href="https://deck.dou.so/">
+<script>
+// A first visit to the English page goes to the reader's own language.
+// Picking a language is remembered, so English stays English once chosen.
+(function () {
+  const saved = (() => { try { return localStorage.getItem('deck-language'); } catch (error) { return null; } })();
+  if (saved || document.documentElement.lang !== 'en' || location.protocol === 'file:') return;
+  const pages = { ko: '/ko/', ja: '/ja/', zh: '/zh/', es: '/es/', fr: '/fr/', de: '/de/', pt: '/pt/' };
+  for (const language of navigator.languages || [navigator.language]) {
+    const code = language.toLowerCase().split('-')[0];
+    if (code === 'en') return;
+    if (pages[code]) { location.replace(pages[code] + location.search + location.hash); return; }
+  }
+})();
+</script>
 <meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
 <meta property="og:url" content="https://deck.dou.so/">
 <meta property="og:title" content="Deck — Remote keyboard and presentation clicker for Mac and Windows">
 <meta property="og:description" content="Turn your iPhone or Android phone into a presentation remote, trackpad and keyboard for Mac or Windows. Control slides, scroll and type from across the room.">
@@ -41,6 +65,7 @@ body {
   background: #000;
   color: #fff;
   font-family: "Archivo", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  overflow-wrap: break-word;
   font-size: 1.0625rem;
   font-weight: 450;
   font-stretch: 98%;
@@ -103,6 +128,15 @@ h1.display { font-size: clamp(4.4rem, 11.2vw, 10.25rem); }
 }
 .note { margin: 18px 0 0; max-width: 34em; font-size: 0.9375rem; opacity: 0.72; }
 
+/* Archivo has no Korean, Japanese or Chinese. The system face that steps in is
+   square and full height, so headlines need less size and more air. */
+:lang(ko) { word-break: keep-all; }
+:is(html:lang(ko), html:lang(ja), html:lang(zh)) .display { font-size: clamp(2.6rem, 6.4vw, 5.75rem); line-height: 1.12; letter-spacing: -0.03em; }
+:is(html:lang(ko), html:lang(ja), html:lang(zh)) h1.display { font-size: clamp(3rem, 7.4vw, 6.75rem); }
+/* Longer words than English */
+:is(html:lang(es), html:lang(fr), html:lang(de), html:lang(pt)) .display { font-size: clamp(3.1rem, 7.8vw, 7rem); }
+:is(html:lang(es), html:lang(fr), html:lang(de), html:lang(pt)) h1.display { font-size: clamp(3.4rem, 8.8vw, 8rem); }
+
 /* ── Buttons ──────────────────────────────────────────────────────────── */
 .btn {
   display: inline-flex; align-items: center; justify-content: center;
@@ -122,6 +156,8 @@ h1.display { font-size: clamp(4.4rem, 11.2vw, 10.25rem); }
 .top nav { display: flex; align-items: center; gap: clamp(14px, 2.4vw, 30px); font-weight: 650; }
 .top nav a:not(.btn) { text-decoration: none; }
 .top nav a:not(.btn):hover { text-decoration: underline; }
+.top select { field-sizing: content; max-width: 9.5em; padding: 4px 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.top select option { background: #fff; color: #000; }
 
 /* ── Split sections: copy left, device right ──────────────────────────── */
 .split {
@@ -345,6 +381,8 @@ footer nav { display: flex; flex-wrap: wrap; gap: 8px 24px; }
 footer a { text-decoration: none; }
 footer a:hover { text-decoration: underline; }
 footer p { margin: 0; opacity: 0.6; }
+footer .langs { flex-basis: 100%; }
+footer .langs [aria-current] { font-weight: 700; }
 
 /* ── Small screens: headline on top, device below, like the store panels ─ */
 @media (max-width: 860px) {
@@ -364,6 +402,7 @@ footer p { margin: 0; opacity: 0.6; }
   .term .btn { position: static; margin: 0 0 14px 18px; }
 }
 @media (max-width: 560px) {
+  .stops .seg { flex-wrap: wrap; border-radius: 28px; }
   .stops span { padding: 11px clamp(8px, 3vw, 16px); font-size: 0.9375rem; }
   .top nav .wide { display: none; }
   .top, .top nav, .brand { gap: 10px; }
@@ -391,6 +430,16 @@ footer p { margin: 0; opacity: 0.6; }
       <a class="wide" href="#demo">Watch demo</a>
       <a class="wide" href="#updates">What’s new</a>
       <a href="/support">Support</a>
+      <select class="wide" aria-label="Language">
+        <option selected value="/" lang="en">English</option>
+        <option value="/ko/" lang="ko">한국어</option>
+        <option value="/ja/" lang="ja">日本語</option>
+        <option value="/zh/" lang="zh-Hans">简体中文</option>
+        <option value="/es/" lang="es">Español</option>
+        <option value="/fr/" lang="fr">Français</option>
+        <option value="/de/" lang="de">Deutsch</option>
+        <option value="/pt/" lang="pt-BR">Português (Brasil)</option>
+      </select>
       <a class="btn small" href="#setup">Get Deck</a>
     </nav>
   </div>
@@ -550,7 +599,7 @@ footer p { margin: 0; opacity: 0.6; }
           <div class="term">
             <pre><code id="brew">brew tap douinc/tap
 brew install --cask deck</code></pre>
-            <button class="btn small" type="button" data-copy="brew">Copy</button>
+            <button class="btn small" type="button" data-copy="brew" data-copied="Copied" data-manual="Press ⌘C">Copy</button>
           </div>
           <p><a href="https://github.com/douinc/deck/releases/latest">Get the Mac or Windows app</a>. If Homebrew calls the tap untrusted, run <code>brew trust douinc/tap</code> once.</p>
         </div>
@@ -676,6 +725,16 @@ brew install --cask deck</code></pre>
       <a href="https://github.com/douinc/deck">GitHub</a>
     </nav>
     <p>© 2026 DOU Inc. MIT licensed.</p>
+    <nav class="langs" aria-label="Language">
+      <a aria-current="page" href="/" hreflang="en" lang="en">English</a>
+      <a href="/ko/" hreflang="ko" lang="ko">한국어</a>
+      <a href="/ja/" hreflang="ja" lang="ja">日本語</a>
+      <a href="/zh/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a>
+      <a href="/es/" hreflang="es" lang="es">Español</a>
+      <a href="/fr/" hreflang="fr" lang="fr">Français</a>
+      <a href="/de/" hreflang="de" lang="de">Deutsch</a>
+      <a href="/pt/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a>
+    </nav>
   </div>
 </footer>
 
@@ -777,7 +836,7 @@ promo.addEventListener('click', event => {
   event.preventDefault();
   const player = document.createElement('iframe');
   player.src = 'https://www.youtube-nocookie.com/embed/' + new URL(promo.href).pathname.slice(1) + '?autoplay=1&playsinline=1';
-  player.title = 'Deck v2.3.0 demo';
+  player.title = promo.getAttribute('aria-label');
   player.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
   player.referrerPolicy = 'strict-origin-when-cross-origin';
   promo.replaceWith(player);
@@ -806,17 +865,29 @@ promo.addEventListener('click', event => {
   });
 })();
 
+// Languages: go there, and remember the choice
+(function () {
+  const remember = path => { try { localStorage.setItem('deck-language', path); } catch (error) { /* private mode */ } };
+  const picker = document.querySelector('.top select');
+  picker.addEventListener('change', () => {
+    remember(picker.value);
+    location.href = picker.value + location.hash;
+  });
+  document.querySelectorAll('.langs a').forEach(link => link.addEventListener('click', () => remember(link.getAttribute('href'))));
+})();
+
 // Copy the Homebrew commands
 document.querySelectorAll('[data-copy]').forEach(button => {
+  const label = button.textContent;
   button.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(document.getElementById(button.dataset.copy).textContent);
-      button.textContent = 'Copied';
+      button.textContent = button.dataset.copied;
     } catch (error) {
-      button.textContent = 'Press ⌘C';
+      button.textContent = button.dataset.manual;
       getSelection().selectAllChildren(document.getElementById(button.dataset.copy));
     }
-    setTimeout(() => { button.textContent = 'Copy'; }, 2000);
+    setTimeout(() => { button.textContent = label; }, 2000);
   });
 });
 </script>

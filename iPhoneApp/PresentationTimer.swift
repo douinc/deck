@@ -9,21 +9,26 @@ struct TimerConfig: Equatable {
     var isEnabled: Bool = true
     
     static let presets: [(name: String, interval: TimeInterval)] = [
-        ("30 sec", 30),
-        ("1 min", 60),
-        ("2 min", 120),
-        ("5 min", 300),
-        ("10 min", 600),
+        (String(localized: "30 sec"), 30),
+        (minutes(1), 60),
+        (minutes(2), 120),
+        (minutes(5), 300),
+        (minutes(10), 600),
     ]
     
     static let durationPresets: [(name: String, duration: TimeInterval?)] = [
-        ("No limit", nil),
-        ("5 min", 300),
-        ("10 min", 600),
-        ("15 min", 900),
-        ("20 min", 1200),
-        ("30 min", 1800),
+        (String(localized: "No limit"), nil),
+        (minutes(5), 300),
+        (minutes(10), 600),
+        (minutes(15), 900),
+        (minutes(20), 1200),
+        (minutes(30), 1800),
+        (minutes(45), 2700),
+        (minutes(60), 3600),
+        (minutes(90), 5400),
     ]
+
+    private static func minutes(_ count: Int) -> String { String(localized: "\(count) min") }
 }
 
 // MARK: - Presentation Timer
@@ -96,8 +101,11 @@ class PresentationTimer: ObservableObject {
     }
     
     // MARK: - Timer Controls
-    /// The date when the current timer run started (used for Live Activity)
+    /// The date when the current timer run started, and the time already on the
+    /// clock then. Elapsed time is measured from these rather than by counting
+    /// ticks, so it stays right over a long session and after the screen slept.
     private var timerStartDate: Date?
+    private var elapsedAtStart: TimeInterval = 0
 
     func start() {
         guard !isRunning else { return }
@@ -105,6 +113,7 @@ class PresentationTimer: ObservableObject {
         isRunning = true
         lastVibratedAt = elapsedTime
         timerStartDate = Date()
+        elapsedAtStart = elapsedTime
 
         timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
             self?.tick()
@@ -116,6 +125,7 @@ class PresentationTimer: ObservableObject {
     }
 
     func pause() {
+        elapsedTime = measuredTime
         isRunning = false
         timerStartDate = nil
         timer?.invalidate()
@@ -130,12 +140,19 @@ class PresentationTimer: ObservableObject {
         updateLiveActivity()
     }
 
+    private var measuredTime: TimeInterval {
+        guard let timerStartDate else { return elapsedTime }
+        // Never backwards, even if the phone's clock is set back mid-talk
+        return max(elapsedTime, elapsedAtStart + Date().timeIntervalSince(timerStartDate).rounded(.down))
+    }
+
     // MARK: - Live Activity
 
     private func updateLiveActivity() {
         LiveActivityManager.shared.updateTimerState(
             startDate: timerStartDate,
-            accumulatedSeconds: Int(elapsedTime),
+            // Paired with startDate: what was on the clock when this run began
+            accumulatedSeconds: Int(isRunning ? elapsedAtStart : elapsedTime),
             isRunning: isRunning,
             totalDuration: config.totalDuration.map { Int($0) }
         )
@@ -151,40 +168,36 @@ class PresentationTimer: ObservableObject {
     
     // MARK: - Tick Handler
     private func tick() {
-        elapsedTime += 1
-        
+        let previous = elapsedTime
+        let now = measuredTime
+        guard now > previous else { return }
+        elapsedTime = now
+
         guard config.isEnabled else { return }
-        
+
+        // A tick can cover more than a second after the phone slept, so look
+        // for marks passed since the last one. Each kind buzzes at most once.
+        func passed(_ mark: TimeInterval) -> Bool { previous < mark && now >= mark }
+
         // Check for interval vibration
-        let timeSinceLastVibration = elapsedTime - lastVibratedAt
-        if timeSinceLastVibration >= config.vibrationInterval {
+        let intervals = ((now - lastVibratedAt) / config.vibrationInterval).rounded(.down)
+        if intervals >= 1 {
             triggerIntervalVibration()
-            lastVibratedAt = elapsedTime
+            lastVibratedAt += intervals * config.vibrationInterval
         }
-        
+
         // Check for special milestones
         if let total = config.totalDuration {
-            // Halfway point (within 1 second)
-            let halfway = total / 2
-            if abs(elapsedTime - halfway) < 1 {
-                triggerHalfwayVibration()
-            }
-            
-            // Time's up
-            if elapsedTime >= total && elapsedTime < total + 1 {
+            if passed(total / 2) { triggerHalfwayVibration() }
+            if passed(total) {
                 triggerEndVibration()
-            }
-            
-            // Overtime warning (every 30 seconds after time's up)
-            if elapsedTime > total {
-                let overtime = elapsedTime - total
-                if overtime.truncatingRemainder(dividingBy: 30) < 1 {
-                    triggerOvertimeVibration()
-                }
+            } else if now > total, passed(total + ((now - total) / 30).rounded(.down) * 30) {
+                // Overtime warning (every 30 seconds after time's up)
+                triggerOvertimeVibration()
             }
         }
     }
-    
+
     // MARK: - Vibration Patterns
     
     /// Single pulse for regular interval
