@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v2.4.0
 
 - On iPhone and Android, choose the main button, the largest one under your thumb. It is now the pointer; Next and Previous sit on either side of it. If you had already arranged your buttons, Next stays the main button until you change it in Settings.
 - Change the size of each button in Arrange Buttons. Tap a button to select it, then use the slider or **Make Main**.

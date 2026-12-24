@@ -31,7 +31,7 @@ targets:
       path: MacApp/Info.plist
       properties:
         CFBundleName: Deck
-        CFBundleShortVersionString: "2.3.3"
+        CFBundleShortVersionString: "2.4.0"
         LSUIElement: true
         NSBonjourServices:
           - _clickerremote._tcp
@@ -49,7 +49,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.dou.clicker-mac
         PRODUCT_NAME: Deck
         MACOSX_DEPLOYMENT_TARGET: "14.0"
-        MARKETING_VERSION: "2.3.3"
+        MARKETING_VERSION: "2.4.0"
         CURRENT_PROJECT_VERSION: "1"
         CODE_SIGN_STYLE: Automatic
         CODE_SIGN_ENTITLEMENTS: MacApp/DeckMac.entitlements
@@ -85,7 +85,7 @@ targets:
       properties:
         CADisableMinimumFrameDurationOnPhone: true  # Allows 120 Hz, for fresher thumb positions
         CFBundleName: Deck
-        CFBundleShortVersionString: "2.3.3"
+        CFBundleShortVersionString: "2.4.0"
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
@@ -100,7 +100,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.dou.clicker-ios
         PRODUCT_NAME: Deck
         IPHONEOS_DEPLOYMENT_TARGET: "18.0"
-        MARKETING_VERSION: "2.3.3"
+        MARKETING_VERSION: "2.4.0"
         CURRENT_PROJECT_VERSION: "1"
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: HD35YQ72U4
@@ -127,7 +127,7 @@ targets:
       path: LiveActivityWidget/Info.plist
       properties:
         CFBundleDisplayName: Deck
-        CFBundleShortVersionString: "2.3.3"
+        CFBundleShortVersionString: "2.4.0"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
@@ -135,7 +135,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.dou.clicker-ios.LiveActivity
         PRODUCT_NAME: DeckLiveActivity
         IPHONEOS_DEPLOYMENT_TARGET: "18.0"
-        MARKETING_VERSION: "2.3.3"
+        MARKETING_VERSION: "2.4.0"
         CURRENT_PROJECT_VERSION: "1"
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: HD35YQ72U4
@@ -157,7 +157,7 @@ targets:
       path: WatchApp/Info.plist
       properties:
         CFBundleName: Deck
-        CFBundleShortVersionString: "2.3.3"
+        CFBundleShortVersionString: "2.4.0"
         WKApplication: true
         WKCompanionAppBundleIdentifier: com.dou.clicker-ios
         WKBackgroundModes:
@@ -173,7 +173,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.dou.clicker-ios.watchkitapp
         PRODUCT_NAME: DeckWatch
         WATCHOS_DEPLOYMENT_TARGET: "10.0"
-        MARKETING_VERSION: "2.3.3"
+        MARKETING_VERSION: "2.4.0"
         CURRENT_PROJECT_VERSION: "1"
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: HD35YQ72U4
