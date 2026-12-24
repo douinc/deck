@@ -825,9 +825,9 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
     /// high-frequency moves: with `.unreliable` the cursor stayed frozen on
     /// Personal Hotspot and client-isolated (public/guest) networks while
     /// clicks and slide commands, which were sent reliably, still worked.
-    /// Moves are ~15 bytes at up to 60 Hz, so the reliable channel copes fine.
+    /// Moves are ~15 bytes at up to 100 Hz, so the reliable channel copes fine.
     ///
-    /// Bluetooth can't carry 60 packets a second, so there the moves are
+    /// Bluetooth can't carry that many packets a second, so there the moves are
     /// summed and sent as fast as the link accepts them.
     func sendPointer(_ message: PointerMessage) {
         if transport == .bluetooth {

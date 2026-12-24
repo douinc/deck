@@ -159,4 +159,16 @@ inline Message parse(const char *data, size_t len) {
   return m;
 }
 
+// Adds a queued move or scroll to the one before it, so motion that waited
+// behind a key press is one report. False if they don't belong together.
+inline bool mergeMotion(Message &m, const Message &next) {
+  if (m.kind != next.kind || (m.kind != Kind::Move && m.kind != Kind::Scroll)) return false;
+  const float x = m.dx + next.dx, y = m.dy + next.dy;
+  const float limit = 1500;  // 125 wheel notches on a Mac; one report holds 127
+  if (x > limit || x < -limit || y > limit || y < -limit) return false;
+  m.dx = x;
+  m.dy = y;
+  return true;
+}
+
 }  // namespace deck

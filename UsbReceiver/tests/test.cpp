@@ -129,6 +129,13 @@ int main() {
   int16_t x, y, total = 0;
   for (int i = 0; i < 100; i++) { a.add(0.25f, -0.25f, x, y); total += x; }
   CHECK(total == 25);
+  Message moved = p("ptr:m:1.5,-2");
+  CHECK(mergeMotion(moved, p("ptr:m:2,1")) && near(moved.dx, 3.5) && near(moved.dy, -1));
+  CHECK(!mergeMotion(moved, p("ptr:sc:1,1")) && !mergeMotion(moved, p("ptr:click")));
+  CHECK(!mergeMotion(moved, p("ptr:m:3000,0")) && near(moved.dx, 3.5));
+  Message key = p("next");
+  CHECK(!mergeMotion(key, p("next")));
+
   float wheel, pan;
   scrollNotches(60, 60, Host::Pc, wheel, pan);
   CHECK(near(wheel, 1) && near(pan, -1));

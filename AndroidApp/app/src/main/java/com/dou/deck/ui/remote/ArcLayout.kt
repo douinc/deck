@@ -138,6 +138,12 @@ enum class ArcControl(val raw: String, @param:StringRes val label: Int, val ring
     /** Held rather than tapped, so a long press on them can't mean "arrange". */
     val isHeld: Boolean get() = this == POINTER || this == SCROLL
 
+    /**
+     * Acts the moment it is touched, so a slide changes without waiting for
+     * the finger to lift. A long press would change it too: no arranging here.
+     */
+    val actsOnPress: Boolean get() = this == PREVIOUS || this == NEXT
+
     /** How the button appears in the list of hidden buttons. */
     val icon: ImageVector
         get() = when (this) {

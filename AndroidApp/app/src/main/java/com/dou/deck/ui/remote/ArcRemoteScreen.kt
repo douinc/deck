@@ -497,11 +497,11 @@ private fun ControlBody(
     when (control) {
         ArcControl.PREVIOUS -> ArcButton(
             Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.previous), diameter,
-            prominent = prominent, enabled = interactive, canArrange = allowArrange, onArrange = onArrange
+            prominent = prominent, enabled = interactive, actsOnPress = control.actsOnPress
         ) { connection.previousSlide() }
         ArcControl.NEXT -> ArcButton(
             Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.next), diameter,
-            prominent = prominent, enabled = interactive, canArrange = allowArrange, onArrange = onArrange
+            prominent = prominent, enabled = interactive, actsOnPress = control.actsOnPress
         ) {
             if (app.prefs.nextClicks) connection.click() else connection.nextSlide()
         }

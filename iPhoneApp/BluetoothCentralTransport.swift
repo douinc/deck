@@ -69,7 +69,7 @@ final class BluetoothCentralTransport: NSObject {
     private var pruneTimer: Timer?
 
     // Pointer deltas waiting for room in the transmit queue. Bluetooth can't
-    // carry 60 writes a second, so moves are summed until the link is ready.
+    // carry 100 writes a second, so moves are summed until the link is ready.
     private var pendingDX: Double = 0
     private var pendingDY: Double = 0
     private var pendingScrollDX: Double = 0

@@ -133,7 +133,7 @@ The timer arc is locked while the timer runs. Pause it, then slide along the arc
 
 ### I can't rearrange the buttons
 
-Arranging is also locked while the timer runs. Pause the timer, then touch and hold any button except the pointer and scroll buttons.
+Arranging is also locked while the timer runs. Pause the timer, then touch and hold any button except Next, Previous, the pointer and scroll, which act as soon as you touch them.
 
 ### The buttons are gone and the screen scrolls
 
@@ -141,7 +141,7 @@ Scrolling is locked. Double-tap anywhere, or hold still until the ring fills.
 
 ### A button is missing
 
-It was hidden in Arrange Buttons. Touch and hold a button until they wobble, then tap the missing one in the **Hidden** row, or tap **Reset**.
+It was hidden in Arrange Buttons. Touch and hold the Settings button until the buttons wobble, then tap the missing one in the **Hidden** row, or tap **Reset**.
 
 ### No buzzes
 

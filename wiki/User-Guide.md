@@ -109,7 +109,7 @@ The keyboard needs Deck 2.2 or later on the Mac. ⌃, ⌥, ⇧, forward delete, 
 
 ### Arranging buttons
 
-1. With the timer stopped, touch and hold any button except the pointer and scroll buttons for about a second. The buttons start to wobble.
+1. With the timer stopped, touch and hold any button except Next, Previous, the pointer and scroll for about a second. The buttons start to wobble.
 2. Drag each button to where your thumb wants it. Tap one to select it, then use the slider at the top to resize it, or **Make Main** to make it the large button.
 3. Tap the **−** on a button you don't use to hide it. Hidden buttons wait in the **Hidden** row at the top; tap one to bring it back. Settings can't be hidden.
 4. Tap **Done** or any empty space. **Reset** restores the default arcs, sizes and main button, and shows every button again.

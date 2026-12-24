@@ -93,7 +93,7 @@ sequenceDiagram
 
     iPhone->>Mac: next
     Mac->>App: Right arrow key
-    iPhone->>Mac: ptr:m:4.2,-1.0 (reliable, up to 60 Hz)
+    iPhone->>Mac: ptr:m:4.2,-1.0 (reliable, up to 100 Hz)
     Mac->>App: Mouse moved
 ```
 
@@ -247,6 +247,7 @@ graph TD
 
 - The main button is Pointer unless the user picks another. It takes Next's slot in the middle of the inner row, and Next takes the slot the main button left empty. In a layout with moved buttons, only the two that trade places move.
 - A layout saved before there was a main button (positions but no `arcMainButton`) keeps Next as the main button and starts with the keep-screen-on button hidden, so nothing lands on a button the user placed.
+- Next and Previous act on touch-down (`actsOnPress`), which saves the length of the tap. Like the held buttons, they can't start arrange mode.
 - In arrange mode a tap selects a button to resize or make main. Any button except Settings can be hidden (the minus badge) and put back from the Hidden row. Reset clears all four.
 
 Custom button positions are stored normalized (distance from the pivot in units, x across and y up), so a saved layout mirrors with the holding hand and scales to other screen sizes.
@@ -269,8 +270,8 @@ Every state change is pushed to `LiveActivityManager`, which updates the `DeckLi
 
 Aim (the default) turns the phone into an air mouse:
 
-- A press shorter than 0.18 s is a click. Motion is ignored until the press is clearly a hold, so a click never nudges the cursor.
-- Device motion is sampled at 60 Hz. Horizontal motion is rotation about the world's vertical axis (rotation rate projected onto gravity), so it works whether the phone is held flat or upright. Vertical motion is rotation about the horizontal axis perpendicular to the phone's long edge.
+- A press shorter than 0.18 s is a click. Motion is ignored until the press is clearly a hold, so a click never nudges the cursor. Turning the phone 2° (`aimSlop`) makes it a hold before the 0.18 s are up, and then it no longer clicks.
+- Device motion is sampled at 100 Hz. Horizontal motion is rotation about the world's vertical axis (rotation rate projected onto gravity), so it works whether the phone is held flat or upright. Vertical motion is rotation about the horizontal axis perpendicular to the phone's long edge.
 - Rates are smoothed, passed through a small deadzone to hide tremor, and scaled by `1800 × sensitivity` points per radian.
 - With Spotlight on, `spot:1` is re-sent twice a second as a heartbeat.
 
@@ -278,8 +279,8 @@ Either mode sends `ptr:snap:1` or `ptr:snap:0` when tracking begins, from the Sn
 
 Trackpad follows the thumb instead:
 
-- `PointerButton`'s drag gesture keeps reporting after the thumb leaves the button, and `dragChanged` turns each step of travel into a move.
-- The cursor waits for 5 points of travel, so a tap doesn't nudge it. A press that never travels and ends within 0.3 s is a click.
+- `PointerButton`'s drag gesture keeps reporting after the thumb leaves the button, and `dragChanged` turns each step of travel into a move. The app opts in to 120 Hz (`CADisableMinimumFrameDurationOnPhone`), because thumb positions arrive once per screen frame.
+- The cursor waits for 3 points of travel, so a tap doesn't nudge it. A press that never travels and ends within 0.3 s is a click.
 - Gain is `1.5 × sensitivity`, multiplied by up to 3.5 as thumb speed rises, so slow travel is precise and a quick swipe crosses the Mac's screen.
 - A resting thumb sends nothing, so a 0.5 s timer starts tracking for a still hold and carries the Spotlight heartbeat.
 

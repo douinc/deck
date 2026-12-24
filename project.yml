@@ -83,6 +83,7 @@ targets:
     info:
       path: iPhoneApp/Info.plist
       properties:
+        CADisableMinimumFrameDurationOnPhone: true  # Allows 120 Hz, for fresher thumb positions
         CFBundleName: Deck
         CFBundleShortVersionString: "2.3.3"
         UILaunchScreen: {}

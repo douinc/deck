@@ -234,7 +234,7 @@ final class PointerController: ObservableObject {
     var send: ((PointerMessage) -> Void)?
 
     func pressBegan()
-    func pressEnded()   // A press under 0.18 s sends .click (trackpad: a still press under 0.3 s)
+    func pressEnded()   // A press under 0.18 s that turned less than 2° sends .click (trackpad: a still press under 0.3 s)
     func dragChanged(translation: CGSize, time: Date)   // Trackpad mode: thumb travel since the press began
     func cancel()       // Stops without clicking
 }

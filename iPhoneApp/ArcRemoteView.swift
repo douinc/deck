@@ -139,6 +139,10 @@ enum ArcControl: String, CaseIterable, Identifiable {
     /// Held rather than tapped, so a long press on them can't mean "arrange"
     var isHeld: Bool { self == .pointer || self == .scroll }
 
+    /// Acts the moment it is touched, so a slide changes without waiting for
+    /// the finger to lift. A long press would change it too: no arranging here
+    var actsOnPress: Bool { self == .previous || self == .next }
+
     /// How the button appears in the list of hidden buttons
     var systemImage: String {
         switch self {
@@ -448,11 +452,13 @@ struct ArcRemoteView: View {
 
         switch control {
         case .previous:
-            ArcButton(systemImage: "chevron.left", label: "Previous", diameter: diameter, prominent: prominent) {
+            ArcButton(systemImage: "chevron.left", label: "Previous", diameter: diameter, prominent: prominent,
+                      actsOnPress: control.actsOnPress) {
                 connectionManager.previousSlide()
             }
         case .next:
-            ArcButton(systemImage: "chevron.right", label: "Next", diameter: diameter, prominent: prominent) {
+            ArcButton(systemImage: "chevron.right", label: "Next", diameter: diameter, prominent: prominent,
+                      actsOnPress: control.actsOnPress) {
                 if nextClicks { connectionManager.click() } else { connectionManager.nextSlide() }
             }
         case .pointer:
@@ -526,10 +532,10 @@ struct ArcRemoteView: View {
     }
 
     /// The pointer and scroll buttons are excluded because holding them is how
-    /// they work. Arranging is also locked while the timer runs, so a thumb
+    /// they work, and the slide buttons because they act on touch. Arranging is also locked while the timer runs, so a thumb
     /// resting on a button mid-talk can't put the remote into edit mode.
     private func canStartArranging(from control: ArcControl) -> Bool {
-        !isArranging && !control.isHeld && !timer.isRunning && !pointer.isActive && !scroll.isActive && !scroll.isLocked
+        !isArranging && !control.isHeld && !control.actsOnPress && !timer.isRunning && !pointer.isActive && !scroll.isActive && !scroll.isLocked
     }
 
     private func hide(_ control: ArcControl) {
@@ -770,36 +776,73 @@ struct ArcButton: View {
     let diameter: CGFloat
     var prominent = false
     var tint: Color = .white
+    /// Runs `action` on touch instead of when the finger lifts
+    var actsOnPress = false
     let action: () -> Void
 
+    // GestureState resets on cancellation too, so a press can't get stuck
+    @GestureState private var isPressed = false
+    @State private var hasActed = false
+
     var body: some View {
-        Button(action: action) {
-            Image(systemName: systemImage)
-                .font(.system(size: diameter * (prominent ? 0.38 : 0.34), weight: prominent ? .regular : .medium))
-                .foregroundStyle(prominent ? Color.black : tint)
-                .contentTransition(.symbolEffect(.replace))
-                .frame(width: diameter, height: diameter)
-                .background {
-                    if prominent {
-                        Circle().fill(.white.opacity(0.94))
-                    } else {
-                        Circle().fill(.ultraThinMaterial)
-                    }
+        if actsOnPress {
+            face
+                .modifier(ArcPressEffect(isPressed: isPressed))
+                .gesture(
+                    DragGesture(minimumDistance: 0)
+                        .updating($isPressed) { _, state, _ in state = true }
+                        .onChanged { _ in
+                            guard !hasActed else { return }
+                            hasActed = true
+                            action()
+                        }
+                        .onEnded { _ in hasActed = false }
+                )
+                .onChange(of: isPressed) { _, pressed in
+                    if !pressed { hasActed = false }
                 }
-                .overlay(Circle().strokeBorder(.white.opacity(prominent ? 0 : 0.14), lineWidth: 1))
-                .contentShape(Circle())
+                .accessibilityLabel(label)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityAction { action() }
+        } else {
+            Button(action: action) { face }
+                .buttonStyle(ArcPressStyle())
+                .accessibilityLabel(label)
         }
-        .buttonStyle(ArcPressStyle())
-        .accessibilityLabel(label)
+    }
+
+    private var face: some View {
+        Image(systemName: systemImage)
+            .font(.system(size: diameter * (prominent ? 0.38 : 0.34), weight: prominent ? .regular : .medium))
+            .foregroundStyle(prominent ? Color.black : tint)
+            .contentTransition(.symbolEffect(.replace))
+            .frame(width: diameter, height: diameter)
+            .background {
+                if prominent {
+                    Circle().fill(.white.opacity(0.94))
+                } else {
+                    Circle().fill(.ultraThinMaterial)
+                }
+            }
+            .overlay(Circle().strokeBorder(.white.opacity(prominent ? 0 : 0.14), lineWidth: 1))
+            .contentShape(Circle())
     }
 }
 
 struct ArcPressStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? 0.92 : 1.0)
-            .opacity(configuration.isPressed ? 0.75 : 1.0)
-            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+        configuration.label.modifier(ArcPressEffect(isPressed: configuration.isPressed))
+    }
+}
+
+struct ArcPressEffect: ViewModifier {
+    let isPressed: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .scaleEffect(isPressed ? 0.92 : 1.0)
+            .opacity(isPressed ? 0.75 : 1.0)
+            .animation(.easeOut(duration: 0.12), value: isPressed)
     }
 }
 

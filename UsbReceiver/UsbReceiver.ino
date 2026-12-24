@@ -77,7 +77,12 @@ static bool sendReport(uint8_t id, const void *report, uint8_t len) {
 }
 
 static void press(Stroke stroke, uint32_t holdMs) {
+  // Keys need a gap between them. Waiting for it here, not after the release,
+  // lets the cursor move meanwhile.
+  static uint32_t releasedAt = 0;
+  static uint32_t gapMs = 0;
   if (!stroke.key) return;
+  while (millis() - releasedAt < gapMs) delay(1);
   hid_keyboard_report_t report = {};
   // Modifiers go down first and up last, like fingers would.
   if (stroke.mods) {
@@ -94,7 +99,8 @@ static void press(Stroke stroke, uint32_t holdMs) {
   }
   report = hid_keyboard_report_t();
   sendReport(REPORT_KEYBOARD, &report, sizeof(report));
-  delay(holdMs);
+  releasedAt = millis();
+  gapMs = holdMs;
 }
 
 static const uint32_t kKeyHoldMs = 10;
@@ -190,8 +196,48 @@ struct Remote {
   volatile bool connected;
   volatile bool active;  // Has sent something, so it isn't just reading the name
   volatile uint32_t lastHeard;
+  volatile uint16_t interval;  // Connection interval, in 1.25 ms units
+  volatile uint32_t askedAt;   // When a faster interval was last requested
+  volatile uint8_t asks;
 };
 static Remote remotes[BLE_MAX_CONNECTION];
+
+// The phone decides the connection interval, and may turn a request down or
+// be busy setting up the link: ask again a few times until it is short enough.
+static const uint16_t kFastInterval = 12;  // 15 ms, the fastest iOS allows
+static const uint32_t kAskAgainMs = 5000;
+static const uint8_t kMaxAsks = 6;
+
+static void askForFastLink(uint16_t conn) {
+  const ble_gap_conn_params_t params = {kFastInterval, kFastInterval, BLE_GAP_CONN_SLAVE_LATENCY,
+                                        BLE_GAP_CONN_SUPERVISION_TIMEOUT_MS / 10};
+  remotes[conn].askedAt = millis();
+  remotes[conn].asks++;
+  sd_ble_gap_conn_param_update(conn, &params);
+}
+
+// Runs on the Bluetooth task.
+static void onBluetoothEvent(ble_evt_t *event) {
+  const ble_gap_evt_t &gap = event->evt.gap_evt;
+  const ble_gap_conn_params_t *params = nullptr;
+  if (event->header.evt_id == BLE_GAP_EVT_CONNECTED) params = &gap.params.connected.conn_params;
+  if (event->header.evt_id == BLE_GAP_EVT_CONN_PARAM_UPDATE) params = &gap.params.conn_param_update.conn_params;
+  if (params && gap.conn_handle < BLE_MAX_CONNECTION) remotes[gap.conn_handle].interval = params->max_conn_interval;
+}
+
+// Advertising shares the radio with the connections. While a phone is
+// connected, advertise rarely, so it seldom gets in the way of a command.
+static void advertise() {
+  const uint8_t connected = Bluefruit.connected();
+  Bluefruit.Advertising.stop();
+  if (connected >= kMaxRemotes) return;
+  if (connected) {
+    Bluefruit.Advertising.setInterval(668, 668);  // 417.5 ms
+  } else {
+    Bluefruit.Advertising.setInterval(32, 160);  // 20 ms, then 100 ms: USB powered, so stay easy to find
+  }
+  Bluefruit.Advertising.start(0);
+}
 
 // Runs on the Bluetooth task: answers keepalives at once, even while a long
 // text is being typed, and leaves the rest to loop().
@@ -216,18 +262,21 @@ static void onConnect(uint16_t conn) {
   remotes[conn].lastHeard = millis();
   remotes[conn].active = false;
   remotes[conn].connected = true;
-  Bluefruit.Connection(conn)->requestConnectionParameter(12);  // 15 ms, the fastest iOS allows
-  // Advertising stops on each connection; stay visible while there's room.
-  if (Bluefruit.connected() < kMaxRemotes) Bluefruit.Advertising.start(0);
+  remotes[conn].asks = 0;
+  askForFastLink(conn);
+  advertise();  // It stops on each connection; stay visible while there's room
 }
 
 static void onDisconnect(uint16_t conn, uint8_t) {
   if (conn < BLE_MAX_CONNECTION) remotes[conn].connected = remotes[conn].active = false;
+  advertise();
 }
 
 static void startBluetooth() {
   Bluefruit.autoConnLed(false);
-  Bluefruit.configPrphBandwidth(BANDWIDTH_MAX);
+  // Full-size packets, but only 5 ms of radio time reserved per connection
+  // event (4 x 1.25 ms), which fits two phones and advertising in 15 ms.
+  Bluefruit.configPrphConn(kMaxMessage + 3, 4, 3, BLE_GATTC_WRITE_CMD_TX_QUEUE_SIZE_DEFAULT);
   if (!Bluefruit.begin(kMaxRemotes)) {
     // Out of SoftDevice memory: a build problem. Fast red blink.
     for (bool on = true;; on = !on) {
@@ -237,6 +286,7 @@ static void startBluetooth() {
   }
   Bluefruit.setName("Deck");
   Bluefruit.setTxPower(4);
+  Bluefruit.setEventCallback(onBluetoothEvent);
   Bluefruit.Periph.setConnectCallback(onConnect);
   Bluefruit.Periph.setDisconnectCallback(onDisconnect);
 
@@ -263,10 +313,9 @@ static void startBluetooth() {
   Bluefruit.Advertising.addFlags(BLE_GAP_ADV_FLAGS_LE_ONLY_GENERAL_DISC_MODE);
   Bluefruit.Advertising.addService(service);
   Bluefruit.Advertising.addName();
-  Bluefruit.Advertising.restartOnDisconnect(true);
-  Bluefruit.Advertising.setInterval(32, 160);  // 20 ms, then 100 ms: USB powered, so stay easy to find
+  Bluefruit.Advertising.restartOnDisconnect(false);  // onDisconnect does
   Bluefruit.Advertising.setFastTimeout(30);
-  Bluefruit.Advertising.start(0);
+  advertise();
 }
 
 // MARK: - Main
@@ -292,6 +341,18 @@ static void dropSilentRemotes() {
   }
 }
 
+static void keepLinksFast() {
+  for (uint16_t conn = 0; conn < BLE_MAX_CONNECTION; conn++) {
+    Remote &r = remotes[conn];
+    if (!r.connected) continue;
+    if (r.interval <= kFastInterval) {
+      r.asks = 0;
+    } else if (r.asks < kMaxAsks && static_cast<int32_t>(millis() - r.askedAt) > static_cast<int32_t>(kAskAgainMs)) {
+      askForFastLink(conn);
+    }
+  }
+}
+
 // Status for `just monitor-usb`. Never prints what is typed.
 static void logStatus() {
   static uint32_t last = 0;
@@ -300,6 +361,13 @@ static void logStatus() {
   if (!Serial) return;
   Serial.printf("host=%s bluetooth=%u queued=%u\n", host() == Host::Apple ? "apple" : "pc",
                 static_cast<unsigned>(Bluefruit.connected()), static_cast<unsigned>(uxQueueMessagesWaiting(packets)));
+  for (uint16_t conn = 0; conn < BLE_MAX_CONNECTION; conn++) {
+    const Remote &r = remotes[conn];
+    if (!r.connected) continue;
+    const unsigned hundredths = r.interval * 125u;
+    Serial.printf("  phone %u: interval=%u.%02u ms, asks=%u\n", static_cast<unsigned>(conn), hundredths / 100,
+                  hundredths % 100, static_cast<unsigned>(r.asks));
+  }
 }
 
 void setup() {
@@ -328,7 +396,13 @@ void setup() {
 
 void loop() {
   Packet packet;
-  if (xQueueReceive(packets, &packet, pdMS_TO_TICKS(20)) == pdTRUE) act(parse(packet.data, packet.len));
+  if (xQueueReceive(packets, &packet, pdMS_TO_TICKS(20)) == pdTRUE) {
+    Message message = parse(packet.data, packet.len);
+    static Packet next;
+    while (xQueuePeek(packets, &next, 0) == pdTRUE && mergeMotion(message, parse(next.data, next.len)))
+      xQueueReceive(packets, &next, 0);
+    act(message);
+  }
 
   // Moved to another computer without losing power (a KVM switch): look again.
   static bool wasMounted = false;
@@ -337,6 +411,7 @@ void loop() {
   wasMounted = mounted;
 
   dropSilentRemotes();
+  keepLinksFast();
   updateLeds();
   logStatus();
 }

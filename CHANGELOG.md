@@ -12,6 +12,10 @@
 - Modifier keys, arrow keys and the rest of the keyboard bar tap back more firmly. Shortcuts, the timer buttons, Settings and opening or closing the keyboard now tap back too.
 - On the Mac, shortcuts sent from the phone's keyboard now work for the app switcher (⌘⇥), Mission Control (⌃ with arrows) and characters typed with Shift, such as ⌘?.
 - The connection screen shows a different icon for Mac, Windows and Deck USB receivers.
+- Next and Previous change the slide as soon as you touch them, not when you lift your finger. To arrange buttons, touch and hold one of the others.
+- In Aim mode the cursor starts moving as soon as you turn the phone, and follows it more closely.
+- In Trackpad mode the cursor starts after a shorter slide of the thumb.
+- Deck USB keeps a faster, steadier Bluetooth connection to the phone.
 - The glowing edge shown while scrolling is locked follows the shape of the phone's screen.
 
 ## v2.3.3

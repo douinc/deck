@@ -62,6 +62,10 @@ class PointerController(context: Context, private val prefs: Prefs, private val 
     private var lastDragTime = -1L
     private var smoothedYaw = 0.0
     private var smoothedPitch = 0.0
+    private var turnedYaw = 0.0     // Since the press began
+    private var turnedPitch = 0.0
+    private var pendingDx = 0.0     // Travel too small to send yet
+    private var pendingDy = 0.0
     private var lastGyroTimestamp = 0L
 
     // Unit vector pointing down, device frame (iOS CMDeviceMotion.gravity convention)
@@ -78,6 +82,10 @@ class PointerController(context: Context, private val prefs: Prefs, private val 
         tracking = false
         smoothedYaw = 0.0
         smoothedPitch = 0.0
+        turnedYaw = 0.0
+        turnedPitch = 0.0
+        pendingDx = 0.0
+        pendingDy = 0.0
         sensitivity = prefs.pointerSensitivity.takeIf { it > 0 } ?: 1.0
         gain = BASE_GAIN * sensitivity
         spotlight = prefs.pointerSpotlight
@@ -99,7 +107,7 @@ class PointerController(context: Context, private val prefs: Prefs, private val 
         isActive = false
         val held = SystemClock.uptimeMillis() - pressStart
         val isTap = when (mode) {
-            PointerMode.AIM -> held < TAP_THRESHOLD
+            PointerMode.AIM -> !tracking && held < TAP_THRESHOLD
             PointerMode.TRACKPAD -> !tracking && held < TRACKPAD_TAP_THRESHOLD
         }
         stopTracking()
@@ -224,19 +232,6 @@ class PointerController(context: Context, private val prefs: Prefs, private val 
 
     private fun handleRotation(wx: Double, wy: Double, wz: Double, dt: Double) {
         if (!isActive) return
-        // Ignore motion until the press is clearly a hold, so a tap-to-click
-        // doesn't nudge the cursor off its target.
-        val now = SystemClock.uptimeMillis()
-        if (now - pressStart < TAP_THRESHOLD) return
-        if (!tracking) beginTracking()
-
-        // Heartbeat twice a second: the receiver lifts the spotlight on its own
-        // if these stop, so a dropped connection can't leave the screen dimmed.
-        if (spotlight && now - lastSpotlightPing >= 500) {
-            lastSpotlightPing = now
-            send?.invoke(PointerMessage.Spotlight(true))
-        }
-
         // Horizontal: rotation about the world's vertical axis, so it works
         // whether the phone is held flat like a remote or upright.
         val yawRate = wx * gx + wy * gy + wz * gz
@@ -250,26 +245,47 @@ class PointerController(context: Context, private val prefs: Prefs, private val 
         smoothedYaw = smoothedYaw * SMOOTHING + yawRate * (1 - SMOOTHING)
         smoothedPitch = smoothedPitch * SMOOTHING + pitchRate * (1 - SMOOTHING)
 
+        val now = SystemClock.uptimeMillis()
+        if (!tracking) {
+            // Ignore motion until the press is clearly a hold, so a tap-to-click
+            // doesn't nudge the cursor off its target. A real turn says so
+            // before the time is up; the cursor starts from there.
+            turnedYaw += yawRate * dt
+            turnedPitch += pitchRate * dt
+            if (hypot(turnedYaw, turnedPitch) < AIM_SLOP && now - pressStart < TAP_THRESHOLD) return
+            beginTracking()
+        }
+
+        // Heartbeat twice a second: the receiver lifts the spotlight on its own
+        // if these stop, so a dropped connection can't leave the screen dimmed.
+        if (spotlight && now - lastSpotlightPing >= 500) {
+            lastSpotlightPing = now
+            send?.invoke(PointerMessage.Spotlight(true))
+        }
+
         val yaw = if (abs(smoothedYaw) > DEADZONE) smoothedYaw else 0.0
         val pitch = if (abs(smoothedPitch) > DEADZONE) smoothedPitch else 0.0
 
         // Turning right moves the cursor right; tilting up moves it up.
-        val dx = yaw * dt * gain
-        val dy = -pitch * dt * gain
-        if (abs(dx) < 0.1 && abs(dy) < 0.1) return
-        send?.invoke(PointerMessage.Move(dx, dy))
+        pendingDx += yaw * dt * gain
+        pendingDy -= pitch * dt * gain
+        if (abs(pendingDx) < 0.1 && abs(pendingDy) < 0.1) return
+        send?.invoke(PointerMessage.Move(pendingDx, pendingDy))
+        pendingDx = 0.0
+        pendingDy = 0.0
     }
 
     private companion object {
-        const val UPDATE_INTERVAL = 1.0 / 60.0
-        const val SAMPLING_US = 16_667
+        const val UPDATE_INTERVAL = 1.0 / 100.0
+        const val SAMPLING_US = 10_000
         const val TAP_THRESHOLD = 180L           // Shorter presses are clicks (ms)
+        const val AIM_SLOP = 0.035               // Radians (2°) of turning that make a press a hold sooner
         const val BASE_GAIN = 1800.0             // Points of cursor travel per radian
         const val DEADZONE = 0.015               // rad/s, hides hand tremor
         const val SMOOTHING = 0.5                // 0 = raw, 1 = frozen
 
         const val TRACKPAD_TAP_THRESHOLD = 300L  // A still press this short is a click (ms)
-        const val TRACKPAD_SLOP = 5f             // dp of travel before the cursor follows
+        const val TRACKPAD_SLOP = 3f             // dp of travel before the cursor follows
         const val TRACKPAD_GAIN = 1.5            // Cursor points per dp of slow thumb travel
         const val TRACKPAD_BOOST_SPEED = 500.0   // Thumb speed (dp/s) that doubles the gain
         const val TRACKPAD_MAX_BOOST = 2.5       // A fast swipe crosses the receiver's screen

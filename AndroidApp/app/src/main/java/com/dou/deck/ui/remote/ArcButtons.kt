@@ -70,7 +70,8 @@ private const val ARRANGE_HOLD_MS = 800L
 
 /**
  * A round button on the arcs. Tap for its action; a long press (where
- * allowed) starts arranging instead. A port of `ArcButton`.
+ * allowed) starts arranging instead. With `actsOnPress` the action runs on
+ * touch, without waiting for the finger to lift. A port of `ArcButton`.
  */
 @Composable
 fun ArcButton(
@@ -81,6 +82,7 @@ fun ArcButton(
     prominent: Boolean = false,
     tint: Color = Color.White,
     enabled: Boolean = true,
+    actsOnPress: Boolean = false,
     canArrange: () -> Boolean = { false },
     onArrange: () -> Unit = {},
     onClick: () -> Unit
@@ -113,6 +115,11 @@ fun ArcButton(
                         awaitFirstDown(requireUnconsumed = false)
                         pressed = true
                         try {
+                            if (actsOnPress) {
+                                click()
+                                waitForUpOrCancellation()?.consume()
+                                return@awaitEachGesture
+                            }
                             var finished = false
                             val up = withTimeoutOrNull(ARRANGE_HOLD_MS) { waitForUpOrCancellation().also { finished = true } }
                             when {
