@@ -26,8 +26,8 @@
     <string name="bluetooth_is_off">Bluetoothがオフです</string>
     <string name="location_is_off">位置情報がオフです</string>
     <string name="bluetooth_le_isnt_available">Bluetooth LEを利用できません</string>
-    <string name="looking_for_your_computer">パソコンを探しています…</string>
-    <string name="tap_your_computer_to_connect">接続するパソコンをタップ</string>
+    <string name="looking_for_devices">デバイスを探しています…</string>
+    <string name="tap_a_device_to_connect">接続するデバイスをタップ</string>
     <string name="connecting_to">%1$sに接続中…</string>
     <string name="couldnt_connect">接続できませんでした</string>
     <string name="deck_needs_the_nearby_devices_permission">Bluetoothでパソコンを見つけるため、Deckには「付近のデバイス」の権限が必要です。</string>
@@ -35,8 +35,8 @@
     <string name="on_this_version_of_android_bluetooth">このバージョンのAndroidでは、位置情報がオンのときだけBluetoothスキャンを使えます。</string>
     <string name="this_phone_doesnt_support_bluetooth_low">このスマートフォンは、Deckに必要なBluetooth Low Energyに対応していません。</string>
     <string name="this_is_taking_longer_than_usual">いつもより時間がかかっています。次の点を確認してください:</string>
-    <string name="make_sure_deck_is_open_on">パソコンでDeckが開いていて、両方のBluetoothがオンになっていることを確認してください。</string>
-    <string name="we_found_your_computer_choose_it">パソコンが見つかりました。下から選んでください。</string>
+    <string name="open_deck_or_plug_in_receiver">パソコンでDeckを開くか、Deck USBレシーバーを差し込んでください。</string>
+    <string name="we_found_these_devices_nearby">近くにあるデバイスです。</string>
     <string name="this_usually_takes_a_few_seconds">通常は数秒で終わります。</string>
     <string name="deck_is_open_on_your_computer">パソコンでDeckが開いている</string>
     <string name="look_for_the_deck_icon_in">Macのメニューバー、またはWindowsの通知領域にDeckのアイコンがあるか確認してください。ない場合は、Deckを開きます。</string>
@@ -118,9 +118,10 @@
     <string name="next_button">「次へ」ボタン</string>
     <string name="next_button_footer">右矢印キーの代わりに、パソコンのカーソル位置で左クリックします。クリックで進むスライドやアプリで使います。</string>
     <string name="next_button_left_clicks">「次へ」ボタンで左クリック</string>
-    <string name="pointer_footer_aim">ポインターボタンを押したままiPhoneを向けるとカーソルが動きます。タップするとクリックします。</string>
+    <string name="pointer_footer_aim">ポインターボタンを押したままスマートフォンを向けるとカーソルが動きます。タップするとクリックします。</string>
     <string name="pointer_footer_trackpad">ポインターボタンを押したまま画面上で親指をスライドすると、トラックパッドのようにカーソルが動きます。タップするとクリックします。</string>
     <string name="spotlight_dims_the_computers_screen_around">「スポットライト」は、押している間、パソコンの画面のカーソルの周囲以外を暗くします。「ボタンにスナップ」は、近くのボタンやリンクにカーソルを引き寄せます。そのまま動かし続けると離れます。スナップを強くすると、より遠くから引き寄せ、より長く留まります。</string>
+    <string name="usb_receiver_limits">Deck USBレシーバーでは、「スポットライト」、「ボタンにスナップ」、スナップ時の触覚フィードバックは使えません。</string>
     <string name="this_phone_has_no_gyroscope_so">このスマートフォンにはジャイロスコープがないため、「モーション」ではカーソルを動かせません。「トラックパッド」を使ってください。</string>
     <string name="spotlight">スポットライト</string>
     <string name="snap_to_buttons">ボタンにスナップ</string>

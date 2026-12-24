@@ -27,8 +27,8 @@
     <string name="bluetooth_is_off">Bluetooth is off</string>
     <string name="location_is_off">Location is off</string>
     <string name="bluetooth_le_isnt_available">Bluetooth LE isn\'t available</string>
-    <string name="looking_for_your_computer">Looking for your computer…</string>
-    <string name="tap_your_computer_to_connect">Tap your computer to connect</string>
+    <string name="looking_for_devices">Looking for devices…</string>
+    <string name="tap_a_device_to_connect">Tap a device to connect</string>
     <string name="connecting_to">Connecting to %1$s…</string>
     <string name="couldnt_connect">Couldn\'t connect</string>
     <string name="deck_needs_the_nearby_devices_permission">Deck needs the Nearby devices permission to find your computer over Bluetooth.</string>
@@ -36,8 +36,8 @@
     <string name="on_this_version_of_android_bluetooth">On this version of Android, Bluetooth scanning only works while Location is on.</string>
     <string name="this_phone_doesnt_support_bluetooth_low">This phone doesn\'t support Bluetooth Low Energy, which Deck needs.</string>
     <string name="this_is_taking_longer_than_usual">This is taking longer than usual. Check these things:</string>
-    <string name="make_sure_deck_is_open_on">Make sure Deck is open on your computer and Bluetooth is on for both.</string>
-    <string name="we_found_your_computer_choose_it">We found your computer. Choose it below.</string>
+    <string name="open_deck_or_plug_in_receiver">Open Deck on your computer, or plug in a Deck USB receiver.</string>
+    <string name="we_found_these_devices_nearby">We found these devices nearby.</string>
     <string name="this_usually_takes_a_few_seconds">This usually takes a few seconds.</string>
     <string name="deck_is_open_on_your_computer">Deck is open on your computer</string>
     <string name="look_for_the_deck_icon_in">Look for the Deck icon in the Mac menu bar or the Windows system tray. If it\'s not there, open Deck.</string>
@@ -122,6 +122,7 @@
     <string name="pointer_footer_aim">Hold the pointer button and aim the phone to move the cursor. Tap it to click.</string>
     <string name="pointer_footer_trackpad">Hold the pointer button and slide your thumb across the screen to move the cursor, like a trackpad. Tap it to click.</string>
     <string name="spotlight_dims_the_computers_screen_around">Spotlight dims the computer\'s screen around the cursor while you hold. Snap to Buttons pulls the cursor onto nearby buttons and links; keep moving to pull away. A stronger snap reaches farther and holds longer.</string>
+    <string name="usb_receiver_limits">With a Deck USB receiver, Spotlight, Snap to Buttons and the snap haptic don’t work.</string>
     <string name="this_phone_has_no_gyroscope_so">This phone has no gyroscope, so Aim can\'t move the cursor: use Trackpad.</string>
     <string name="spotlight">Spotlight</string>
     <string name="snap_to_buttons">Snap to Buttons</string>

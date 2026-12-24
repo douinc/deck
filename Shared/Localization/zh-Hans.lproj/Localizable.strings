@@ -1,6 +1,6 @@
 /* Keys are the English texts in the Swift sources. See Localization in wiki/Contributing.md. */
 
-"**Hold** the big white button and aim your iPhone to move the Mac's cursor. Tap it to click." = "**按住**白色大按钮并用 iPhone 瞄准，即可移动 Mac 的光标。轻点它即可点按。";
+"**Hold** the big white button and aim your iPhone to move the cursor. Tap it to click." = "**按住**白色大按钮并用 iPhone 瞄准，即可移动光标。轻点它即可点按。";
 "**Hold** the scroll button and slide to scroll. **Double-tap** it to scroll with the whole screen." = "**按住**滚动按钮并滑动来滚动。**轻点两下**后可用整个屏幕滚动。";
 "**Touch and hold** any other button to move, resize or hide buttons, or to pick a different main button." = "**长按**其他任意按钮，可移动、调整大小或隐藏按钮，也可更换主按钮。";
 "-%@ remaining" = "剩余 %@";
@@ -63,7 +63,7 @@
 "Crown clockwise = previous slide, counterclockwise = next slide." = "表冠顺时针 = 上一张，逆时针 = 下一张。";
 "Customize Buttons" = "自定义按钮";
 "Deck can change slides" = "Deck 可以翻页了";
-"Deck can't look for your Mac" = "Deck 无法查找你的 Mac";
+"Deck can't look for devices" = "Deck 无法查找设备";
 "Deck Is on My Mac" = "Mac 上已有 Deck";
 "Deck is open on your Mac" = "Mac 上已打开 Deck";
 "Deck needs a small free helper app on the Mac you present from. It sits quietly at the top of your Mac's screen." = "你需要在演示用的 Mac 上安装一个免费的 Deck 小助手 App。它会安静地待在 Mac 屏幕顶部。";
@@ -115,7 +115,7 @@
 "Hide %@" = "隐藏%@";
 "Hold and point the phone to move the cursor. Tap to click." = "按住并用手机指向屏幕来移动光标，轻点即可点按。";
 "Hold and slide across the screen to move the cursor. Tap to click." = "按住并在屏幕上滑动来移动光标，轻点即可点按。";
-"Hold and slide to scroll what is under the Mac's cursor. Double-tap to lock scrolling." = "按住并滑动，可滚动 Mac 光标下的内容。轻点两下可锁定滚动。";
+"Hold and slide to scroll what is under the cursor. Double-tap to lock scrolling." = "按住并滑动，可滚动光标下的内容。轻点两下可锁定滚动。";
 "Hold and slide towards an arrow." = "按住并向箭头方向滑动。";
 "Hold the pointer button and aim the phone to move the cursor. Tap it to click." = "按住指针按钮并用手机瞄准来移动光标，轻点它即可点按。";
 "Hold the pointer button and slide your thumb across the screen to move the cursor, like a trackpad. Tap it to click." = "按住指针按钮并在屏幕上滑动拇指，像触控板一样移动光标，轻点它即可点按。";
@@ -145,15 +145,15 @@
 "Look at your Mac" = "看看你的 Mac";
 "Look for the Deck icon at the top-right of your Mac's screen. If it's not there, open Deck from Applications." = "在 Mac 屏幕右上角找到 Deck 图标。如果没有，请从“应用程序”中打开 Deck。";
 "Look for this at the top of your screen" = "在屏幕顶部找到这个图标";
-"Looking for your Mac…" = "正在查找你的 Mac…";
+"Looking for devices…" = "正在查找设备…";
 "Main button" = "主按钮";
 "Main Button" = "主按钮";
 "Make Main" = "设为主按钮";
-"Make sure Deck is open on your Mac and both are on the same Wi-Fi." = "确保 Mac 上已打开 Deck，且两台设备连接同一个 Wi-Fi。";
+"Open Deck on your computer, or plug in a Deck USB receiver." = "在电脑上打开 Deck，或插入 Deck USB 接收器。";
 "Medium" = "中";
 "Message" = "消息";
 "Message box" = "消息框";
-"Message your Mac" = "发消息到 Mac";
+"Message your computer" = "发消息到电脑";
 "More Keys" = "更多按键";
 "Next" = "下一张";
 "Next Button" = "“下一张”按钮";
@@ -224,8 +224,8 @@
 "See how to change slides from your watch again." = "再看一遍如何用手表翻页。";
 "Send Mac Download Link" = "发送 Mac 版下载链接";
 "Send the Download Link to My Mac" = "将下载链接发送到我的 Mac";
-"Send to Mac" = "发送到 Mac";
-"Sends a left click at the Mac's cursor instead of the right arrow key. Use it for slides or apps that advance on click." = "在 Mac 光标处发送左键点按，而不是右箭头键。适用于点按才能前进的幻灯片或 App。";
+"Send to computer" = "发送到电脑";
+"Sends a left click at the computer's cursor instead of the right arrow key. Use it for slides or apps that advance on click." = "在电脑光标处发送左键点按，而不是右箭头键。适用于点按才能前进的幻灯片或 App。";
 "Sends the next key as a Command shortcut." = "将下一个按键作为 Command 快捷键发送。";
 "Set total duration for progress tracking and overtime alerts" = "设定总时长，用于跟踪进度和超时提醒";
 "Setting up" = "开始设置";
@@ -258,7 +258,7 @@
 "Tap to connect over Bluetooth" = "轻点以通过蓝牙连接";
 "Tap your finger and thumb together twice for the next slide (Series 9 or newer)." = "拇指和食指互点两下，切换到下一张（Series 9 或更新机型）。";
 "Tap your index finger and thumb together twice. Works with your wrist raised (Series 9 or newer)." = "食指和拇指互点两下。抬起手腕时有效（Series 9 或更新机型）。";
-"Tap your Mac to connect" = "轻点你的 Mac 进行连接";
+"Tap a device to connect" = "轻点要连接的设备";
 "Tap your Mac's name to connect" = "轻点你的 Mac 名称进行连接";
 "Technical details to share if you contact support." = "联系支持时可提供的技术信息。";
 "Terms of Use (EULA)" = "使用条款 (EULA)";
@@ -283,7 +283,7 @@
 "Turn on the **Local Network** switch." = "打开**本地网络**开关。";
 "Turn the Crown" = "转动表冠";
 "Type or dictate" = "输入或听写";
-"Typing on Mac" = "正在 Mac 上输入";
+"Typing on computer" = "正在电脑上输入";
 "Unlock scrolling" = "解锁滚动";
 "Up" = "上";
 "Update Available (v%@)" = "有可用更新 (v%@)";
@@ -293,16 +293,17 @@
 "View on GitHub" = "在 GitHub 上查看";
 "Wait 3 seconds between flicks so you don’t skip slides by accident." = "两次甩腕之间间隔 3 秒，避免不小心跳页。";
 "Waiting for your iPhone…" = "正在等待你的 iPhone…";
-"We found your Mac. Choose it below." = "已找到你的 Mac，请在下方选择。";
+"We found these devices nearby." = "已找到附近的这些设备。";
 "We'll guide you through each step" = "我们会一步步引导你";
 "Welcome" = "欢迎";
 "Welcome to Deck" = "欢迎使用 Deck";
 "When you present:" = "演示时：";
 "When you see this, tap **Allow**." = "看到此提示时，轻点**允许**。";
 "Wireless slide control" = "无线翻页";
+"With a Deck USB receiver, Spotlight, Snap to Buttons and the snap haptic don’t work." = "使用 Deck USB 接收器时，“聚光灯”、“吸附到按钮”和吸附触感反馈不可用。";
 "Works with your slides" = "兼容你常用的演示软件";
 "Wrist Flick" = "甩腕";
-"Write on the phone first, then send it to the Mac in one go." = "先在手机上写好，再一次性发送到 Mac。";
+"Write on the phone first, then send it to the computer in one go." = "先在手机上写好，再一次性发送到电脑。";
 "You're all set!" = "全部设置好了！";
 "You're connected!" = "已连接！";
 "You're ready!" = "准备就绪！";

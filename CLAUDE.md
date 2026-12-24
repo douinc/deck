@@ -3,13 +3,14 @@
 ## Project Overview
 
 Deck has two phone remotes, two desktop receivers and an Apple Watch companion.
-- Mac App (`Deck` v2.3.3): Menu bar app that receives commands and sends keystrokes to presentation software
-- iPhone App (`Deck` v2.3.3): Arc remote with slide, pointer, scroll, keyboard and timer controls
-- Apple Watch App (`DeckWatch` v2.3.3): Companion watch app with tap, double tap, wrist flick and Digital Crown controls
+- Mac App (`Deck` v2.4.0): Menu bar app that receives commands and sends keystrokes to presentation software
+- iPhone App (`Deck` v2.4.0): Arc remote with slide, pointer, scroll, keyboard and timer controls
+- Apple Watch App (`DeckWatch` v2.4.0): Companion watch app with tap, double tap, wrist flick and Digital Crown controls
 - Android App (`Deck`, `AndroidApp/`): Remote control, Kotlin + Jetpack Compose, Bluetooth LE only
 - Windows App (`Deck.exe`, `WindowsApp/`): Tray app receiver, Rust (`windows` crate), Bluetooth LE only
+- USB Receiver (`UsbReceiver/`): Seeed XIAO nRF52840 firmware (Arduino, C++), a Bluetooth LE receiver that acts as a USB keyboard and mouse, with an open-source printed case in `UsbReceiver/case/` (`just case-usb` rebuilds it, and the landing page's 3D model `public/web/deck-case.json`, from `build.py`; never edit the STLs, 3MF or JSON by hand). See `wiki/USB-Receiver.md`
 
-Any remote (iPhone, Android) works with any receiver (Mac, Windows): they share one wire protocol, specified in `wiki/Protocol.md`. Change the protocol there and in `Shared/RemoteCommand.swift` together, and keep the Kotlin (`AndroidApp/app/src/main/java/com/dou/deck/protocol/`) and Rust (`WindowsApp/src/protocol.rs`, `keymap.rs`) ports in step.
+Any remote (iPhone, Android) works with any receiver (Mac, Windows): they share one wire protocol, specified in `wiki/Protocol.md`. Change the protocol there and in `Shared/RemoteCommand.swift` together, and keep the Kotlin (`AndroidApp/app/src/main/java/com/dou/deck/protocol/`), Rust (`WindowsApp/src/protocol.rs`, `keymap.rs`) and C++ (`UsbReceiver/protocol.h`, `keymap.h`) ports in step.
 
 ## Apple tech stack
 
@@ -33,6 +34,7 @@ deck/
 ├── WatchApp/            # Apple Watch companion app
 ├── AndroidApp/          # Android remote (Gradle, Kotlin, Compose)
 ├── WindowsApp/          # Windows receiver (Cargo, Rust)
+├── UsbReceiver/         # USB dongle receiver firmware (XIAO nRF52840)
 ├── LiveActivityWidget/  # iPhone timer Live Activity
 ├── marketing/remote-keyboard/ # Current store panels and films
 ├── Shared/              # Shared code (RemoteCommand.swift)
@@ -80,7 +82,7 @@ The notarized DMG is created at `./build/Deck-{version}.dmg`.
 Create GitHub release and update Homebrew tap:
 ```bash
 # Create the release (the asset MUST be named Deck-{version}.dmg to match the cask URL)
-gh release create v2.3.3 ./build/Deck-2.3.3.dmg --title 'Deck v2.3.3' --notes 'Release notes'
+gh release create v2.4.0 ./build/Deck-2.4.0.dmg --title 'Deck v2.4.0' --notes 'Release notes'
 
 # Refresh the deck cask in the shared douinc tap (auto-calculates SHA256)
 just update-tap

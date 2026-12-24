@@ -12,6 +12,7 @@
 - [[API-Reference]]
 - [[Protocol]]
 - [[Building]]
+- [[USB-Receiver]]
 - [[Contributing]]
 
 ### Roadmap

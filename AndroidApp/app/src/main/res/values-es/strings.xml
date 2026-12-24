@@ -26,8 +26,8 @@
     <string name="bluetooth_is_off">El Bluetooth está desactivado</string>
     <string name="location_is_off">La ubicación está desactivada</string>
     <string name="bluetooth_le_isnt_available">Bluetooth LE no está disponible</string>
-    <string name="looking_for_your_computer">Buscando tu equipo…</string>
-    <string name="tap_your_computer_to_connect">Toca tu equipo para conectarte</string>
+    <string name="looking_for_devices">Buscando dispositivos…</string>
+    <string name="tap_a_device_to_connect">Toca un dispositivo para conectarte</string>
     <string name="connecting_to">Conectando a %1$s…</string>
     <string name="couldnt_connect">No se pudo conectar</string>
     <string name="deck_needs_the_nearby_devices_permission">Deck necesita el permiso Dispositivos cercanos para encontrar tu equipo por Bluetooth.</string>
@@ -35,8 +35,8 @@
     <string name="on_this_version_of_android_bluetooth">En esta versión de Android, la búsqueda por Bluetooth solo funciona con la ubicación activada.</string>
     <string name="this_phone_doesnt_support_bluetooth_low">Este teléfono no es compatible con Bluetooth Low Energy, que Deck necesita.</string>
     <string name="this_is_taking_longer_than_usual">Está tardando más de lo normal. Comprueba esto:</string>
-    <string name="make_sure_deck_is_open_on">Asegúrate de que Deck esté abierto en tu equipo y de que el Bluetooth esté activado en ambos.</string>
-    <string name="we_found_your_computer_choose_it">Encontramos tu equipo. Elígelo abajo.</string>
+    <string name="open_deck_or_plug_in_receiver">Abre Deck en tu equipo o conecta un receptor USB de Deck.</string>
+    <string name="we_found_these_devices_nearby">Encontramos estos dispositivos cerca.</string>
     <string name="this_usually_takes_a_few_seconds">Suele tardar unos segundos.</string>
     <string name="deck_is_open_on_your_computer">Deck está abierto en tu equipo</string>
     <string name="look_for_the_deck_icon_in">Busca el icono de Deck en la barra de menús de Mac o en la bandeja del sistema de Windows. Si no está, abre Deck.</string>
@@ -121,6 +121,7 @@
     <string name="pointer_footer_aim">Mantén presionado el botón del puntero y apunta con el teléfono para mover el cursor. Tócalo para hacer clic.</string>
     <string name="pointer_footer_trackpad">Mantén presionado el botón del puntero y desliza el pulgar por la pantalla para mover el cursor, como en un trackpad. Tócalo para hacer clic.</string>
     <string name="spotlight_dims_the_computers_screen_around">Foco oscurece la pantalla del equipo alrededor del cursor mientras mantienes presionado. Atraer a botones lleva el cursor a los botones y enlaces cercanos; sigue moviendo para soltarlo. Con más fuerza, atrae desde más lejos y retiene más tiempo.</string>
+    <string name="usb_receiver_limits">Con un receptor USB de Deck, Foco, Atraer a botones y la vibración al atraer no funcionan.</string>
     <string name="this_phone_has_no_gyroscope_so">Este teléfono no tiene giroscopio, así que Apuntar no puede mover el cursor: usa Trackpad.</string>
     <string name="spotlight">Foco</string>
     <string name="snap_to_buttons">Atraer a botones</string>

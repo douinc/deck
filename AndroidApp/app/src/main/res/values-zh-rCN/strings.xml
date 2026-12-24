@@ -26,8 +26,8 @@
     <string name="bluetooth_is_off">蓝牙已关闭</string>
     <string name="location_is_off">位置信息已关闭</string>
     <string name="bluetooth_le_isnt_available">低功耗蓝牙不可用</string>
-    <string name="looking_for_your_computer">正在查找你的电脑…</string>
-    <string name="tap_your_computer_to_connect">轻点你的电脑进行连接</string>
+    <string name="looking_for_devices">正在查找设备…</string>
+    <string name="tap_a_device_to_connect">轻点要连接的设备</string>
     <string name="connecting_to">正在连接 %1$s…</string>
     <string name="couldnt_connect">无法连接</string>
     <string name="deck_needs_the_nearby_devices_permission">Deck 需要“附近的设备”权限，才能通过蓝牙找到你的电脑。</string>
@@ -35,8 +35,8 @@
     <string name="on_this_version_of_android_bluetooth">在此 Android 版本上，只有开启位置信息才能扫描蓝牙设备。</string>
     <string name="this_phone_doesnt_support_bluetooth_low">这部手机不支持 Deck 所需的低功耗蓝牙。</string>
     <string name="this_is_taking_longer_than_usual">用时比平常长。请检查以下几项：</string>
-    <string name="make_sure_deck_is_open_on">确保电脑上已打开 Deck，且两台设备都已打开蓝牙。</string>
-    <string name="we_found_your_computer_choose_it">已找到你的电脑，请在下方选择。</string>
+    <string name="open_deck_or_plug_in_receiver">在电脑上打开 Deck，或插入 Deck USB 接收器。</string>
+    <string name="we_found_these_devices_nearby">已找到附近的这些设备。</string>
     <string name="this_usually_takes_a_few_seconds">通常只需几秒钟。</string>
     <string name="deck_is_open_on_your_computer">电脑上已打开 Deck</string>
     <string name="look_for_the_deck_icon_in">在 Mac 菜单栏或 Windows 系统托盘中找到 Deck 图标。如果没有，请打开 Deck。</string>
@@ -121,6 +121,7 @@
     <string name="pointer_footer_aim">按住指针按钮并用手机瞄准来移动光标，轻点它即可点按。</string>
     <string name="pointer_footer_trackpad">按住指针按钮并在屏幕上滑动拇指，像触控板一样移动光标，轻点它即可点按。</string>
     <string name="spotlight_dims_the_computers_screen_around">按住时，“聚光灯”会调暗光标周围的电脑屏幕。“吸附到按钮”会把光标拉向附近的按钮和链接，继续移动即可脱离。吸附越强，作用距离越远，停留越久。</string>
+    <string name="usb_receiver_limits">使用 Deck USB 接收器时，“聚光灯”、“吸附到按钮”和吸附触感反馈不可用。</string>
     <string name="this_phone_has_no_gyroscope_so">这部手机没有陀螺仪，“瞄准”无法移动光标，请使用“触控板”。</string>
     <string name="spotlight">聚光灯</string>
     <string name="snap_to_buttons">吸附到按钮</string>

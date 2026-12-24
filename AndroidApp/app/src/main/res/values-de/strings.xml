@@ -26,8 +26,8 @@
     <string name="bluetooth_is_off">Bluetooth ist aus</string>
     <string name="location_is_off">Standort ist aus</string>
     <string name="bluetooth_le_isnt_available">Bluetooth LE ist nicht verfügbar</string>
-    <string name="looking_for_your_computer">Dein Computer wird gesucht…</string>
-    <string name="tap_your_computer_to_connect">Tippe zum Verbinden auf deinen Computer</string>
+    <string name="looking_for_devices">Geräte werden gesucht…</string>
+    <string name="tap_a_device_to_connect">Tippe zum Verbinden auf ein Gerät</string>
     <string name="connecting_to">Verbinden mit %1$s…</string>
     <string name="couldnt_connect">Verbindung fehlgeschlagen</string>
     <string name="deck_needs_the_nearby_devices_permission">Deck benötigt die Berechtigung „Geräte in der Nähe“, um deinen Computer über Bluetooth zu finden.</string>
@@ -35,8 +35,8 @@
     <string name="on_this_version_of_android_bluetooth">In dieser Android-Version funktioniert die Bluetooth-Suche nur bei eingeschaltetem Standort.</string>
     <string name="this_phone_doesnt_support_bluetooth_low">Dieses Smartphone unterstützt kein Bluetooth Low Energy, das Deck benötigt.</string>
     <string name="this_is_taking_longer_than_usual">Das dauert länger als sonst. Prüfe Folgendes:</string>
-    <string name="make_sure_deck_is_open_on">Achte darauf, dass Deck auf deinem Computer geöffnet und Bluetooth auf beiden Geräten eingeschaltet ist.</string>
-    <string name="we_found_your_computer_choose_it">Dein Computer wurde gefunden. Wähle ihn unten aus.</string>
+    <string name="open_deck_or_plug_in_receiver">Öffne Deck auf deinem Computer oder stecke einen Deck-USB-Empfänger ein.</string>
+    <string name="we_found_these_devices_nearby">Diese Geräte wurden in der Nähe gefunden.</string>
     <string name="this_usually_takes_a_few_seconds">Das dauert normalerweise ein paar Sekunden.</string>
     <string name="deck_is_open_on_your_computer">Deck ist auf deinem Computer geöffnet</string>
     <string name="look_for_the_deck_icon_in">Achte in der Menüleiste des Mac oder im Infobereich von Windows auf das Deck-Symbol. Wenn es fehlt, öffne Deck.</string>
@@ -121,6 +121,7 @@
     <string name="pointer_footer_aim">Halte die Zeigertaste gedrückt und ziele mit dem Smartphone, um den Cursor zu bewegen. Tippe darauf, um zu klicken.</string>
     <string name="pointer_footer_trackpad">Halte die Zeigertaste gedrückt und streiche mit dem Daumen über den Bildschirm, um den Cursor wie mit einem Trackpad zu bewegen. Tippe darauf, um zu klicken.</string>
     <string name="spotlight_dims_the_computers_screen_around">Spotlight dunkelt den Computerbildschirm um den Cursor ab, solange du hältst. „An Buttons einrasten“ zieht den Cursor auf Buttons und Links in der Nähe. Beweg dich weiter, um ihn zu lösen. Stärkeres Einrasten reicht weiter und hält länger.</string>
+    <string name="usb_receiver_limits">Mit einem Deck-USB-Empfänger funktionieren Spotlight, „An Buttons einrasten“ und das haptische Feedback beim Einrasten nicht.</string>
     <string name="this_phone_has_no_gyroscope_so">Dieses Smartphone hat kein Gyroskop. „Zielen“ kann den Cursor daher nicht bewegen. Verwende „Trackpad“.</string>
     <string name="spotlight">Spotlight</string>
     <string name="snap_to_buttons">An Buttons einrasten</string>

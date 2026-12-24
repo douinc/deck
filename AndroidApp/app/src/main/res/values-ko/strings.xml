@@ -26,8 +26,8 @@
     <string name="bluetooth_is_off">Bluetooth가 꺼져 있어요</string>
     <string name="location_is_off">위치가 꺼져 있어요</string>
     <string name="bluetooth_le_isnt_available">Bluetooth LE를 사용할 수 없어요</string>
-    <string name="looking_for_your_computer">컴퓨터를 찾는 중…</string>
-    <string name="tap_your_computer_to_connect">연결할 컴퓨터를 탭하세요</string>
+    <string name="looking_for_devices">디바이스를 찾는 중…</string>
+    <string name="tap_a_device_to_connect">연결할 디바이스를 탭하세요</string>
     <string name="connecting_to">%1$s에 연결 중…</string>
     <string name="couldnt_connect">연결하지 못했어요</string>
     <string name="deck_needs_the_nearby_devices_permission">Bluetooth로 컴퓨터를 찾으려면 근처 기기 권한이 필요해요.</string>
@@ -35,8 +35,8 @@
     <string name="on_this_version_of_android_bluetooth">이 Android 버전에서는 위치가 켜져 있어야 Bluetooth 검색을 할 수 있어요.</string>
     <string name="this_phone_doesnt_support_bluetooth_low">이 휴대폰은 Deck에 필요한 Bluetooth Low Energy를 지원하지 않아요.</string>
     <string name="this_is_taking_longer_than_usual">평소보다 오래 걸리고 있어요. 다음을 확인하세요.</string>
-    <string name="make_sure_deck_is_open_on">컴퓨터에서 Deck이 열려 있고 두 기기의 Bluetooth가 켜져 있는지 확인하세요.</string>
-    <string name="we_found_your_computer_choose_it">컴퓨터를 찾았어요. 아래에서 선택하세요.</string>
+    <string name="open_deck_or_plug_in_receiver">컴퓨터에서 Deck을 열거나 Deck USB 수신기를 꽂으세요.</string>
+    <string name="we_found_these_devices_nearby">가까이 있는 디바이스를 찾았어요.</string>
     <string name="this_usually_takes_a_few_seconds">보통 몇 초면 돼요.</string>
     <string name="deck_is_open_on_your_computer">컴퓨터에서 Deck이 열려 있나요?</string>
     <string name="look_for_the_deck_icon_in">Mac 메뉴 막대나 Windows 시스템 트레이에서 Deck 아이콘을 찾으세요. 없으면 Deck을 여세요.</string>
@@ -121,6 +121,7 @@
     <string name="pointer_footer_aim">포인터 버튼을 누른 채 휴대폰을 움직여 커서를 옮기세요. 탭하면 클릭해요.</string>
     <string name="pointer_footer_trackpad">포인터 버튼을 누른 채 트랙패드처럼 엄지로 화면을 밀어 커서를 옮기세요. 탭하면 클릭해요.</string>
     <string name="spotlight_dims_the_computers_screen_around">스포트라이트는 버튼을 누르고 있는 동안 커서 주변을 뺀 컴퓨터 화면을 어둡게 해요. ‘버튼에 스냅’은 커서를 가까운 버튼과 링크로 끌어당겨요. 계속 움직이면 벗어나요. 스냅이 강할수록 더 멀리서 끌어당기고 더 오래 붙잡아요.</string>
+    <string name="usb_receiver_limits">Deck USB 수신기를 쓸 때는 스포트라이트, ‘버튼에 스냅’, 스냅 햅틱이 작동하지 않아요.</string>
     <string name="this_phone_has_no_gyroscope_so">이 휴대폰에는 자이로스코프가 없어 ‘조준’으로 커서를 옮길 수 없어요. ‘트랙패드’를 사용하세요.</string>
     <string name="spotlight">스포트라이트</string>
     <string name="snap_to_buttons">버튼에 스냅</string>

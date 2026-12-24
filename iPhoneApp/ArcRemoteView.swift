@@ -139,6 +139,10 @@ enum ArcControl: String, CaseIterable, Identifiable {
     /// Held rather than tapped, so a long press on them can't mean "arrange"
     var isHeld: Bool { self == .pointer || self == .scroll }
 
+    /// Acts the moment it is touched, so a slide changes without waiting for
+    /// the finger to lift. A long press would change it too: no arranging here
+    var actsOnPress: Bool { self == .previous || self == .next }
+
     /// How the button appears in the list of hidden buttons
     var systemImage: String {
         switch self {
@@ -321,6 +325,10 @@ struct ArcRemoteView: View {
             if ProcessInfo.processInfo.arguments.contains("-previewTyping") {
                 keyboard.open()
             }
+            // `-previewScrollLock` opens with scrolling locked
+            if ProcessInfo.processInfo.arguments.contains("-previewScrollLock") {
+                scroll.lock()
+            }
             #endif
         }
         .onDisappear {
@@ -420,7 +428,10 @@ struct ArcRemoteView: View {
                 }
                 .overlay(alignment: .topLeading) {
                     if isArranging && control.isRemovable {
-                        RemoveBadge(label: String(localized: "Hide \(control.label)")) { hide(control) }
+                        RemoveBadge(label: String(localized: "Hide \(control.label)")) {
+                            Haptics.shared.play(.key)
+                            hide(control)
+                        }
                     }
                 }
                 .modifier(Wobble(active: isArranging, seed: Double(control.defaultDegrees)))
@@ -441,17 +452,20 @@ struct ArcRemoteView: View {
 
         switch control {
         case .previous:
-            ArcButton(systemImage: "chevron.left", label: "Previous", diameter: diameter, prominent: prominent) {
+            ArcButton(systemImage: "chevron.left", label: "Previous", diameter: diameter, prominent: prominent,
+                      actsOnPress: control.actsOnPress) {
                 connectionManager.previousSlide()
             }
         case .next:
-            ArcButton(systemImage: "chevron.right", label: "Next", diameter: diameter, prominent: prominent) {
+            ArcButton(systemImage: "chevron.right", label: "Next", diameter: diameter, prominent: prominent,
+                      actsOnPress: control.actsOnPress) {
                 if nextClicks { connectionManager.click() } else { connectionManager.nextSlide() }
             }
         case .pointer:
             PointerButton(pointer: pointer, diameter: diameter, prominent: prominent)
         case .resetTimer:
             ArcButton(systemImage: "arrow.counterclockwise", label: "Reset timer", diameter: diameter, prominent: prominent) {
+                Haptics.shared.play(.command)
                 timer.reset()
             }
         case .toggleTimer:
@@ -462,14 +476,17 @@ struct ArcRemoteView: View {
                 prominent: prominent,
                 tint: timer.isRunning ? .orange : .green
             ) {
+                Haptics.shared.play(.command)
                 timer.toggle()
             }
         case .settings:
             ArcButton(systemImage: "gearshape", label: "Settings", diameter: diameter, prominent: prominent) {
+                Haptics.shared.play(.command)
                 showSettings = true
             }
         case .keyboard:
             ArcButton(systemImage: "keyboard", label: "Keyboard", diameter: diameter, prominent: prominent) {
+                Haptics.shared.play(.command)
                 keyboard.open()
             }
         case .scroll:
@@ -515,10 +532,10 @@ struct ArcRemoteView: View {
     }
 
     /// The pointer and scroll buttons are excluded because holding them is how
-    /// they work. Arranging is also locked while the timer runs, so a thumb
+    /// they work, and the slide buttons because they act on touch. Arranging is also locked while the timer runs, so a thumb
     /// resting on a button mid-talk can't put the remote into edit mode.
     private func canStartArranging(from control: ArcControl) -> Bool {
-        !isArranging && !control.isHeld && !timer.isRunning && !pointer.isActive && !scroll.isActive && !scroll.isLocked
+        !isArranging && !control.isHeld && !control.actsOnPress && !timer.isRunning && !pointer.isActive && !scroll.isActive && !scroll.isLocked
     }
 
     private func hide(_ control: ArcControl) {
@@ -759,36 +776,73 @@ struct ArcButton: View {
     let diameter: CGFloat
     var prominent = false
     var tint: Color = .white
+    /// Runs `action` on touch instead of when the finger lifts
+    var actsOnPress = false
     let action: () -> Void
 
+    // GestureState resets on cancellation too, so a press can't get stuck
+    @GestureState private var isPressed = false
+    @State private var hasActed = false
+
     var body: some View {
-        Button(action: action) {
-            Image(systemName: systemImage)
-                .font(.system(size: diameter * (prominent ? 0.38 : 0.34), weight: prominent ? .regular : .medium))
-                .foregroundStyle(prominent ? Color.black : tint)
-                .contentTransition(.symbolEffect(.replace))
-                .frame(width: diameter, height: diameter)
-                .background {
-                    if prominent {
-                        Circle().fill(.white.opacity(0.94))
-                    } else {
-                        Circle().fill(.ultraThinMaterial)
-                    }
+        if actsOnPress {
+            face
+                .modifier(ArcPressEffect(isPressed: isPressed))
+                .gesture(
+                    DragGesture(minimumDistance: 0)
+                        .updating($isPressed) { _, state, _ in state = true }
+                        .onChanged { _ in
+                            guard !hasActed else { return }
+                            hasActed = true
+                            action()
+                        }
+                        .onEnded { _ in hasActed = false }
+                )
+                .onChange(of: isPressed) { _, pressed in
+                    if !pressed { hasActed = false }
                 }
-                .overlay(Circle().strokeBorder(.white.opacity(prominent ? 0 : 0.14), lineWidth: 1))
-                .contentShape(Circle())
+                .accessibilityLabel(label)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityAction { action() }
+        } else {
+            Button(action: action) { face }
+                .buttonStyle(ArcPressStyle())
+                .accessibilityLabel(label)
         }
-        .buttonStyle(ArcPressStyle())
-        .accessibilityLabel(label)
+    }
+
+    private var face: some View {
+        Image(systemName: systemImage)
+            .font(.system(size: diameter * (prominent ? 0.38 : 0.34), weight: prominent ? .regular : .medium))
+            .foregroundStyle(prominent ? Color.black : tint)
+            .contentTransition(.symbolEffect(.replace))
+            .frame(width: diameter, height: diameter)
+            .background {
+                if prominent {
+                    Circle().fill(.white.opacity(0.94))
+                } else {
+                    Circle().fill(.ultraThinMaterial)
+                }
+            }
+            .overlay(Circle().strokeBorder(.white.opacity(prominent ? 0 : 0.14), lineWidth: 1))
+            .contentShape(Circle())
     }
 }
 
 struct ArcPressStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? 0.92 : 1.0)
-            .opacity(configuration.isPressed ? 0.75 : 1.0)
-            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+        configuration.label.modifier(ArcPressEffect(isPressed: configuration.isPressed))
+    }
+}
+
+struct ArcPressEffect: ViewModifier {
+    let isPressed: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .scaleEffect(isPressed ? 0.92 : 1.0)
+            .opacity(isPressed ? 0.75 : 1.0)
+            .animation(.easeOut(duration: 0.12), value: isPressed)
     }
 }
 
@@ -876,9 +930,28 @@ struct ScrollButton: View {
                 if held { scroll.pressBegan() } else { scroll.pressEnded() }
             }
             .accessibilityLabel("Scroll")
-            .accessibilityHint("Hold and slide to scroll what is under the Mac's cursor. Double-tap to lock scrolling.")
+            .accessibilityHint("Hold and slide to scroll what is under the cursor. Double-tap to lock scrolling.")
             .accessibilityAddTraits(.isButton)
             .accessibilityAction(named: "Lock scrolling") { scroll.lock() }
+    }
+}
+
+// MARK: - Screen Edge
+/// The outline of the device's screen, for a view that fills it.
+enum ScreenEdge {
+    static var shape: AnyShape {
+        if #available(iOS 26.0, *) {
+            return AnyShape(ConcentricRectangle(corners: .concentric, isUniform: true))
+        }
+        return AnyShape(RoundedRectangle(cornerRadius: estimatedCornerRadius, style: .continuous))
+    }
+
+    /// iOS 18 doesn't tell the corner radius; the height of the status bar
+    /// tells Home button, notch and Dynamic Island phones apart.
+    private static var estimatedCornerRadius: CGFloat {
+        let scene = UIApplication.shared.connectedScenes.first { $0 is UIWindowScene } as? UIWindowScene
+        let top = scene?.windows.first?.safeAreaInsets.top ?? 0
+        return top < 40 ? 0 : top < 51 ? 47 : 55
     }
 }
 
@@ -896,8 +969,9 @@ struct ScrollLockSurface: View {
             // Clear enough that the timer stays readable
             Color.black.opacity(0.25)
 
-            RoundedRectangle(cornerRadius: 48, style: .continuous)
-                .strokeBorder(TimerTint.onTrack.opacity(scroll.isActive ? 0.9 : 0.5), lineWidth: 3)
+            // Centered on the screen's edge, so only the inner half shows
+            ScreenEdge.shape
+                .stroke(TimerTint.onTrack.opacity(scroll.isActive ? 0.9 : 0.5), lineWidth: 8)
                 .shadow(color: TimerTint.onTrack.opacity(scroll.isActive ? 0.8 : 0.4), radius: 12)
 
             VStack(spacing: 14) {
@@ -1201,7 +1275,7 @@ struct TimerReadout: View {
         if let notice { return notice }
         if pointerActive { return "Pointer active" }
         if scrolling { return "Scrolling" }
-        if typing { return "Typing on Mac" }
+        if typing { return "Typing on computer" }
         if let total = timer.config.totalDuration {
             let limit = Int(total) / 60
             if timer.elapsedTime >= total { return "Over \(limit) min" }

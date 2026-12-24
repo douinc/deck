@@ -26,8 +26,8 @@
     <string name="bluetooth_is_off">O Bluetooth está desativado</string>
     <string name="location_is_off">A Localização está desativada</string>
     <string name="bluetooth_le_isnt_available">O Bluetooth LE não está disponível</string>
-    <string name="looking_for_your_computer">Procurando seu computador…</string>
-    <string name="tap_your_computer_to_connect">Toque no seu computador para conectar</string>
+    <string name="looking_for_devices">Procurando dispositivos…</string>
+    <string name="tap_a_device_to_connect">Toque em um dispositivo para conectar</string>
     <string name="connecting_to">Conectando a %1$s…</string>
     <string name="couldnt_connect">Não foi possível conectar</string>
     <string name="deck_needs_the_nearby_devices_permission">O Deck precisa da permissão Dispositivos por perto para encontrar seu computador por Bluetooth.</string>
@@ -35,8 +35,8 @@
     <string name="on_this_version_of_android_bluetooth">Nesta versão do Android, a busca por Bluetooth só funciona com a Localização ativada.</string>
     <string name="this_phone_doesnt_support_bluetooth_low">Este celular não é compatível com Bluetooth Low Energy, necessário para o Deck.</string>
     <string name="this_is_taking_longer_than_usual">Está demorando mais que o normal. Verifique o seguinte:</string>
-    <string name="make_sure_deck_is_open_on">Confira se o Deck está aberto no computador e se o Bluetooth está ativado nos dois.</string>
-    <string name="we_found_your_computer_choose_it">Encontramos seu computador. Escolha-o abaixo.</string>
+    <string name="open_deck_or_plug_in_receiver">Abra o Deck no computador ou conecte um receptor USB do Deck.</string>
+    <string name="we_found_these_devices_nearby">Encontramos estes dispositivos por perto.</string>
     <string name="this_usually_takes_a_few_seconds">Isso costuma levar alguns segundos.</string>
     <string name="deck_is_open_on_your_computer">O Deck está aberto no computador</string>
     <string name="look_for_the_deck_icon_in">Procure o ícone do Deck na barra de menus do Mac ou na bandeja do sistema do Windows. Se não estiver lá, abra o Deck.</string>
@@ -121,6 +121,7 @@
     <string name="pointer_footer_aim">Segure o botão do ponteiro e aponte o celular para mover o cursor. Toque nele para clicar.</string>
     <string name="pointer_footer_trackpad">Segure o botão do ponteiro e deslize o polegar pela tela para mover o cursor, como em um trackpad. Toque nele para clicar.</string>
     <string name="spotlight_dims_the_computers_screen_around">O Holofote escurece a tela do computador ao redor do cursor enquanto você segura. Encaixar nos Botões puxa o cursor para botões e links próximos; continue movendo para se soltar. Um encaixe mais forte alcança mais longe e segura por mais tempo.</string>
+    <string name="usb_receiver_limits">Com um receptor USB do Deck, o Holofote, Encaixar nos Botões e a resposta tátil do encaixe não funcionam.</string>
     <string name="this_phone_has_no_gyroscope_so">Este celular não tem giroscópio, então o modo Apontar não consegue mover o cursor. Use o Trackpad.</string>
     <string name="spotlight">Holofote</string>
     <string name="snap_to_buttons">Encaixar nos Botões</string>

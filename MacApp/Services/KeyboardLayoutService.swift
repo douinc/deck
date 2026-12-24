@@ -40,13 +40,17 @@ final class KeyboardLayoutService {
     // MARK: - Key codes
 
     /// The key that produces `character` on the Mac's Latin layout, for ⌘
-    /// shortcuts. Falls back to the ANSI positions if the layout can't be read.
-    func keyCode(for character: Character) -> UInt16? {
+    /// shortcuts, and whether it takes Shift (? and + on a US layout). Falls
+    /// back to the ANSI positions if the layout can't be read.
+    func key(for character: Character) -> (keyCode: UInt16, needsShift: Bool)? {
         let target = String(character).lowercased()
-        return layoutKeyCode(for: target) ?? Self.ansiKeyCodes[target]
+        if let keyCode = layoutKeyCode(for: target, shift: false) ?? Self.ansiKeyCodes[target] {
+            return (keyCode, false)
+        }
+        return layoutKeyCode(for: target, shift: true).map { ($0, true) }
     }
 
-    private func layoutKeyCode(for target: String) -> UInt16? {
+    private func layoutKeyCode(for target: String, shift: Bool) -> UInt16? {
         guard let source = TISCopyCurrentASCIICapableKeyboardLayoutInputSource()?.takeRetainedValue(),
               let raw = TISGetInputSourceProperty(source, kTISPropertyUnicodeKeyLayoutData) else { return nil }
         let data = Unmanaged<CFData>.fromOpaque(raw).takeUnretainedValue() as Data
@@ -59,7 +63,7 @@ final class KeyboardLayoutService {
                 var length = 0
                 var characters = [UniChar](repeating: 0, count: 4)
                 let status = UCKeyTranslate(
-                    layout, keyCode, UInt16(kUCKeyActionDown), 0, UInt32(LMGetKbdType()),
+                    layout, keyCode, UInt16(kUCKeyActionDown), shift ? UInt32(shiftKey >> 8) : 0, UInt32(LMGetKbdType()),
                     OptionBits(1 << kUCKeyTranslateNoDeadKeysBit),
                     &deadKeys, characters.count, &length, &characters
                 )
@@ -78,6 +82,6 @@ final class KeyboardLayoutService {
         "1": 18, "2": 19, "3": 20, "4": 21, "6": 22, "5": 23, "=": 24, "9": 25, "7": 26,
         "-": 27, "8": 28, "0": 29, "]": 30, "o": 31, "u": 32, "[": 33, "i": 34, "p": 35,
         "l": 37, "j": 38, "'": 39, "k": 40, ";": 41, "\\": 42, ",": 43, "/": 44,
-        "n": 45, "m": 46, ".": 47, "`": 50
+        "n": 45, "m": 46, ".": 47, " ": 49, "`": 50
     ]
 }

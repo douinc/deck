@@ -86,7 +86,7 @@ For Bluetooth connections, turn on Bluetooth on both devices. The Windows adapte
 | Type or dictate | Tap **Keyboard** to type directly into the focused field. Use the microphone on your phone’s keyboard for iPhone Dictation or Android voice typing. Tap the pencil to compose before sending. |
 | Use shortcuts | Tap a modifier and then a key. Try **Ctrl → A** on Windows or **⌘ → A** on Mac to select all. Customize the key strip or hold the arrow pad to repeat. |
 | Track time | Set a limit up to 90 minutes or count up. The sun button keeps the phone's screen on. Follow the timer on the iPhone Lock Screen or in an Android notification. |
-| Arrange controls | Stop the timer, then hold a button such as Next to move, resize or hide controls, or to pick a different main button. Switch hands to mirror the layout. |
+| Arrange controls | Stop the timer, then hold a button such as Settings to move, resize or hide controls, or to pick a different main button. Switch hands to mirror the layout. |
 
 ### On Apple Watch
 
@@ -146,8 +146,15 @@ Choose a phone and a receiver. Run the recipes from the repository root with [ju
 | iPhone and Apple Watch | `iPhoneApp/`, `WatchApp/`, `LiveActivityWidget/` | Run `just generate`, then select your device and scheme in Xcode. |
 | Android | `AndroidApp/` | With JDK 21 and Android SDK 36, run `just build-android` and `just test-android`. |
 | Windows | `WindowsApp/` | In `WindowsApp/`, run `cargo test --locked`. On Windows with Rust and MSVC, run `cargo build --release --locked`. |
+| USB receiver | `UsbReceiver/` | For a Seeed XIAO nRF52840. Run `just setup-usb` once, then `just flash-usb`. |
 
-The [wire protocol](wiki/Protocol.md) connects the Swift (`Shared/`), Kotlin and Rust implementations. Current store screenshots and promo renderers live in [marketing/remote-keyboard](marketing/remote-keyboard/).
+### Make a USB receiver
+
+<img src="UsbReceiver/case/preview.png" width="560" alt="The Deck USB receiver in its printed case, closed and open">
+
+A small Bluetooth board that plugs into a computer as a keyboard and mouse, so nothing is installed there. The firmware and the 3D-printable case are open source: see [USB Receiver](wiki/USB-Receiver.md) for the parts, printing and assembly.
+
+The [wire protocol](wiki/Protocol.md) connects the Swift (`Shared/`), Kotlin, Rust and C++ implementations. Current store screenshots and promo renderers live in [marketing/remote-keyboard](marketing/remote-keyboard/).
 
 [Getting started](https://github.com/douinc/deck/wiki/Getting-Started) · [Architecture](https://github.com/douinc/deck/wiki/Architecture) · [API reference](https://github.com/douinc/deck/wiki/API-Reference) · [Building and distribution](https://github.com/douinc/deck/wiki/Building)
 

@@ -177,25 +177,29 @@ private struct PageDots: View {
 struct DevicePairIllustration: View {
     enum LinkState { case idle, searching, connecting, connected, failed }
     let state: LinkState
+    var receiver: ReceiverKind = .mac
 
     var body: some View {
         HStack(spacing: 18) {
-            deviceBadge("iphone", highlighted: true)
+            deviceBadge(highlighted: true) {
+                Image(systemName: "iphone").font(.system(size: 40, weight: .light))
+            }
             link
                 .frame(width: 56)
-            deviceBadge("macbook", highlighted: state == .connected || state == .connecting)
+            deviceBadge(highlighted: state == .connected || state == .connecting) {
+                ReceiverIcon(kind: receiver, size: 54)
+            }
         }
         .padding(.vertical, 8)
     }
 
-    private func deviceBadge(_ symbol: String, highlighted: Bool) -> some View {
+    private func deviceBadge(highlighted: Bool, @ViewBuilder icon: () -> some View) -> some View {
         ZStack {
             Circle()
                 .fill(.ultraThinMaterial)
                 .frame(width: 96, height: 96)
                 .overlay(Circle().strokeBorder(highlighted ? Color.white.opacity(0.35) : Color.white.opacity(0.08), lineWidth: 1))
-            Image(systemName: symbol)
-                .font(.system(size: 40, weight: .light))
+            icon()
                 .foregroundStyle(highlighted ? .white : .secondary)
         }
     }

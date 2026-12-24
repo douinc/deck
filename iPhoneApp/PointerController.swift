@@ -35,15 +35,16 @@ final class PointerController: ObservableObject {
     static let snapKey = "pointerSnap"
 
     // MARK: - Tuning
-    private let updateInterval: TimeInterval = 1.0 / 60.0
+    private let updateInterval: TimeInterval = 1.0 / 100.0
     private let tapThreshold: TimeInterval = 0.18     // Shorter presses are clicks
+    private let aimSlop: Double = 0.035               // Radians (2°) of turning that make a press a hold sooner
     private let baseGain: Double = 1800               // Points of cursor travel per radian
     private let deadzone: Double = 0.015              // rad/s, hides hand tremor
     private let smoothing: Double = 0.5               // 0 = raw, 1 = frozen
 
     // Trackpad mode
     private let trackpadTapThreshold: TimeInterval = 0.3   // A still press this short is a click
-    private let trackpadSlop: CGFloat = 5                  // Points of travel before the cursor follows
+    private let trackpadSlop: CGFloat = 3                  // Points of travel before the cursor follows
     private let trackpadGain: Double = 1.5                 // Cursor points per point of slow thumb travel
     private let trackpadBoostSpeed: Double = 500           // Thumb speed (pt/s) that doubles the gain
     private let trackpadMaxBoost: Double = 2.5             // A fast swipe crosses the Mac's screen
@@ -55,7 +56,7 @@ final class PointerController: ObservableObject {
     private var spotlight = false
     private var snap = false
     private var snapStrength: SnapStrength = .medium
-    private var framesSinceSpotlightPing = 0
+    private var lastSpotlightPing: TimeInterval = 0
     private var gain: Double = 1800
     private var mode: PointerMode = .aim
     private var sensitivity: Double = 1.0
@@ -64,6 +65,11 @@ final class PointerController: ObservableObject {
     private var holdTimer: Timer?
     private var smoothedYaw: Double = 0
     private var smoothedPitch: Double = 0
+    private var turnedYaw: Double = 0          // Since the press began
+    private var turnedPitch: Double = 0
+    private var pendingDX: Double = 0          // Travel too small to send yet
+    private var pendingDY: Double = 0
+    private var lastMotionTime: TimeInterval?
     private let haptics = Haptics.shared
 
     // MARK: - Button Events
@@ -75,6 +81,11 @@ final class PointerController: ObservableObject {
         tracking = false
         smoothedYaw = 0
         smoothedPitch = 0
+        turnedYaw = 0
+        turnedPitch = 0
+        pendingDX = 0
+        pendingDY = 0
+        lastMotionTime = nil
 
         let defaults = UserDefaults.standard
         let stored = defaults.double(forKey: Self.sensitivityKey)
@@ -106,7 +117,7 @@ final class PointerController: ObservableObject {
         let held = pressStart.map { Date().timeIntervalSince($0) } ?? .infinity
         let isTap: Bool
         switch mode {
-        case .aim: isTap = held < tapThreshold
+        case .aim: isTap = !tracking && held < tapThreshold
         case .trackpad: isTap = !tracking && held < trackpadTapThreshold
         }
 
@@ -132,7 +143,7 @@ final class PointerController: ObservableObject {
     private func beginTracking() {
         if snap { haptics.prepare(.snap) }
         tracking = true
-        framesSinceSpotlightPing = 0
+        lastSpotlightPing = ProcessInfo.processInfo.systemUptime
         haptics.play(.engage)
         // Every hold says which it wants, so turning the setting off reaches
         // the Mac too, and a Mac that just reconnected learns it. The strength
@@ -211,20 +222,8 @@ final class PointerController: ObservableObject {
     private func handle(_ data: CMDeviceMotion) {
         guard isActive, let start = pressStart else { return }
 
-        // Ignore motion until the press is clearly a hold, so a tap-to-click
-        // doesn't nudge the cursor off its target.
-        guard Date().timeIntervalSince(start) >= tapThreshold else { return }
-        if !tracking { beginTracking() }
-
-        // Heartbeat twice a second: the Mac lifts the spotlight on its own if
-        // these stop, so a dropped connection can't leave the screen dimmed.
-        if spotlight {
-            framesSinceSpotlightPing += 1
-            if framesSinceSpotlightPing >= 30 {
-                framesSinceSpotlightPing = 0
-                send?(.spotlight(true))
-            }
-        }
+        let elapsed = lastMotionTime.map { min(max(data.timestamp - $0, 0.001), 0.05) } ?? updateInterval
+        lastMotionTime = data.timestamp
 
         let w = data.rotationRate   // rad/s, device frame
         let g = data.gravity        // unit vector pointing down, device frame
@@ -242,15 +241,36 @@ final class PointerController: ObservableObject {
         smoothedYaw = smoothedYaw * smoothing + yawRate * (1 - smoothing)
         smoothedPitch = smoothedPitch * smoothing + pitchRate * (1 - smoothing)
 
+        if !tracking {
+            // Ignore motion until the press is clearly a hold, so a tap-to-click
+            // doesn't nudge the cursor off its target. A real turn says so
+            // before the time is up; the cursor starts from there.
+            turnedYaw += yawRate * elapsed
+            turnedPitch += pitchRate * elapsed
+            guard hypot(turnedYaw, turnedPitch) >= aimSlop
+                    || Date().timeIntervalSince(start) >= tapThreshold else { return }
+            beginTracking()
+        }
+
+        // Heartbeat twice a second: the Mac lifts the spotlight on its own if
+        // these stop, so a dropped connection can't leave the screen dimmed.
+        let now = ProcessInfo.processInfo.systemUptime
+        if spotlight, now - lastSpotlightPing >= 0.5 {
+            lastSpotlightPing = now
+            send?(.spotlight(true))
+        }
+
         let yaw = abs(smoothedYaw) > deadzone ? smoothedYaw : 0
         let pitch = abs(smoothedPitch) > deadzone ? smoothedPitch : 0
 
         // Turning right moves the cursor right; tilting up moves it up.
-        let dx = yaw * updateInterval * gain
-        let dy = -pitch * updateInterval * gain
+        pendingDX += yaw * elapsed * gain
+        pendingDY -= pitch * elapsed * gain
 
-        guard abs(dx) >= 0.1 || abs(dy) >= 0.1 else { return }
-        send?(.move(dx: dx, dy: dy))
+        guard abs(pendingDX) >= 0.1 || abs(pendingDY) >= 0.1 else { return }
+        send?(.move(dx: pendingDX, dy: pendingDY))
+        pendingDX = 0
+        pendingDY = 0
     }
 }
 

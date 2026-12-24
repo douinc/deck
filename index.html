@@ -305,6 +305,31 @@ h1.display { font-size: clamp(4.4rem, 11.2vw, 10.25rem); }
 /* ── Apple Watch ──────────────────────────────────────────────────────── */
 .watch-wrap { width:min(100%, 520px); height:auto; }
 
+/* ── USB receiver: the case in 3D (public/web/deck-case.js) ───────────── */
+.case.split { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+.links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: clamp(24px, 3vw, 36px); }
+.btn.ghost { background: none; color: var(--ink); }
+.case-screen { position: relative; aspect-ratio: 43 / 36; }
+.case-screen > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.case-screen img { object-fit: contain; border-radius: 24px; }
+.case-screen canvas { cursor: grab; touch-action: pan-y; border-radius: 24px; }
+.case-screen canvas:active { cursor: grabbing; }
+.case-screen svg { pointer-events: none; overflow: visible; }
+.case-screen path { fill: none; stroke: currentColor; stroke-width: 1.25; stroke-linecap: round; }
+.case-screen text {
+  fill: currentColor; stroke: var(--field); stroke-width: 7; paint-order: stroke; stroke-linejoin: round;
+  font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; text-anchor: middle; dominant-baseline: central;
+}
+#case-view:not(.live) :is(canvas, svg, .case-controls) { visibility: hidden; }
+#case-view.live img { visibility: hidden; }
+.case-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 28px; margin-top: 18px; }
+.case-controls .sliders { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 28px; }
+.case-controls label { display: flex; align-items: center; gap: 12px; font-weight: 700; }
+.case-controls input { width: clamp(90px, 10vw, 130px); height: 32px; margin: 0; accent-color: #000; cursor: pointer; }
+.case-controls .seg { display: inline-flex; padding: 4px; border: 2px solid #000; border-radius: 999px; }
+.case-controls button { padding: 9px clamp(9px, 2.6vw, 16px); border: 0; border-radius: 999px; background: none; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+.case-controls button[aria-pressed="true"] { background: #000; color: var(--field); }
+
 /* ── Set up ───────────────────────────────────────────────────────────── */
 .setup { padding-block: clamp(72px, 9vw, 128px); }
 .steps { margin: clamp(36px, 5vw, 64px) 0 0; padding: 0; list-style: none; counter-reset: step; border-bottom: 2px solid #000; }
@@ -386,7 +411,7 @@ footer .langs [aria-current] { font-weight: 700; }
 
 /* ── Small screens: headline on top, device below, like the store panels ─ */
 @media (max-width: 860px) {
-  .split, .hero .split, .film-head { grid-template-columns: minmax(0, 1fr); }
+  .split, .hero .split, .case.split, .film-head { grid-template-columns: minmax(0, 1fr); }
   .stage { justify-content: center; }
   .phone { --w: min(70vw, 300px); }
   .stage > .phone { margin-left: 12%; }
@@ -586,6 +611,40 @@ footer .langs [aria-current] { font-weight: 700; }
   </div>
 </section>
 
+<section class="field mint" id="receiver" aria-labelledby="receiver-h">
+  <div class="wrap split case">
+    <div>
+      <h2 class="display" id="receiver-h">Print your<br>own receiver.</h2>
+      <p class="lead">Put Deck’s open-source firmware on a Seeed XIAO nRF52840 board and plug it into your Mac or Windows PC. It works as a USB keyboard and mouse, with nothing to install on the computer.</p>
+      <p class="note">This is the first version of the case, and it hasn’t been test-printed yet. Sizes are in millimeters.</p>
+      <div class="links">
+        <a class="btn" href="https://github.com/douinc/deck/tree/main/UsbReceiver/case">Get the case files</a>
+        <a class="btn ghost" href="https://github.com/douinc/deck/wiki/USB-Receiver">Read the build guide</a>
+      </div>
+    </div>
+    <div id="case-view">
+      <div class="case-screen">
+        <img src="public/web/deck-case.webp" width="1400" height="800" loading="lazy" alt="The Deck USB receiver in its printed case, closed and open.">
+        <canvas tabindex="0" role="img" aria-label="3D view of the receiver’s case. Drag or use the arrow keys to turn it."></canvas>
+        <svg aria-hidden="true"></svg>
+      </div>
+      <div class="case-controls">
+        <div class="seg" role="group" aria-label="View">
+          <button type="button" data-view="iso">3D</button>
+          <button type="button" data-view="top">Top</button>
+          <button type="button" data-view="front">Front</button>
+          <button type="button" data-view="side">Side</button>
+          <button type="button" data-view="bottom">Bottom</button>
+        </div>
+        <div class="sliders">
+          <label>Open <input type="range" name="open" min="0" max="100" value="0"></label>
+          <label>Cut <input type="range" name="cut" min="0" max="100" value="0"></label>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="field paper" id="setup" aria-labelledby="setup-h">
   <div class="wrap setup">
     <h2 class="display" id="setup-h">Two installs,<br>then present.</h2>
@@ -636,10 +695,22 @@ brew install --cask deck</code></pre>
     <p class="lead">Deck keeps getting better between talks. Here is what each release added.</p>
     <ol class="releases" reversed>
       <li>
+        <p class="ver"><span class="sr-only">Version </span>2.4.0</p>
+        <div>
+          <h3>Your layout, your language</h3>
+          <span class="tag">Latest</span>
+        </div>
+        <ul>
+          <li>Choose the main button under your thumb and set the size of every button, on iPhone and Android.</li>
+          <li>Slides change the moment you touch the button, and the pointer starts moving sooner.</li>
+          <li>Double-tap the scroll button to scroll with the whole screen, and set the timer for up to 90 minutes.</li>
+          <li>Deck speaks eight languages, and Deck USB has a case you can print yourself.</li>
+        </ul>
+      </li>
+      <li>
         <p class="ver"><span class="sr-only">Version </span>2.3.3</p>
         <div>
           <h3>Snap Strength</h3>
-          <span class="tag">Latest</span>
         </div>
         <ul>
           <li>Choose how hard buttons pull the pointer: Light, Medium or Strong, under Settings → Pointer on iPhone and Android.</li>
@@ -738,6 +809,7 @@ brew install --cask deck</code></pre>
   </div>
 </footer>
 
+<script src="public/web/deck-case.js"></script>
 <script>
 // Thumb arcs, extended out of the phone and across each field.
 // Geometry mirrors ArcLayout in iPhoneApp/ArcRemoteView.swift (and

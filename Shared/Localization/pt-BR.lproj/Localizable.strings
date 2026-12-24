@@ -1,6 +1,6 @@
 /* Keys are the English texts in the Swift sources. See Localization in wiki/Contributing.md. */
 
-"**Hold** the big white button and aim your iPhone to move the Mac's cursor. Tap it to click." = "**Segure** o botão branco grande e aponte o iPhone para mover o cursor do Mac. Toque nele para clicar.";
+"**Hold** the big white button and aim your iPhone to move the cursor. Tap it to click." = "**Segure** o botão branco grande e aponte o iPhone para mover o cursor. Toque nele para clicar.";
 "**Hold** the scroll button and slide to scroll. **Double-tap** it to scroll with the whole screen." = "**Segure** o botão de rolagem e deslize para rolar. **Toque duas vezes** nele para rolar usando a tela inteira.";
 "**Touch and hold** any other button to move, resize or hide buttons, or to pick a different main button." = "**Mantenha pressionado** qualquer outro botão para mover, redimensionar ou ocultar botões, ou para escolher outro botão principal.";
 "-%@ remaining" = "-%@ restantes";
@@ -63,7 +63,7 @@
 "Crown clockwise = previous slide, counterclockwise = next slide." = "Coroa no sentido horário = slide anterior, anti-horário = próximo slide.";
 "Customize Buttons" = "Personalizar Botões";
 "Deck can change slides" = "O Deck já pode passar slides";
-"Deck can't look for your Mac" = "O Deck não consegue procurar seu Mac";
+"Deck can't look for devices" = "O Deck não consegue procurar dispositivos";
 "Deck Is on My Mac" = "O Deck Já Está no Mac";
 "Deck is open on your Mac" = "O Deck está aberto no Mac";
 "Deck needs a small free helper app on the Mac you present from. It sits quietly at the top of your Mac's screen." = "O Deck precisa de um pequeno app auxiliar gratuito no Mac que você usa para apresentar. Ele fica discreto no topo da tela do Mac.";
@@ -115,7 +115,7 @@
 "Hide %@" = "Ocultar %@";
 "Hold and point the phone to move the cursor. Tap to click." = "Segure e aponte o celular para mover o cursor. Toque para clicar.";
 "Hold and slide across the screen to move the cursor. Tap to click." = "Segure e deslize pela tela para mover o cursor. Toque para clicar.";
-"Hold and slide to scroll what is under the Mac's cursor. Double-tap to lock scrolling." = "Segure e deslize para rolar o que está sob o cursor do Mac. Toque duas vezes para travar a rolagem.";
+"Hold and slide to scroll what is under the cursor. Double-tap to lock scrolling." = "Segure e deslize para rolar o que está sob o cursor. Toque duas vezes para travar a rolagem.";
 "Hold and slide towards an arrow." = "Segure e deslize na direção de uma seta.";
 "Hold the pointer button and aim the phone to move the cursor. Tap it to click." = "Segure o botão do ponteiro e aponte o celular para mover o cursor. Toque nele para clicar.";
 "Hold the pointer button and slide your thumb across the screen to move the cursor, like a trackpad. Tap it to click." = "Segure o botão do ponteiro e deslize o polegar pela tela para mover o cursor, como em um trackpad. Toque nele para clicar.";
@@ -145,15 +145,15 @@
 "Look at your Mac" = "Olhe para o Mac";
 "Look for the Deck icon at the top-right of your Mac's screen. If it's not there, open Deck from Applications." = "Procure o ícone do Deck no canto superior direito da tela do Mac. Se não estiver lá, abra o Deck na pasta Aplicativos.";
 "Look for this at the top of your screen" = "Procure este ícone no topo da tela";
-"Looking for your Mac…" = "Procurando seu Mac…";
+"Looking for devices…" = "Procurando dispositivos…";
 "Main button" = "Botão principal";
 "Main Button" = "Botão Principal";
 "Make Main" = "Tornar Principal";
-"Make sure Deck is open on your Mac and both are on the same Wi-Fi." = "Confira se o Deck está aberto no Mac e se os dois estão na mesma rede Wi-Fi.";
+"Open Deck on your computer, or plug in a Deck USB receiver." = "Abra o Deck no computador ou conecte um receptor USB do Deck.";
 "Medium" = "Média";
 "Message" = "Mensagem";
 "Message box" = "Caixa de mensagem";
-"Message your Mac" = "Mensagem para o Mac";
+"Message your computer" = "Mensagem para o computador";
 "More Keys" = "Mais Teclas";
 "Next" = "Próximo";
 "Next Button" = "Botão Próximo";
@@ -224,8 +224,8 @@
 "See how to change slides from your watch again." = "Reveja como passar slides pelo relógio.";
 "Send Mac Download Link" = "Enviar Link de Download para Mac";
 "Send the Download Link to My Mac" = "Enviar o Link de Download para o Mac";
-"Send to Mac" = "Enviar para o Mac";
-"Sends a left click at the Mac's cursor instead of the right arrow key. Use it for slides or apps that advance on click." = "Envia um clique esquerdo na posição do cursor do Mac em vez da tecla de seta para a direita. Use em slides ou apps que avançam com um clique.";
+"Send to computer" = "Enviar para o computador";
+"Sends a left click at the computer's cursor instead of the right arrow key. Use it for slides or apps that advance on click." = "Envia um clique esquerdo na posição do cursor do computador em vez da tecla de seta para a direita. Use em slides ou apps que avançam com um clique.";
 "Sends the next key as a Command shortcut." = "Envia a próxima tecla como atalho com Command.";
 "Set total duration for progress tracking and overtime alerts" = "Defina a duração total para acompanhar o progresso e receber alertas de tempo excedido";
 "Setting up" = "Configuração";
@@ -258,7 +258,7 @@
 "Tap to connect over Bluetooth" = "Toque para conectar por Bluetooth";
 "Tap your finger and thumb together twice for the next slide (Series 9 or newer)." = "Toque o indicador no polegar duas vezes para ir ao próximo slide (Series 9 ou posterior).";
 "Tap your index finger and thumb together twice. Works with your wrist raised (Series 9 or newer)." = "Toque o indicador no polegar duas vezes. Funciona com o pulso levantado (Series 9 ou posterior).";
-"Tap your Mac to connect" = "Toque no seu Mac para conectar";
+"Tap a device to connect" = "Toque em um dispositivo para conectar";
 "Tap your Mac's name to connect" = "Toque no nome do seu Mac para conectar";
 "Technical details to share if you contact support." = "Detalhes técnicos para enviar se você falar com o suporte.";
 "Terms of Use (EULA)" = "Termos de Uso (EULA)";
@@ -283,7 +283,7 @@
 "Turn on the **Local Network** switch." = "Ative a opção **Rede Local**.";
 "Turn the Crown" = "Gire a Coroa";
 "Type or dictate" = "Digite ou dite";
-"Typing on Mac" = "Digitando no Mac";
+"Typing on computer" = "Digitando no computador";
 "Unlock scrolling" = "Destravar rolagem";
 "Up" = "Para cima";
 "Update Available (v%@)" = "Atualização Disponível (v%@)";
@@ -293,16 +293,17 @@
 "View on GitHub" = "Ver no GitHub";
 "Wait 3 seconds between flicks so you don’t skip slides by accident." = "Espera 3 segundos entre os giros para você não pular slides sem querer.";
 "Waiting for your iPhone…" = "Aguardando seu iPhone…";
-"We found your Mac. Choose it below." = "Encontramos seu Mac. Escolha-o abaixo.";
+"We found these devices nearby." = "Encontramos estes dispositivos por perto.";
 "We'll guide you through each step" = "Vamos guiar você em cada etapa";
 "Welcome" = "Boas-vindas";
 "Welcome to Deck" = "Boas-vindas ao Deck";
 "When you present:" = "Na hora de apresentar:";
 "When you see this, tap **Allow**." = "Quando isto aparecer, toque em **Permitir**.";
 "Wireless slide control" = "Controle de slides sem fio";
+"With a Deck USB receiver, Spotlight, Snap to Buttons and the snap haptic don’t work." = "Com um receptor USB do Deck, o Holofote, Encaixar nos Botões e a resposta tátil do encaixe não funcionam.";
 "Works with your slides" = "Funciona com seus slides";
 "Wrist Flick" = "Giro do Pulso";
-"Write on the phone first, then send it to the Mac in one go." = "Escreva primeiro no celular e depois envie tudo de uma vez para o Mac.";
+"Write on the phone first, then send it to the computer in one go." = "Escreva primeiro no celular e depois envie tudo de uma vez para o computador.";
 "You're all set!" = "Tudo pronto!";
 "You're connected!" = "Você está conectado!";
 "You're ready!" = "Tudo pronto!";

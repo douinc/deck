@@ -1,6 +1,6 @@
 [package]
 name = "deck-windows"
-version = "2.3.3"
+version = "2.4.0"
 edition = "2021"
 description = "Deck presentation remote receiver for Windows (Bluetooth LE)"
 license = "UNLICENSED"

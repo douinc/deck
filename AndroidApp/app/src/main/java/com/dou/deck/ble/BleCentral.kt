@@ -27,6 +27,7 @@ import androidx.core.content.ContextCompat
 import com.dou.deck.protocol.BluetoothConfig
 import com.dou.deck.protocol.PointerMessage
 import com.dou.deck.protocol.Utf8
+import com.dou.deck.protocol.ReceiverKind
 
 /**
  * The remote's side of the Deck Bluetooth LE link: a GATT central that finds
@@ -46,8 +47,8 @@ class BleCentral(private val context: Context, private val deviceName: String) {
 
     // MARK: - Callbacks
 
-    /** Names of the receivers currently visible. */
-    var onReceiversChanged: ((List<String>) -> Unit)? = null
+    /** The receivers currently visible, by name. */
+    var onReceiversChanged: ((Map<String, ReceiverKind>) -> Unit)? = null
     /** A requested connection is ready to carry commands. */
     var onConnected: ((name: String) -> Unit)? = null
     /**
@@ -75,6 +76,8 @@ class BleCentral(private val context: Context, private val deviceName: String) {
 
     private class Entry(val address: String, var device: BluetoothDevice) {
         var name: String? = null
+        /** The advertisement carries a local name (it may arrive a packet late). */
+        var advertisesName = false
         var lastSeen = now()
         var purpose = Purpose.IDLE
         var step = Step.NONE
@@ -101,7 +104,7 @@ class BleCentral(private val context: Context, private val deviceName: String) {
     private val entries = LinkedHashMap<String, Entry>()
     /** Names already read, so a receiver that comes back isn't re-read. */
     private val knownNames = HashMap<String, String>()
-    private var publishedNames: List<String> = emptyList()
+    private var published: Map<String, ReceiverKind> = emptyMap()
     private var wantsScan = false
     private var isScanning = false
     private var sessionAddress: String? = null
@@ -236,11 +239,11 @@ class BleCentral(private val context: Context, private val deviceName: String) {
 
     private val scanCallback = object : ScanCallback() {
         override fun onScanResult(callbackType: Int, result: ScanResult) {
-            main.post { discovered(result.device) }
+            main.post { discovered(result) }
         }
 
         override fun onBatchScanResults(results: MutableList<ScanResult>) {
-            main.post { results.forEach { discovered(it.device) } }
+            main.post { results.forEach { discovered(it) } }
         }
 
         override fun onScanFailed(errorCode: Int) {
@@ -269,13 +272,20 @@ class BleCentral(private val context: Context, private val deviceName: String) {
     }
 
     private fun publish() {
-        val names = entries.values.mapNotNull { it.name }.distinct().sorted()
-        if (names == publishedNames) return
-        publishedNames = names
-        onReceiversChanged?.invoke(names)
+        val receivers = sortedMapOf<String, ReceiverKind>()
+        for (entry in entries.values) {
+            val name = entry.name ?: continue
+            val kind = ReceiverKind.of(name, entry.advertisesName)
+            // Two entries with one name are one Mac whose address changed
+            if (name !in receivers || kind == ReceiverKind.MAC) receivers[name] = kind
+        }
+        if (receivers == published) return
+        published = receivers
+        onReceiversChanged?.invoke(receivers)
     }
 
-    private fun discovered(device: BluetoothDevice) {
+    private fun discovered(result: ScanResult) {
+        val device = result.device
         if (!wantsScan && sessionAddress == null) return
         val entry = entries[device.address] ?: Entry(device.address, device).also {
             it.name = knownNames[device.address]
@@ -284,6 +294,10 @@ class BleCentral(private val context: Context, private val deviceName: String) {
         }
         entry.device = device
         entry.lastSeen = now()
+        if (!entry.advertisesName && !result.scanRecord?.deviceName.isNullOrEmpty()) {
+            entry.advertisesName = true
+            publish()
+        }
 
         // The advertisement only fits a few characters of name, so connect
         // briefly to read the full one before listing this receiver. One at a

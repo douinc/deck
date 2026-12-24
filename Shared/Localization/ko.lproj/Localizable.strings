@@ -1,6 +1,6 @@
 /* Keys are the English texts in the Swift sources. See Localization in wiki/Contributing.md. */
 
-"**Hold** the big white button and aim your iPhone to move the Mac's cursor. Tap it to click." = "큰 흰색 버튼을 **누른 채** iPhone을 움직여 Mac 커서를 옮기세요. 탭하면 클릭해요.";
+"**Hold** the big white button and aim your iPhone to move the cursor. Tap it to click." = "큰 흰색 버튼을 **누른 채** iPhone을 움직여 커서를 옮기세요. 탭하면 클릭해요.";
 "**Hold** the scroll button and slide to scroll. **Double-tap** it to scroll with the whole screen." = "스크롤 버튼을 **누른 채** 밀어 스크롤하세요. **두 번 탭**하면 화면 전체로 스크롤할 수 있어요.";
 "**Touch and hold** any other button to move, resize or hide buttons, or to pick a different main button." = "다른 버튼을 **길게 누르면** 버튼을 옮기거나 크기를 바꾸거나 숨길 수 있어요. 메인 버튼도 바꿀 수 있어요.";
 "-%@ remaining" = "-%@ 남음";
@@ -63,7 +63,7 @@
 "Crown clockwise = previous slide, counterclockwise = next slide." = "크라운 시계 방향 = 이전 슬라이드, 시계 반대 방향 = 다음 슬라이드.";
 "Customize Buttons" = "버튼 맞춤 설정";
 "Deck can change slides" = "Deck으로 슬라이드를 넘길 수 있어요";
-"Deck can't look for your Mac" = "Deck에서 Mac을 찾을 수 없어요";
+"Deck can't look for devices" = "Deck에서 디바이스를 찾을 수 없어요";
 "Deck Is on My Mac" = "Mac에 Deck이 있어요";
 "Deck is open on your Mac" = "Mac에서 Deck이 열려 있나요?";
 "Deck needs a small free helper app on the Mac you present from. It sits quietly at the top of your Mac's screen." = "발표에 쓰는 Mac에 작은 무료 도우미 앱이 필요해요. Mac 화면 맨 위에 조용히 자리해요.";
@@ -115,7 +115,7 @@
 "Hide %@" = "%@ 숨기기";
 "Hold and point the phone to move the cursor. Tap to click." = "누른 채 휴대폰을 움직여 커서를 옮기세요. 탭하면 클릭해요.";
 "Hold and slide across the screen to move the cursor. Tap to click." = "누른 채 화면을 밀어 커서를 옮기세요. 탭하면 클릭해요.";
-"Hold and slide to scroll what is under the Mac's cursor. Double-tap to lock scrolling." = "누른 채 밀면 Mac 커서 아래의 내용이 스크롤돼요. 두 번 탭하면 스크롤이 고정돼요.";
+"Hold and slide to scroll what is under the cursor. Double-tap to lock scrolling." = "누른 채 밀면 커서 아래의 내용이 스크롤돼요. 두 번 탭하면 스크롤이 고정돼요.";
 "Hold and slide towards an arrow." = "누른 채 원하는 화살표 쪽으로 미세요.";
 "Hold the pointer button and aim the phone to move the cursor. Tap it to click." = "포인터 버튼을 누른 채 휴대폰을 움직여 커서를 옮기세요. 탭하면 클릭해요.";
 "Hold the pointer button and slide your thumb across the screen to move the cursor, like a trackpad. Tap it to click." = "포인터 버튼을 누른 채 트랙패드처럼 엄지로 화면을 밀어 커서를 옮기세요. 탭하면 클릭해요.";
@@ -145,15 +145,15 @@
 "Look at your Mac" = "Mac을 확인하세요";
 "Look for the Deck icon at the top-right of your Mac's screen. If it's not there, open Deck from Applications." = "Mac 화면 오른쪽 위에서 Deck 아이콘을 찾으세요. 없으면 응용 프로그램에서 Deck을 여세요.";
 "Look for this at the top of your screen" = "화면 맨 위에서 이 아이콘을 찾으세요";
-"Looking for your Mac…" = "Mac을 찾는 중…";
+"Looking for devices…" = "디바이스를 찾는 중…";
 "Main button" = "메인 버튼";
 "Main Button" = "메인 버튼";
 "Make Main" = "메인으로 지정";
-"Make sure Deck is open on your Mac and both are on the same Wi-Fi." = "Mac에서 Deck이 열려 있고 두 기기가 같은 Wi-Fi에 연결되어 있는지 확인하세요.";
+"Open Deck on your computer, or plug in a Deck USB receiver." = "컴퓨터에서 Deck을 열거나 Deck USB 수신기를 꽂으세요.";
 "Medium" = "보통";
 "Message" = "메시지";
 "Message box" = "메시지 상자";
-"Message your Mac" = "Mac에 보낼 메시지";
+"Message your computer" = "컴퓨터에 보낼 메시지";
 "More Keys" = "다른 키";
 "Next" = "다음";
 "Next Button" = "다음 버튼";
@@ -224,8 +224,8 @@
 "See how to change slides from your watch again." = "시계로 슬라이드를 넘기는 방법을 다시 볼 수 있어요.";
 "Send Mac Download Link" = "Mac용 다운로드 링크 보내기";
 "Send the Download Link to My Mac" = "내 Mac으로 다운로드 링크 보내기";
-"Send to Mac" = "Mac으로 보내기";
-"Sends a left click at the Mac's cursor instead of the right arrow key. Use it for slides or apps that advance on click." = "오른쪽 화살표 키 대신 Mac 커서 위치에서 왼쪽 클릭을 보내요. 클릭해야 넘어가는 슬라이드나 앱에서 사용하세요.";
+"Send to computer" = "컴퓨터로 보내기";
+"Sends a left click at the computer's cursor instead of the right arrow key. Use it for slides or apps that advance on click." = "오른쪽 화살표 키 대신 컴퓨터 커서 위치에서 왼쪽 클릭을 보내요. 클릭해야 넘어가는 슬라이드나 앱에서 사용하세요.";
 "Sends the next key as a Command shortcut." = "다음에 누르는 키를 Command 단축키로 보내요.";
 "Set total duration for progress tracking and overtime alerts" = "총 발표 시간을 설정하면 진행 상황과 시간 초과를 알려 드려요";
 "Setting up" = "설정 방법";
@@ -258,7 +258,7 @@
 "Tap to connect over Bluetooth" = "탭하여 Bluetooth로 연결";
 "Tap your finger and thumb together twice for the next slide (Series 9 or newer)." = "엄지와 검지를 두 번 맞대면 다음 슬라이드로 넘어가요(Series 9 이상).";
 "Tap your index finger and thumb together twice. Works with your wrist raised (Series 9 or newer)." = "엄지와 검지를 두 번 맞대세요. 손목을 든 상태에서 작동해요(Series 9 이상).";
-"Tap your Mac to connect" = "연결할 Mac을 탭하세요";
+"Tap a device to connect" = "연결할 디바이스를 탭하세요";
 "Tap your Mac's name to connect" = "Mac 이름을 탭해 연결하세요";
 "Technical details to share if you contact support." = "지원팀에 문의할 때 공유할 기술 정보예요.";
 "Terms of Use (EULA)" = "이용 약관(EULA)";
@@ -283,7 +283,7 @@
 "Turn on the **Local Network** switch." = "**로컬 네트워크** 스위치를 켜세요.";
 "Turn the Crown" = "크라운을 돌리세요";
 "Type or dictate" = "입력하거나 받아쓰기";
-"Typing on Mac" = "Mac에 입력 중";
+"Typing on computer" = "컴퓨터에 입력 중";
 "Unlock scrolling" = "스크롤 고정 해제";
 "Up" = "위";
 "Update Available (v%@)" = "업데이트 있음(v%@)";
@@ -293,16 +293,17 @@
 "View on GitHub" = "GitHub에서 보기";
 "Wait 3 seconds between flicks so you don’t skip slides by accident." = "실수로 슬라이드를 건너뛰지 않도록 한 번 튕긴 뒤 3초 동안 기다려요.";
 "Waiting for your iPhone…" = "iPhone을 기다리는 중…";
-"We found your Mac. Choose it below." = "Mac을 찾았어요. 아래에서 선택하세요.";
+"We found these devices nearby." = "가까이 있는 디바이스를 찾았어요.";
 "We'll guide you through each step" = "단계마다 안내해 드려요";
 "Welcome" = "환영합니다";
 "Welcome to Deck" = "Deck에 오신 것을 환영합니다";
 "When you present:" = "발표할 때:";
 "When you see this, tap **Allow**." = "이 알림이 나타나면 **허용**을 탭하세요.";
 "Wireless slide control" = "무선 슬라이드 제어";
+"With a Deck USB receiver, Spotlight, Snap to Buttons and the snap haptic don’t work." = "Deck USB 수신기를 쓸 때는 스포트라이트, ‘버튼에 스냅’, 스냅 햅틱이 작동하지 않아요.";
 "Works with your slides" = "쓰던 슬라이드 그대로";
 "Wrist Flick" = "손목 튕기기";
-"Write on the phone first, then send it to the Mac in one go." = "휴대폰에서 먼저 작성한 다음 Mac으로 한 번에 보내세요.";
+"Write on the phone first, then send it to the computer in one go." = "휴대폰에서 먼저 작성한 다음 컴퓨터로 한 번에 보내세요.";
 "You're all set!" = "준비가 끝났어요!";
 "You're connected!" = "연결됐어요!";
 "You're ready!" = "준비됐어요!";

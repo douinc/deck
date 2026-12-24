@@ -1,6 +1,6 @@
 /* Keys are the English texts in the Swift sources. See Localization in wiki/Contributing.md. */
 
-"**Hold** the big white button and aim your iPhone to move the Mac's cursor. Tap it to click." = "大きな白いボタンを**押したまま**iPhoneを向けると、Macのカーソルが動きます。タップするとクリックします。";
+"**Hold** the big white button and aim your iPhone to move the cursor. Tap it to click." = "大きな白いボタンを**押したまま**iPhoneを向けると、カーソルが動きます。タップするとクリックします。";
 "**Hold** the scroll button and slide to scroll. **Double-tap** it to scroll with the whole screen." = "スクロールボタンを**押したまま**スライドするとスクロールします。**ダブルタップ**すると、画面全体でスクロールできます。";
 "**Touch and hold** any other button to move, resize or hide buttons, or to pick a different main button." = "ほかのボタンを**長押し**すると、ボタンの移動、サイズ変更、非表示や、メインボタンの変更ができます。";
 "-%@ remaining" = "残り %@";
@@ -63,7 +63,7 @@
 "Crown clockwise = previous slide, counterclockwise = next slide." = "Crownを時計回りで前のスライド、反時計回りで次のスライド。";
 "Customize Buttons" = "ボタンをカスタマイズ";
 "Deck can change slides" = "Deckでスライドを切り替えられます";
-"Deck can't look for your Mac" = "DeckからMacを検索できません";
+"Deck can't look for devices" = "Deckからデバイスを検索できません";
 "Deck Is on My Mac" = "MacにDeckを入れました";
 "Deck is open on your Mac" = "MacでDeckが開いている";
 "Deck needs a small free helper app on the Mac you present from. It sits quietly at the top of your Mac's screen." = "発表に使うMacに、無料の小さな補助アプリを入れてください。Macの画面上部で静かに動作します。";
@@ -115,7 +115,7 @@
 "Hide %@" = "%@を非表示";
 "Hold and point the phone to move the cursor. Tap to click." = "押したままiPhoneを向けるとカーソルが動きます。タップでクリックします。";
 "Hold and slide across the screen to move the cursor. Tap to click." = "押したまま画面上で指をスライドするとカーソルが動きます。タップでクリックします。";
-"Hold and slide to scroll what is under the Mac's cursor. Double-tap to lock scrolling." = "押したままスライドすると、Macのカーソルの下をスクロールします。ダブルタップでスクロールをロックします。";
+"Hold and slide to scroll what is under the cursor. Double-tap to lock scrolling." = "押したままスライドすると、カーソルの下をスクロールします。ダブルタップでスクロールをロックします。";
 "Hold and slide towards an arrow." = "押したまま矢印の方向にスライドします。";
 "Hold the pointer button and aim the phone to move the cursor. Tap it to click." = "ポインターボタンを押したままiPhoneを向けるとカーソルが動きます。タップするとクリックします。";
 "Hold the pointer button and slide your thumb across the screen to move the cursor, like a trackpad. Tap it to click." = "ポインターボタンを押したまま画面上で親指をスライドすると、トラックパッドのようにカーソルが動きます。タップするとクリックします。";
@@ -145,15 +145,15 @@
 "Look at your Mac" = "Macの画面を確認";
 "Look for the Deck icon at the top-right of your Mac's screen. If it's not there, open Deck from Applications." = "Macの画面右上にDeckのアイコンがあるか確認してください。ない場合は、「アプリケーション」からDeckを開きます。";
 "Look for this at the top of your screen" = "画面上部にあるこのアイコンが目印です";
-"Looking for your Mac…" = "Macを探しています…";
+"Looking for devices…" = "デバイスを探しています…";
 "Main button" = "メインボタン";
 "Main Button" = "メインボタン";
 "Make Main" = "メインにする";
-"Make sure Deck is open on your Mac and both are on the same Wi-Fi." = "MacでDeckが開いていて、両方が同じWi-Fiに接続されていることを確認してください。";
+"Open Deck on your computer, or plug in a Deck USB receiver." = "パソコンでDeckを開くか、Deck USBレシーバーを差し込んでください。";
 "Medium" = "中";
 "Message" = "メッセージ";
 "Message box" = "メッセージ欄";
-"Message your Mac" = "Macに送るメッセージ";
+"Message your computer" = "パソコンに送るメッセージ";
 "More Keys" = "その他のキー";
 "Next" = "次へ";
 "Next Button" = "「次へ」ボタン";
@@ -224,8 +224,8 @@
 "See how to change slides from your watch again." = "Apple Watchでスライドを切り替える方法をもう一度見られます。";
 "Send Mac Download Link" = "Mac用ダウンロードリンクを送る";
 "Send the Download Link to My Mac" = "ダウンロードリンクをMacに送る";
-"Send to Mac" = "Macに送信";
-"Sends a left click at the Mac's cursor instead of the right arrow key. Use it for slides or apps that advance on click." = "右矢印キーの代わりに、Macのカーソル位置で左クリックします。クリックで進むスライドやアプリで使います。";
+"Send to computer" = "パソコンに送信";
+"Sends a left click at the computer's cursor instead of the right arrow key. Use it for slides or apps that advance on click." = "右矢印キーの代わりに、パソコンのカーソル位置で左クリックします。クリックで進むスライドやアプリで使います。";
 "Sends the next key as a Command shortcut." = "次のキーをCommandショートカットとして送信します。";
 "Set total duration for progress tracking and overtime alerts" = "進み具合の表示と時間超過の通知に使う、全体の発表時間を設定します";
 "Setting up" = "設定方法";
@@ -258,7 +258,7 @@
 "Tap to connect over Bluetooth" = "タップしてBluetoothで接続";
 "Tap your finger and thumb together twice for the next slide (Series 9 or newer)." = "人差し指と親指を2回合わせると次のスライドに進みます(Series 9以降)。";
 "Tap your index finger and thumb together twice. Works with your wrist raised (Series 9 or newer)." = "人差し指と親指を2回合わせます。手首を上げているときに使えます(Series 9以降)。";
-"Tap your Mac to connect" = "接続するMacをタップ";
+"Tap a device to connect" = "接続するデバイスをタップ";
 "Tap your Mac's name to connect" = "Macの名前をタップして接続します";
 "Technical details to share if you contact support." = "サポートに問い合わせるときに共有できる技術情報です。";
 "Terms of Use (EULA)" = "利用規約(EULA)";
@@ -283,7 +283,7 @@
 "Turn on the **Local Network** switch." = "「**ローカルネットワーク**」のスイッチをオンにします。";
 "Turn the Crown" = "Crownを回す";
 "Type or dictate" = "入力または音声入力";
-"Typing on Mac" = "Macに入力中";
+"Typing on computer" = "パソコンに入力中";
 "Unlock scrolling" = "スクロールのロックを解除";
 "Up" = "上";
 "Update Available (v%@)" = "アップデートがあります(v%@)";
@@ -293,16 +293,17 @@
 "View on GitHub" = "GitHubで見る";
 "Wait 3 seconds between flicks so you don’t skip slides by accident." = "フリックの間隔を3秒空けて、スライドの飛ばしすぎを防ぎます。";
 "Waiting for your iPhone…" = "iPhoneを待っています…";
-"We found your Mac. Choose it below." = "Macが見つかりました。下から選んでください。";
+"We found these devices nearby." = "近くにあるデバイスです。";
 "We'll guide you through each step" = "手順を1つずつご案内します";
 "Welcome" = "ようこそ";
 "Welcome to Deck" = "Deckへようこそ";
 "When you present:" = "発表するとき:";
 "When you see this, tap **Allow**." = "この画面が表示されたら、「**許可**」をタップします。";
 "Wireless slide control" = "ワイヤレスでスライド操作";
+"With a Deck USB receiver, Spotlight, Snap to Buttons and the snap haptic don’t work." = "Deck USBレシーバーでは、「スポットライト」、「ボタンにスナップ」、スナップ時の触覚フィードバックは使えません。";
 "Works with your slides" = "いつものスライドで使える";
 "Wrist Flick" = "手首フリック";
-"Write on the phone first, then send it to the Mac in one go." = "先にスマートフォンで文章を書き、まとめてMacに送信します。";
+"Write on the phone first, then send it to the computer in one go." = "先にスマートフォンで文章を書き、まとめてパソコンに送信します。";
 "You're all set!" = "設定が完了しました";
 "You're connected!" = "接続しました";
 "You're ready!" = "準備ができました";

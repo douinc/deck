@@ -65,13 +65,8 @@ class Haptics(context: Context, private val prefs: Prefs) {
         HapticStrength.STRONG -> predefined(EFFECT_HEAVY_CLICK, 25, 0.9f)
     }
 
-    /** A light key tap. */
-    fun light() = when (prefs.hapticStrength) {
-        HapticStrength.OFF -> Unit
-        HapticStrength.LIGHT -> faint(6, 0.2f)
-        HapticStrength.MEDIUM -> predefined(EFFECT_TICK, 10, 0.35f)
-        HapticStrength.STRONG -> predefined(EFFECT_CLICK, 20, 0.6f)
-    }
+    /** A key on the keyboard bar, or a shortcut went out. */
+    fun key() = impact()
 
     /** A firm tap (pointer click, .rigid). */
     fun rigid() = when (prefs.hapticStrength) {

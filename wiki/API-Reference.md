@@ -234,7 +234,7 @@ final class PointerController: ObservableObject {
     var send: ((PointerMessage) -> Void)?
 
     func pressBegan()
-    func pressEnded()   // A press under 0.18 s sends .click (trackpad: a still press under 0.3 s)
+    func pressEnded()   // A press under 0.18 s that turned less than 2° sends .click (trackpad: a still press under 0.3 s)
     func dragChanged(translation: CGSize, time: Date)   // Trackpad mode: thumb travel since the press began
     func cancel()       // Stops without clicking
 }
@@ -540,7 +540,7 @@ class ExtendedSessionManager: NSObject, ObservableObject, WKExtendedRuntimeSessi
 | `pointerSpotlight` | Bool | Spotlight while the pointer is held |
 | `pointerSnap` | Bool | Snap to Buttons |
 | `pointerSnapStrength` | String | Snap strength: `light`, `medium` (default) or `strong` |
-| `hapticStrength` | String | Control haptics: `off`, `light`, `medium` (default) or `strong` |
+| `hapticStrength` | String | Control and key haptics: `off`, `light`, `medium` (default) or `strong` |
 | `pointerSnapHapticStrength` | String | Snap haptic, same values. Each level is one step firmer than the control haptic's (Light is a selection tick) |
 | `pointerMode` | String | `aim` (default) or `trackpad` |
 | `arcHiddenButtons` | [String] | Buttons hidden in Arrange mode |
