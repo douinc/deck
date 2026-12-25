@@ -1,3 +1,8 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["pillow", "playwright", "numpy", "qrcode"]
+# ///
 """Render the landscape film with the store assets and an original 120 BPM score.
 Requires the render.py dependencies plus NumPy and qrcode.
 """
@@ -7,9 +12,10 @@ import wave
 import qrcode
 
 import numpy as np
+from PIL import Image
 from playwright.sync_api import sync_playwright
 
-from render import ROOT, GOLD, THREE, TIMELINE, prepare_scene, ensure_three, assemble, encode
+from render import ROOT, GOLD, THREE, TIMELINE, prepare_scene, ensure_three, add_motion, assemble, encode, stamp
 
 
 def score(path, duration):
@@ -88,7 +94,7 @@ def setup(page, scene, stores):
         page.add_script_tag(path=THREE)
         page.evaluate((ROOT/'watch.js').read_text())
     elif scene != 'end':
-        page.evaluate((ROOT/'motion.js').read_text(), scene)
+        add_motion(page, scene)
     page.evaluate((ROOT/'youtube.js').read_text(), {
         'scene': scene, 'stores': stores, 'logo': (GOLD/'appstore/captures/logo.png').as_uri()
     })
@@ -124,3 +130,10 @@ if __name__ == '__main__':
     ensure_three()
     with TemporaryDirectory() as directory:
         film(Path(directory))
+    # The landing page's poster: the cursor snapping, from the first scene
+    with TemporaryDirectory() as directory:
+        still = Path(directory)/'poster.png'
+        encode('-ss',2.1,'-i',ROOT/'Deck-YouTube.mp4','-frames:v',1,still)
+        Image.open(still).convert('RGB').resize((1280,720),Image.Resampling.LANCZOS).save(
+            GOLD.parent/'public/web/remote-poster.webp',quality=86,method=6)
+    stamp('film')

@@ -84,6 +84,7 @@ targets:
       path: iPhoneApp/Info.plist
       properties:
         CADisableMinimumFrameDurationOnPhone: true  # Allows 120 Hz, for fresher thumb positions
+        ITSAppUsesNonExemptEncryption: false  # Only iOS's own encryption; revisit if Deck adds its own
         CFBundleName: Deck
         CFBundleShortVersionString: "2.4.0"
         UILaunchScreen: {}

@@ -20,6 +20,8 @@
 	<string>2.4.0</string>
 	<key>CFBundleVersion</key>
 	<string>1</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Deck uses Bluetooth to connect to your Mac when Wi-Fi isn't available.</string>
 	<key>NSBonjourServices</key>

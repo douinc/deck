@@ -161,23 +161,18 @@ The landing page, the App Store panels and the film share one look: Archivo set 
 | Translated landing pages | `localization/landing/*.json` and `index.html` | `python3 scripts/build-site.py` writes `ko/`, `ja/`, `zh/`, `es/`, `fr/`, `de/` and `pt/` |
 | Support page | `support/index.html` | [deck.dou.so/support](https://deck.dou.so/support) |
 | Privacy and terms | `PRIVACY_POLICY.html`, `TERMS_OF_SERVICE.html` | Linked from the site and the paywall |
-| Web captures and font | `public/web/` | Used by the site |
-| Store screenshots and previews | `marketing/remote-keyboard/render.py` | Eight PNGs and `preview.mp4` in each of `app-store/` and `google-play/` under `marketing/remote-keyboard/` |
+| App captures | `just capture` (`marketing/capture.py`) | The phone screens in `public/web/`, `marketing/appstore/captures/` and `marketing/remote-keyboard/captures/` |
+| Store screenshots and previews | `just panels` (`marketing/remote-keyboard/render.py`) | Eight PNGs and `preview.mp4` in each of `app-store/` and `google-play/` under `marketing/remote-keyboard/`, plus `public/web/og.png` and `shortcut.webp` |
 | README gallery | Selected PNGs from those two directories | Referenced directly in `README.md` |
-| YouTube film | `marketing/remote-keyboard/youtube.py` | `Deck-YouTube.mp4` · [Published video](https://youtu.be/OWpumppCfY8) |
+| YouTube film | `just film` (`marketing/remote-keyboard/youtube.py`) | `Deck-YouTube.mp4` and `public/web/remote-poster.webp` · [Published video](https://youtu.be/OWpumppCfY8) |
+| Store texts | `marketing/store-listings/*.md` | Pasted into App Store Connect and Play Console |
 | App icons and logos | `deck-logo.png` | `just regen-icons` |
 
 GitHub Pages serves the repository root on `main`. Keep the store links in `index.html` current before rendering the film. The end card uses them for its QR codes.
 
-Install Chrome and FFmpeg. From the repository root, run these commands in a Python 3 virtual environment. The renderer downloads and verifies Three.js on first use.
+`just assets` rebuilds the captures, panels and film in one go. It needs Xcode, uv, Chrome and FFmpeg, and `video/assets/sfx` for the sounds. See [[Releasing]] for when to run it and how it works.
 
-```bash
-python3 -m pip install Pillow playwright numpy qrcode
-python3 marketing/remote-keyboard/render.py
-python3 marketing/remote-keyboard/youtube.py
-```
-
-Keep `marketing/appstore/` and `marketing/play/` as design references. Check the regenerated images, video and QR destinations before publishing.
+Keep `marketing/appstore/` and `marketing/play/`: the panels are built from their templates.
 
 ## Wiki
 

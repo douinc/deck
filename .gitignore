@@ -16,4 +16,5 @@ build
 iPhoneApp/Deck.storekit
 .omc
 WatchApp/Info.plist
-.claude
+.claude/*
+!.claude/skills/

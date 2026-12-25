@@ -431,6 +431,7 @@ case-usb:
     uv run --script UsbReceiver/case/build.py
     uv run --script UsbReceiver/case/web.py
     if command -v blender >/dev/null; then blender -b --factory-startup -P UsbReceiver/case/render.py >/dev/null; fi
+    uv run --with pillow python -c "from PIL import Image; Image.open('UsbReceiver/case/preview.png').convert('RGB').save('public/web/deck-case.webp', quality=82)"
 
 # Show the USB receiver's status output
 monitor-usb:
@@ -438,6 +439,44 @@ monitor-usb:
     set -euo pipefail
     port=${USB_RECEIVER_PORT:-$(arduino-cli board list | awk '/xiaonRF52840/ && /^\/dev/ {print $1; exit}')}
     arduino-cli monitor -p "$port"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Release assets (see wiki/Releasing.md)
+# ─────────────────────────────────────────────────────────────────────────────
+
+# Check versions, texts and generated images for a release ("--strict" also fails on stale assets)
+release-check *args:
+    python3 scripts/release-check.py {{ args }}
+
+# Rebuild every generated image and video from the current app
+assets: capture
+    #!/usr/bin/env bash
+    set -euo pipefail
+    just film & film=$!
+    just panels
+    wait $film
+
+# Photograph the current iPhone app in a simulator, for the website, store panels and films
+capture:
+    just generate
+    uv run --script marketing/capture.py
+
+# Photograph the Apple Watch app (then update the watch product photos to match)
+capture-watch:
+    just generate
+    uv run --script marketing/capture.py --watch
+
+# Render the store panels, preview videos and the website's share image
+panels:
+    uv run --script marketing/remote-keyboard/render.py
+
+# Render the YouTube film and its poster
+film:
+    uv run --script marketing/remote-keyboard/youtube.py
+
+# Record that an asset still matches the app, after looking at it (captures, panels, film, watch)
+accept-asset group:
+    python3 scripts/release-check.py --accept {{ group }}
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Homebrew Tap

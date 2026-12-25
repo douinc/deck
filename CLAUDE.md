@@ -37,12 +37,14 @@ deck/
 ├── UsbReceiver/         # USB dongle receiver firmware (XIAO nRF52840)
 ├── LiveActivityWidget/  # iPhone timer Live Activity
 ├── marketing/remote-keyboard/ # Current store panels and films
+├── marketing/store-listings/  # App Store and Google Play texts, one file per language
 ├── Shared/              # Shared code (RemoteCommand.swift)
 ├── localization/landing/   # Landing page translations, one JSON per language
-├── scripts/             # build-site.py (translated pages), check-strings.py (Apple strings)
+├── scripts/             # build-site.py (translated pages), check-strings.py (Apple strings), release-check.py
 ├── wiki/                # GitHub wiki documentation
 ├── public/              # Logos, web captures and README images
 ├── build/               # Build artifacts
+├── .claude/skills/      # release: texts, images and store pages for a release
 ├── .github/             # GitHub Actions workflows
 ├── project.yml          # XcodeGen project configuration
 └── justfile             # Build and deployment commands
@@ -53,6 +55,8 @@ deck/
 Reference @justfile and `wiki/Building.md` for platform-specific commands.
 
 ## Distribution
+
+Follow `wiki/Releasing.md` for every release; the `release` skill (`.claude/skills/release/`) carries it out. When a change alters what the app looks like or does, run `just assets` and update the texts it lists. `just release-check` finds disagreeing versions, missing translations, store texts over the limit and stale images; `--strict` must pass before tagging.
 
 For each release, move the `CHANGELOG.md` entries under a `## v{version}` heading and add a matching row at the top of the What's new section (`#updates`) in `index.html`, the landing page. Then add the new texts to `localization/landing/*.json` and run `python3 scripts/build-site.py` to rebuild the translated pages.
 

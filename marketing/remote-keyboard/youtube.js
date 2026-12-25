@@ -4,7 +4,7 @@ async ({scene, logo, stores}) => {
   const title = panel.querySelector('h1');
   const copy = panel.querySelector('header p');
   const titles = {
-    aim: ['Aim your phone.', 'Hold the pointer to aim. On Mac, the cursor snaps to buttons and links. Tap to click.'],
+    aim: ['Aim your phone.', 'Hold the pointer to aim. The cursor snaps to buttons and links. Tap to click.'],
     trackpad: ['Or slide your thumb.', 'Use your phone as a trackpad. Tap the pointer to start presenting.'],
     keyboard: ['Type from the stage.', 'Search on your computer with your phone’s keyboard.'],
     dictation: ['Speak to type.', 'Use iPhone Dictation or Samsung voice input to type on your computer.'],

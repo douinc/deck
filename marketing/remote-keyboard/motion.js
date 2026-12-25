@@ -1,4 +1,4 @@
-scene => {
+({scene, layout}) => {
   const panel = document.querySelector('.on');
   const phone = panel.querySelector('.phone');
   const slide = panel.querySelector('.slide');
@@ -9,7 +9,11 @@ scene => {
   const ease = x => .5 - .5 * Math.cos(Math.PI * Math.min(1, Math.max(0,x)));
   const pulse = (t,at) => Math.exp(-(((t-at)/.14)**2));
 
-  function contact(x,y,intensity) {
+  // Positions come from the app itself (captures/layout.json), in percent of the screen
+  function contact(button,dx,dy,intensity) {
+    const {x: left, y: top, size} = layout[button];
+    const x = left+dx, y = top+dy;
+    touch.style.width = size+.5+'%';
     touch.style.left = x+'%';
     touch.style.top = y+'%';
     touch.style.opacity = intensity;
@@ -26,9 +30,9 @@ scene => {
     const aim = scene === 'aim';
     panel.classList.replace('night', aim ? 'amber' : 'mint');
     if (aim) {
-      caption('Aim your<br>phone.', 'Hold the pointer and aim. On Mac, the cursor snaps to nearby buttons and links.', 'Aim.', 'Tap.');
+      caption('Aim your<br>phone.', 'Hold the pointer and aim. The cursor snaps to nearby buttons and links.', 'Aim.', 'Tap.');
     } else {
-      caption('Use it as<br>a trackpad.', 'Slide your thumb from the pointer. Snap to Buttons on Mac helps you hit small targets.', 'Slide.', 'Tap.');
+      caption('Use it as<br>a trackpad.', 'Slide your thumb from the pointer. Snap to Buttons helps you hit small targets.', 'Slide.', 'Tap.');
     }
     slide.innerHTML = '<h2>'+(aim?'Team meeting':'Project update')+'</h2><div class="target"></div>';
     const target = slide.querySelector('.target');
@@ -43,7 +47,7 @@ scene => {
       const click = pulse(t,2.67);
       if (aim) phone.style.transform = 'rotate('+(-8*move*(1-ease((t-2.95)/.73)))+'deg)';
       const drag = aim || t>2.36 ? 0 : move;
-      contact(87-25*drag,65-21*drag,hold+click);
+      contact('pointer',-25*drag,-21*drag,hold+click);
       // Approach from above the phone in Aim mode and beside it in Trackpad mode.
       const x = aim ? 882-398*move-213*snap : 443-118*move-54*snap;
       const y = aim ? 142+58*move+4*snap : 528-211*move-113*snap;
@@ -109,7 +113,7 @@ scene => {
     const phrase = 'solar eclipse';
     return t => {
       keyboard.style.transform = 'translateY('+(100-100*ease((t-.33)/.4))+'%)';
-      contact(81,48,pulse(t,.3));
+      contact('keyboard',0,0,pulse(t,.3));
       const listening = t>=.95 && t<3.6;
       let text = '';
       if (voice) {
@@ -160,7 +164,7 @@ scene => {
     }
     return t => {
       surface.style.transform = 'translateY('+(100-100*ease((t-.32)/.39))+'%)';
-      contact(81,48,pulse(t,.3));
+      contact('keyboard',0,0,pulse(t,.3));
       const armed = t>=1.1 && t<2.82;
       const pressed = t>=2.15 && t<2.72;
       modifier.classList.toggle('down',armed);
@@ -177,7 +181,7 @@ scene => {
   function scrollDemo(t) {
     const progress = ease((t-.45)/1.9);
     panel.querySelector('.questions').scrollTop = 222*progress;
-    contact(70,85-progress*24,ease((t-.2)/.22)*(1-ease((t-2.4)/.28)));
+    contact('scroll',0,-24*progress,ease((t-.2)/.22)*(1-ease((t-2.4)/.28)));
   }
 
   const demos = {
