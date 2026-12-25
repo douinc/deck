@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   build:
-    name: Test and build the Play bundle
+    name: Test and build
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -40,21 +40,74 @@ jobs:
       - name: Test and lint
         run: ./gradlew testDebugUnitTest lintDebug
 
-      # Secrets aren't passed to pull requests from forks: the bundle is then unsigned
-      - name: Decode upload key
-        env:
-          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      # Unsigned: only the bundle job below can read the upload key
+      - name: Build release bundle
+        run: ./gradlew bundleRelease
+
+  bundle:
+    name: Sign the Play bundle
+    needs: build
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    # Google Cloud only trusts this environment, which accepts main and v* tags
+    environment:
+      name: android-production
+      deployment: false
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      # The upload key's public certificate, as Play Console shows it
+      UPLOAD_CERT_SHA256: 83:98:CD:A5:D2:69:11:39:65:7D:E8:B5:AE:11:61:AF:67:73:6A:7A:6F:41:AE:88:69:AA:FD:DA:55:D7:20:08
+    defaults:
+      run:
+        working-directory: AndroidApp
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      # This job handles the signing key, so it restores no caches
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-disabled: true
+
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          workload_identity_provider: projects/1040434749267/locations/global/workloadIdentityPools/github-action/providers/github
+          service_account: deck-app--ci--prod@infrastructure-447408.iam.gserviceaccount.com
+
+      - name: Fetch upload key
         run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
-            echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
-          fi
+          umask 077
+          for key in UPLOAD_KEYSTORE UPLOAD_KEYSTORE_PASSWORD; do
+            gcloud secrets versions access latest --project=dou-secrets-prod \
+              --secret="deck-app__production__$key" --out-file="$RUNNER_TEMP/$key" --quiet
+          done
 
       - name: Build release bundle
         env:
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEYSTORE_FILE: ${{ runner.temp }}/UPLOAD_KEYSTORE
           ANDROID_VERSION_CODE: ${{ github.run_number }}
-        run: ./gradlew bundleRelease
+        run: |
+          ANDROID_KEYSTORE_PASSWORD=$(cat "$RUNNER_TEMP/UPLOAD_KEYSTORE_PASSWORD")
+          echo "::add-mask::$ANDROID_KEYSTORE_PASSWORD"
+          export ANDROID_KEYSTORE_PASSWORD
+          ./gradlew --no-daemon bundleRelease
+
+      - name: Remove upload key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/UPLOAD_KEYSTORE" "$RUNNER_TEMP/UPLOAD_KEYSTORE_PASSWORD"
+
+      - name: Check the signature
+        run: |
+          keytool -printcert -jarfile app/build/outputs/bundle/release/app-release.aab | grep -F "$UPLOAD_CERT_SHA256" \
+            || { echo "::error::The bundle isn't signed with the upload key"; exit 1; }
 
       - name: Upload bundle
         uses: actions/upload-artifact@v4
@@ -62,7 +115,3 @@ jobs:
           name: Deck-android-aab
           path: AndroidApp/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
-
-      - name: Remove upload key
-        if: always()
-        run: rm -f "$RUNNER_TEMP/upload.jks"
