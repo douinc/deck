@@ -331,6 +331,24 @@ setup-notary:
     @echo ""
     xcrun notarytool store-credentials {{ notary_profile }} --team-id HD35YQ72U4
 
+# Build the current version's tag on DOU's Mac: notarized DMG into build/, iPhone and Watch
+# to App Store Connect ("false" skips that upload). Needs access to douinc/deck-release.
+release-apple upload="true":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    case "{{ upload }}" in true|false) ;; *) echo "❌ Use: just release-apple [true|false]"; exit 1 ;; esac
+    git ls-remote --exit-code --tags origin "refs/tags/v{{ version }}" >/dev/null || { echo "❌ Push the tag v{{ version }} first"; exit 1; }
+    run=$(gh workflow run release.yml -R douinc/deck-release -f version="{{ version }}" -f upload="{{ upload }}" | grep -oE '[0-9]+$')
+    echo "🔨 https://github.com/douinc/deck-release/actions/runs/$run"
+    sleep 10
+    gh run watch "$run" -R douinc/deck-release --exit-status --interval 15 >/dev/null \
+        || { echo "❌ The build failed or can't be followed: see the link above"; exit 1; }
+    mkdir -p build
+    rm -f "build/Deck-{{ version }}.dmg"
+    gh run download "$run" -R douinc/deck-release -n Deck-dmg -D build
+    xcrun stapler validate "build/Deck-{{ version }}.dmg"
+    echo "✅ build/Deck-{{ version }}.dmg is signed and notarized"
+
 # Test-build the current version's tag, unsigned, on DOU's Mac (needs access to douinc/deck-release)
 check-apple:
     gh workflow run check.yml -R douinc/deck-release -f version="{{ version }}"
