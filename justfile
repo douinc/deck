@@ -2,7 +2,7 @@
 # Run `just` to see available commands
 
 set shell := ["bash", "-uc"]
-set dotenv-load
+set dotenv-filename := ".env.local"
 
 # Find the most recently modified DerivedData folder
 derived_data := `ls -td ~/Library/Developer/Xcode/DerivedData/Deck-* 2>/dev/null | head -1`
@@ -72,7 +72,7 @@ build-mac:
 # Build iOS app for physical device
 build-ios:
     @if [ -z "${XCODE_DEVICE_ID:-}" ]; then \
-        echo "Error: XCODE_DEVICE_ID not set. Create .env file with XCODE_DEVICE_ID=your-udid"; \
+        echo "Error: XCODE_DEVICE_ID not set. Create .env.local with XCODE_DEVICE_ID=your-udid"; \
         exit 1; \
     fi
     xcodebuild -scheme DeckiOS -destination 'id={{ env("XCODE_DEVICE_ID", "") }}' build

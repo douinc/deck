@@ -199,6 +199,10 @@ brew trust douinc/tap
 
 Team ID: `HD35YQ72U4` (DOU Inc.)
 
+## Branches
+
+Branch from `main` and merge back into it. Name branches `{type}/{issue}-{description}` in lowercase kebab case, without the issue number if there is none. Types: `feature`, `fix`, `hotfix`, `chore`, `refactor`. This applies to branches made by agents too.
+
 ## When Modifying This Project
 
 1. Edit Swift source files directly

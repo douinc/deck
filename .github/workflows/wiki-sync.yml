@@ -85,9 +85,8 @@ jobs:
         REPO_URL="https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.wiki.git"
 
         git clone "$REPO_URL" wiki-repo 2>/dev/null || {
-          echo "⚠️ Wiki not initialized. Please create a wiki page manually first."
-          echo "Go to: https://github.com/${{ github.repository }}/wiki"
-          exit 0
+          echo "::error::The wiki has no pages yet. Save a first page at https://github.com/${{ github.repository }}/wiki, then run this again."
+          exit 1
         }
 
         rm -rf wiki-repo/*

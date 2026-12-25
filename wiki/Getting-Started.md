@@ -99,7 +99,7 @@ xcrun simctl launch booted com.dou.clicker-ios -previewRemote -previewLimit 1200
    xcrun devicectl list devices
    just list-devices
    ```
-2. Copy `.env.template` to `.env` and fill it in:
+2. Copy `.env.example` to `.env.local` and fill it in:
    ```bash
    XCODE_DEVICE_ID=<xcodebuild UDID>
    DEVICECTL_ID=<devicectl UUID>

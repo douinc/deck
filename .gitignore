@@ -3,6 +3,7 @@
 
 # User-specific
 .env
+.env.local
 
 # MkDocs
 site/
