@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The Deck USB case has a second triangular opening, in the middle card, and no longer has a hole over the reset button.
+
 ## v2.4.0
 
 - On iPhone and Android, choose the main button, the largest one under your thumb. It is now the pointer; Next and Previous sit on either side of it. If you had already arranged your buttons, Next stays the main button until you change it in Settings.

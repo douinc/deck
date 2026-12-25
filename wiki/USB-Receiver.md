@@ -12,7 +12,7 @@ The firmware and the [case](#case) are open source under the repository's [MIT l
 |---|---|
 | Seeed Studio XIAO nRF52840 or XIAO nRF52840 Sense | Without pin headers, or it won't fit the case. The Sense's microphone and motion sensor are not used. The larger Plus boards don't fit |
 | USB-C data cable | To the computer. Power-only cables light the red LED |
-| Printed case | Two snap-together parts, about 6 cm³ of plastic. No screws or glue |
+| Printed case | Two snap-together parts, about 5 cm³ of plastic. No screws or glue |
 
 No soldering, battery or other parts.
 
@@ -40,7 +40,7 @@ just flash-usb      # build and flash the connected board
 just monitor-usb    # detected host, Bluetooth connections and their interval, queue
 ```
 
-If flashing can't reach the board, double-tap its reset button (a paperclip reaches it through the hole in the case) and run `just flash-usb` again.
+If flashing can't reach the board, open the case, double-tap the reset button and run `just flash-usb` again.
 
 | LED | Meaning |
 |---|---|
@@ -50,7 +50,7 @@ If flashing can't reach the board, double-tap its reset button (a paperclip reac
 
 ## Case
 
-`UsbReceiver/case/` holds the case, shaped like the Deck logo: three fanned cards, each lower than the one in front. The front card holds the board, the back card has a triangular hole for a keyring or carabiner up to 7 mm thick, and the DOU mark is underneath. It measures 42.86 × 37.11 × 7.96 mm closed. It is an original design, drawn from Seeed's board files.
+`UsbReceiver/case/` holds the case, shaped like the Deck logo: three fanned cards, each lower than the one in front. The front card holds the board, the two behind it have triangular holes that save plastic, the back one sized for a keyring or carabiner up to 7 mm thick, and the DOU mark is underneath. It measures 42.86 × 37.11 × 7.96 mm closed. It is an original design, drawn from Seeed's board files.
 
 > Not test-printed yet. The build script checks the fit against a model of the board, and the parts slice without supports, but print one and try it before making a batch.
 
@@ -66,7 +66,7 @@ If flashing can't reach the board, double-tap its reset button (a paperclip reac
 
 **Print.** 0.4 mm nozzle, 0.2 mm layers, no supports, in the orientation of the files (outside faces down). PETG suits the clips better than PLA. Use white or another light color: the status LED shines through a 0.4 mm window in the lid. For two colors, open the 3MF and give `Card borders`, `DOU mark` and `Lid border` a blue filament. The printer then changes filament on the bottom layers of both parts and on the top layers of the two rear cards. For one color, print the two STLs; the borders and the mark become grooves. Use a plastic without carbon or metal, which blocks Bluetooth.
 
-**Assemble.** Flash and test the board first. Lay it in the base, components up and connector in the opening, then press the lid on until both sides click. The reset hole goes over the reset button. To open it, lift the lid with a fingernail or a small flat screwdriver in the slot at the back, above the middle card.
+**Assemble.** Flash and test the board first. Lay it in the base, components up and connector in the opening, then press the lid on until both sides click. The lid only fits one way: the gap in its rim goes over the connector. To open it, lift the lid with a fingernail or a small flat screwdriver in the slot at the back, above the middle card.
 
 **Change it.** Edit `build.py` and run `just case-usb` (needs `uv`). It stops if the board no longer fits, the clips don't catch or a border runs into a hole.
 
@@ -78,7 +78,7 @@ If flashing can't reach the board, double-tap its reset button (a paperclip reac
 | Your cable's plug doesn't reach | `WALL` |
 | You want another fan of cards, or none | `CARDS`, `CARD_W` |
 | You want softer or tighter curves where the cards meet | `BLEND` |
-| Your carabiner needs a bigger hole, or a stronger edge around it | `LOOP_MARGIN` |
+| Your carabiner needs a bigger hole, or a stronger edge around it (changes both holes) | `LOOP_MARGIN` |
 | You want your own mark underneath | `dou-lettermark.svg`, `DOU_W` |
 
 ## How it works

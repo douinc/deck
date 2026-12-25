@@ -25,7 +25,7 @@ import manifold3d as m3d
 import numpy as np
 import trimesh
 from shapely import affinity
-from shapely.geometry import Point, Polygon, box
+from shapely.geometry import Polygon, box
 from shapely.geometry.polygon import orient
 from shapely.ops import polylabel, unary_union
 from svgpathtools import svg2paths
@@ -69,11 +69,10 @@ CARDS = {             # behind the front card: turn in degrees, shift back, heig
 }
 BLEND = 4.0           # radius that rounds the notch where two cards meet
 BORDER_IN, BORDER_W = 0.9, 1.5  # blue outline: distance from the card's edge, width
-LOOP_MARGIN, LOOP_R = 0.8, 1.4  # carabiner hole: plastic left around it, corner radius
+LOOP_MARGIN, LOOP_R = 0.8, 1.4  # triangular holes: plastic left around them, corner radius
 DOU_W = 22.0          # width of the DOU mark underneath
 INLAY = 0.4           # depth of all colored parts: two 0.2 mm layers
 LED_SKIN = 0.4        # plastic left over the LED: it glows through
-RESET_D = 1.8
 
 BOARD_Z = FLOOR + STANDOFF
 BOARD_TOP = BOARD_Z + PCB_T
@@ -174,9 +173,10 @@ def border(card="front"):
     return unary_union(parts).simplify(0.01)
 
 
-def loop_hole():
-    """Carabiner hole: the triangle the back card shows inside its blue outline."""
-    field = step("back").buffer(-BORDER_IN - BORDER_W).difference(step("middle"))
+def card_hole(card):
+    """The triangle a rear card shows inside its blue outline. The back one takes a carabiner."""
+    front = step("middle") if card == "back" else outline()
+    field = step(card).buffer(-BORDER_IN - BORDER_W).difference(front)
     field = max(getattr(field, "geoms", [field]), key=lambda f: f.area)
     return field.buffer(-LOOP_MARGIN - LOOP_R).buffer(LOOP_R, quad_segs=24).simplify(0.005)
 
@@ -246,7 +246,8 @@ def build_base():
     body -= block(IN_X / 2 - 0.5, OUT_X / 2 + 1, -w, w, BOARD_TOP - USB_GAP, SEAM + 1)
     # Slot at the back, above the middle card, for a fingernail
     body -= block(-OUT_X / 2 - 1, -OUT_X / 2 + 0.8, -4, 4, SEAM - 0.8, SEAM + 1)
-    body -= prism(loop_hole(), -1, SEAM)
+    for card in CARDS:
+        body -= prism(card_hole(card), -1, SEAM)
     return body - base_borders() - prism(dou_mark(), -1, INLAY)
 
 
@@ -267,7 +268,6 @@ def build_lid():
         y0, y1 = sorted((s * y, s * (y - LIP)))
         body += block(-CLIP_X, CLIP_X, y0, y1, BOARD_TOP + CLIP_DOWN, SEAM + EPS)
         body += bump(s)
-    body -= m3d.Manifold.cylinder(TOTAL, RESET_D / 2, quality=48).translate((*RESET, SEAM - 0.5))
     body -= prism(led_window(), SEAM - 1, TOTAL - LED_SKIN)
     return body - prism(border(), TOTAL - INLAY, TOTAL + 1)
 
@@ -302,14 +302,18 @@ def check(base, lid, inlays):
     # The board has to drop in from above
     for z in np.arange(0, 8, 0.5):
         assert overlap(base, board.translate((0, 0, float(z)))) < 1e-3, "board can't drop in"
-    loop = loop_hole()
-    assert loop.geom_type == "Polygon" and loop.distance(footprint().exterior) > 3, "too little plastic around the carabiner hole"
-    assert loop.distance(border("back")) > 0.4, "carabiner hole meets the blue outline"
+    holes = {card: card_hole(card) for card in CARDS}
+    for card, hole in holes.items():
+        assert hole.geom_type == "Polygon" and hole.distance(footprint().exterior) > 3, f"too little plastic outside the {card} hole"
+        assert hole.distance(border(card)) > 0.4, f"{card} hole meets the blue outline"
+        assert hole.distance(rrect(IN_X, IN_Y, IN_R)) > 1.2, f"{card} hole is too close to the board"
+        assert hole.distance(dou_mark()) > 0.8, f"{card} hole meets the DOU mark"
+    assert holes["middle"].distance(holes["back"]) > 3, "too little plastic between the holes"
     # The bumps must really catch: lifting the lid has to run into the base
     assert overlap(base, lid.translate((0, 0, 0.5))) > 0.3, "clips don't hold"
     assert outline().buffer(-CHAMFER - 1).contains(dou_mark()), "DOU mark runs off the front card"
-    for hole in (led_window(), Point(RESET).buffer(RESET_D / 2)):
-        assert border().distance(hole) > 0.25, "border meets the LED window or reset hole"
+    assert overlap(lid.rotate((0, 0, 180)), board) > 1, "the lid would also close the wrong way round"
+    assert border().distance(led_window()) > 0.25, "border meets the LED window"
     for name, solid in {"base": base, "lid": lid, **inlays}.items():
         t = to_trimesh(solid)
         t.merge_vertices()
@@ -374,7 +378,7 @@ def main():
     ])
     x0, y0, x1, y1 = footprint().bounds
     print(f"Closed case: {x1 - x0:.2f} x {y1 - y0:.2f} x {TOTAL:.2f} mm")
-    loop = loop_hole()
+    loop = card_hole("back")
     corners = np.array(loop.exterior.coords)
     longest = np.linalg.norm(corners[:, None] - corners[None], axis=2).max()
     print(f"Carabiner hole: {longest:.1f} mm long, takes a {2 * polylabel(loop, 0.01).distance(loop.exterior):.1f} mm round bar, "
