@@ -105,7 +105,7 @@ The Mac app checks the latest GitHub release once a day and shows "Update Availa
 
 ### Building on DOU's Mac
 
-This repository is public, so its workflows never run on DOU's own Mac: a pull request could otherwise run code there. The Mac accepts jobs only from the private `douinc/deck-release` repository, which builds a `v*` tag whose commit is on `main`. These commands need access to that repository, and the version's tag must be pushed:
+This repository is public, so its workflows never run on DOU's own Mac: a pull request could otherwise run code there. The Mac accepts jobs only from the private `douinc/deck-release` repository, which releases only a `v*` tag whose commit is on `main`. These commands need access to that repository, and the version's tag must be pushed:
 
 ```bash
 just release-apple          # notarized DMG into build/, iPhone and Watch to App Store Connect
@@ -114,6 +114,17 @@ just check-apple            # unsigned test build
 ```
 
 It replaces `just release-mac` and `just release-ios`, which still work on a Mac with the certificates. It doesn't create the GitHub release or submit anything for review.
+
+#### Trying a branch on TestFlight
+
+```bash
+just testflight                    # the current branch, once pushed
+just testflight feature/something
+```
+
+This builds the iPhone and Watch apps of a branch that isn't merged yet and gives them to the internal TestFlight testers. The branch's version stays as it is in the repository: the build shows that version, or the next patch if it is already tagged, with a build number starting with `0.`. The Mac app isn't part of it; for a change on both sides, run the branch's Mac app with `just run-mac`. Only branches of this repository can be built, not forks.
+
+The branch's code runs on DOU's Mac without any keys, and a separate job signs the result. Still, look at what a branch changes before building it.
 
 ## Homebrew cask
 
