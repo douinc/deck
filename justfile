@@ -331,6 +331,10 @@ setup-notary:
     @echo ""
     xcrun notarytool store-credentials {{ notary_profile }} --team-id HD35YQ72U4
 
+# Test-build the current version's tag, unsigned, on DOU's Mac (needs access to douinc/deck-release)
+check-apple:
+    gh workflow run check.yml -R douinc/deck-release -f version="{{ version }}"
+
 # Show the log from the last notarization submission
 notary-log:
     @echo "📋 Recent notarization submissions:"

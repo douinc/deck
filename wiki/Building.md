@@ -103,9 +103,13 @@ just update-tap
 
 The Mac app checks the latest GitHub release once a day and shows "Update Available" in its menu when the tag is newer than the running version, so tag names must be `v` followed by the version.
 
-### CI alternative
+### Building on DOU's Mac
 
-`.github/workflows/release.yml` runs when a `v*` tag is pushed. It archives the Mac app, exports it with a Developer ID, notarizes and staples the app, wraps it in a plain DMG named `Deck-{version}.dmg`, and creates the GitHub release. It needs the repository secrets `BUILD_CERTIFICATE_BASE64`, `P12_PASSWORD`, `KEYCHAIN_PASSWORD`, `APPLE_ID` and `APPLE_APP_SPECIFIC_PASSWORD`. Unlike `just release-mac`, the CI DMG has no custom volume icon or Applications link.
+This repository is public, so its workflows never run on DOU's own Mac: a pull request could otherwise run code there. The Mac accepts jobs only from the private `douinc/deck-release` repository, which builds a `v*` tag whose commit is on `main`. For now it makes unsigned test builds (needs access to that repository):
+
+```bash
+just check-apple
+```
 
 ## Homebrew cask
 
