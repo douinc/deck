@@ -101,9 +101,11 @@ The `update-tap` command:
 3. Recomputes the SHA256, updates `Casks/deck.rb` (version + sha256), and commits/pushes
 
 Requires `gh` auth with workflow access to `douinc/homebrew-tap`, and the GitHub
-release to exist first. The release workflow (`.github/workflows/release.yml`) can
-also auto-refresh the cask by sending a `repository_dispatch` (type `deck-release`)
-to the tap.
+release to exist first.
+
+Never use a self-hosted runner in this repo's workflows: the repo is public. DOU's Mac
+builds Deck only through the private `douinc/deck-release` repo (`just check-apple`
+starts an unsigned test build of the current version's tag).
 
 Users install with:
 ```bash
