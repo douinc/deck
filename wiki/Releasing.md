@@ -67,9 +67,9 @@ Also run the tests: `just test-android`, `just test-windows`, `just test-usb` an
 The website goes live when `main` changes, and describes the new version as the latest. Merge just before you release.
 
 1. Merge to `main`.
-2. `just release-mac` builds the notarized DMG.
-3. Create the GitHub release with tag `v{version}` and the DMG. The tag also builds the Windows app and attaches it.
+2. Tag that commit on `main` as `v{version}` and push the tag. It also builds the Windows app, which creates the GitHub release and attaches `Deck.exe`.
+3. `just release-apple` builds the tag on DOU's Mac: it uploads the iPhone and Watch apps to App Store Connect and downloads the notarized DMG into `build/`. Without access to that Mac, use `just release-mac` and `just release-ios`. Then add the DMG and the notes to the GitHub release (`gh release upload`, `gh release edit`), or create the release if the Windows build hasn't yet.
 4. `just update-tap` updates Homebrew.
-5. `just release-ios` uploads the iPhone and Watch apps. Download the Android bundle from the tag's workflow run.
+5. Download the Android bundle from the tag's workflow run.
 6. In App Store Connect and Play Console, add the new build, What's New text (at most 500 characters for Google Play), screenshots, preview video and store texts. Submit for review.
 7. Upload the film to YouTube if it changed. A new upload has a new address: update it in `index.html`, `README.md` and [[Building]].

@@ -104,8 +104,9 @@ Requires `gh` auth with workflow access to `douinc/homebrew-tap`, and the GitHub
 release to exist first.
 
 Never use a self-hosted runner in this repo's workflows: the repo is public. DOU's Mac
-builds Deck only through the private `douinc/deck-release` repo (`just check-apple`
-starts an unsigned test build of the current version's tag).
+builds Deck only through the private `douinc/deck-release` repo: `just release-apple`
+builds the current version's tag, downloads the notarized DMG and uploads the iPhone and
+Watch build to App Store Connect; `just check-apple` makes an unsigned test build.
 
 Users install with:
 ```bash

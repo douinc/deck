@@ -105,11 +105,15 @@ The Mac app checks the latest GitHub release once a day and shows "Update Availa
 
 ### Building on DOU's Mac
 
-This repository is public, so its workflows never run on DOU's own Mac: a pull request could otherwise run code there. The Mac accepts jobs only from the private `douinc/deck-release` repository, which builds a `v*` tag whose commit is on `main`. For now it makes unsigned test builds (needs access to that repository):
+This repository is public, so its workflows never run on DOU's own Mac: a pull request could otherwise run code there. The Mac accepts jobs only from the private `douinc/deck-release` repository, which builds a `v*` tag whose commit is on `main`. These commands need access to that repository, and the version's tag must be pushed:
 
 ```bash
-just check-apple
+just release-apple          # notarized DMG into build/, iPhone and Watch to App Store Connect
+just release-apple false    # the same without the App Store Connect upload
+just check-apple            # unsigned test build
 ```
+
+It replaces `just release-mac` and `just release-ios`, which still work on a Mac with the certificates. It doesn't create the GitHub release or submit anything for review.
 
 ## Homebrew cask
 

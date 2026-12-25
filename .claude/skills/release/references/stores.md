@@ -14,7 +14,7 @@ Before you submit anything, show the user the version, build, countries, release
 
 App: <https://appstoreconnect.apple.com/apps/6758130180>. Texts: `marketing/store-listings/`. Images: `marketing/remote-keyboard/app-store/`.
 
-1. `just release-ios` archives and uploads the build. Processing takes a while; it appears under TestFlight first. A rejected upload is explained by email to the account holder.
+1. `just release-apple` (or `just release-ios` on a Mac with the certificates) uploads the build. Processing takes a while; it appears under TestFlight first. A rejected upload is explained by email to the account holder.
 2. Create the version with the **+** beside iOS App. The form starts with the last version's texts, so replace all of What's New.
 3. Description, subtitle and keywords can only change together with a new version. Promotional text can change at any time.
 4. Upload the eight PNGs to the 6.9" iPhone set, and `preview.mp4`. Check their order.
