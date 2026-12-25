@@ -11,7 +11,7 @@ See [[Getting-Started]] for prerequisites. The Gradle and Cargo commands below r
 | Android (`AndroidApp/`) | `./gradlew testDebugUnitTest lintDebug` | `./gradlew bundleRelease` produces an Android App Bundle. Configure release signing for Google Play. |
 | Windows (`WindowsApp/`) | `cargo test --locked` and on Windows `cargo clippy --locked --all-targets -- -D warnings` | On Windows run `cargo build --release --locked` for `target/release/Deck.exe`. |
 
-- `.github/workflows/android-app.yml` sets the version code from the workflow run number and uploads `app-release.aab` as the `Deck-android-aab` artifact. Verify signing and the version code before uploading to Google Play.
+- `.github/workflows/android-app.yml` sets the version code from the workflow run number and uploads `app-release.aab` as the `Deck-android-aab` artifact. Only builds of `main` and `v*` tags are signed and uploaded: the `android-production` environment lets them read the upload key from Secret Manager. Pull requests build an unsigned bundle. Verify signing and the version code before uploading to Google Play.
 - `.github/workflows/windows-app.yml` builds the executable and MSIX package. A `v*` tag triggers the workflow to attach `Deck-{version}-windows-x64.exe` to the GitHub release. Check that both the executable and Mac DMG are present.
 
 From a Bash shell with just installed, the corresponding recipes include `just test-android`, `just bundle-android`, `just test-windows` and `just build-windows`.
