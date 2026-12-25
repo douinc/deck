@@ -1,0 +1,65 @@
+name: Move Android upload key
+
+# One-time job: copies the Play upload key from GitHub's secrets to Secret
+# Manager, without printing it. Delete this file once it has run.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: move-android-key
+  cancel-in-progress: false
+
+jobs:
+  move:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Google Cloud only trusts this environment, which accepts main and v* tags
+    environment:
+      name: android-production
+      deployment: false
+    steps:
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          workload_identity_provider: projects/1040434749267/locations/global/workloadIdentityPools/github-action/providers/github
+          service_account: deck-app--ci--prod@infrastructure-447408.iam.gserviceaccount.com
+
+      - name: Copy the key and compare the copies
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          PROJECT: dou-secrets-prod
+        run: |
+          set -euo pipefail
+          umask 077
+          dir=$(mktemp -d "$RUNNER_TEMP/key.XXXXXX")
+          trap 'rm -rf "$dir"' EXIT
+
+          [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] || { echo "::error::The GitHub secrets are empty"; exit 1; }
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$dir/UPLOAD_KEYSTORE"
+          printf '%s' "$KEYSTORE_PASSWORD" > "$dir/UPLOAD_KEYSTORE_PASSWORD"
+
+          # The password must open the key. The certificate it prints is public.
+          keytool -exportcert -rfc -alias upload -keystore "$dir/UPLOAD_KEYSTORE" \
+            -storepass:file "$dir/UPLOAD_KEYSTORE_PASSWORD" > "$dir/cert.pem" 2>/dev/null \
+            || { echo "::error::The password doesn't open the key, or it has no alias named upload"; exit 1; }
+          openssl x509 -in "$dir/cert.pem" -noout -fingerprint -sha256
+
+          for key in UPLOAD_KEYSTORE UPLOAD_KEYSTORE_PASSWORD; do
+            secret="deck-app__production__$key"
+            read_back() { gcloud secrets versions access latest --secret="$secret" --project="$PROJECT" --out-file="$dir/copy" --quiet; }
+            if read_back 2> "$dir/error"; then
+              echo "$key is already there"
+            elif grep -q NOT_FOUND "$dir/error"; then
+              gcloud secrets versions add "$secret" --project="$PROJECT" --data-file="$dir/$key" --quiet
+              read_back
+            else
+              cat "$dir/error"; exit 1
+            fi
+            cmp -s "$dir/copy" "$dir/$key" || { echo "::error::$key in Secret Manager differs from GitHub's"; exit 1; }
+            rm -f "$dir/copy"
+            echo "✅ $key matches"
+          done
