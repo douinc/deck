@@ -12,6 +12,7 @@
 - [[API-Reference]]
 - [[Protocol]]
 - [[Building]]
+- [[Releasing]]
 - [[USB-Receiver]]
 - [[Contributing]]
 

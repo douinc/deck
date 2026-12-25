@@ -1,0 +1,20 @@
+name: Release Check
+
+# Versions, translations and store texts must agree. Images older than the app
+# code they show are a warning, and an error on a release tag.
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/release-check.py ${{ startsWith(github.ref, 'refs/tags/') && '--strict' || '' }}
+      - run: python3 scripts/check-strings.py

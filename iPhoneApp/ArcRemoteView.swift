@@ -325,6 +325,17 @@ struct ArcRemoteView: View {
             if ProcessInfo.processInfo.arguments.contains("-previewTyping") {
                 keyboard.open()
             }
+            // `-previewRunning` shows the timer running, without the time moving on
+            if ProcessInfo.processInfo.arguments.contains("-previewRunning") {
+                timer.isRunning = true
+            }
+            // `-previewPointer` and `-previewScroll` open with that button held
+            if ProcessInfo.processInfo.arguments.contains("-previewPointer") {
+                pointer.pressBegan()
+            }
+            if ProcessInfo.processInfo.arguments.contains("-previewScroll") {
+                scroll.pressBegan()
+            }
             // `-previewScrollLock` opens with scrolling locked
             if ProcessInfo.processInfo.arguments.contains("-previewScrollLock") {
                 scroll.lock()
@@ -354,7 +365,7 @@ struct ArcRemoteView: View {
     private var remote: some View {
         VStack(spacing: 0) {
             StatusBarView(
-                macName: connectionManager.connectedMacName,
+                macName: connectionManager.connectedMacName ?? Self.previewName,
                 onDisconnect: { showDisconnectConfirm = true }
             )
 
@@ -404,9 +415,43 @@ struct ArcRemoteView: View {
                     }
                 }
                 .coordinateSpace(.named(Self.arcSpace))
+                #if DEBUG
+                .onAppear { exportLayout(layout, in: geometry) }
+                #endif
             }
         }
     }
+
+    /// Debug builds can name the computer in the status bar (`-previewName Studio`)
+    private static var previewName: String? {
+        #if DEBUG
+        UserDefaults.standard.string(forKey: "previewName")
+        #else
+        nil
+        #endif
+    }
+
+    #if DEBUG
+    /// `-previewRemote` writes where each button is drawn, in percent of the
+    /// screen, so `marketing/capture.py` can put the thumb on it in the films.
+    private func exportLayout(_ layout: ArcLayout, in geometry: GeometryProxy) {
+        guard ProcessInfo.processInfo.arguments.contains("-previewRemote") else { return }
+        let origin = geometry.frame(in: .global).origin
+        let screen = UIScreen.main.bounds.size
+        var buttons: [String: [String: Double]] = [:]
+        for control in ArcControl.allCases where !arrangement.hidden.contains(control) {
+            let diameter = arrangement.diameter(of: control, in: layout)
+            let center = position(of: control, in: layout, diameter: diameter)
+            buttons[control.rawValue] = [
+                "x": (origin.x + center.x) / screen.width * 100,
+                "y": (origin.y + center.y) / screen.height * 100,
+                "size": diameter / screen.width * 100,
+            ]
+        }
+        let file = URL.cachesDirectory.appending(path: "preview-layout.json")
+        try? JSONSerialization.data(withJSONObject: buttons, options: [.prettyPrinted, .sortedKeys]).write(to: file)
+    }
+    #endif
 
     // MARK: - Controls
 

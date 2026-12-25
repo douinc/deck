@@ -33,13 +33,28 @@ struct ContentView: View {
     }
 
     var body: some View {
-        if !hasSeenWatchTips {
+        if Self.previewRemote {
+            controls.onAppear {
+                connectionManager.isConnectedToMac = true
+                accumulatedTime = 462
+            }
+        } else if !hasSeenWatchTips {
             WatchTipsView { hasSeenWatchTips = true }
         } else if !connectionManager.isConnectedToMac && !showControlsAnyway {
             WatchConnectGuideView { showControlsAnyway = true }
         } else {
             controls
         }
+    }
+
+    /// Debug builds can open the controls as if connected (`-previewRemote`),
+    /// for `marketing/capture.py`
+    private static var previewRemote: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.arguments.contains("-previewRemote")
+        #else
+        false
+        #endif
     }
 
     private var controls: some View {

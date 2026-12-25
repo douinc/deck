@@ -53,12 +53,12 @@
   font:400 calc(var(--w)*.046) -apple-system,sans-serif; color:white;
 }
 .shortcut-board output {
-  position:absolute; inset:3% auto auto 5%; width:53%; height:9%;
+  position:absolute; inset:6.4% auto auto 5%; width:53%; height:9%;
   display:flex; align-items:center; padding-left:1%; background:#242424; color:#bbb;
 }
 .shortcut-board span { position:absolute; display:grid; place-items:center; opacity:0; }
-.shortcut-board .control-cap { left:50.6%; top:15.3%; width:11%; height:11%; border-radius:50%; }
-.shortcut-board .a-cap { left:5.8%; top:47.6%; width:8.6%; height:10.6%; border-radius:18%; font-size:1.25em; }
+.shortcut-board .control-cap { left:45.6%; top:17.2%; width:11%; height:11%; border-radius:50%; }
+.shortcut-board .a-cap { left:6.3%; top:47.4%; width:8.6%; height:9.9%; border-radius:18%; font-size:1.25em; }
 .shortcut-board .down, .android .modifiers span.down { opacity:1; background:var(--mint); color:#111; }
 .shortcut-board .a-cap.down::after {
   content:'a'; position:absolute; bottom:83%; background:inherit;

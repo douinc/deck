@@ -95,6 +95,9 @@ final class SubscriptionManager {
 
     /// Update the current subscription status by checking entitlements and trial
     func updateSubscriptionStatus() async {
+        #if SCREENSHOT_MODE
+        return  // Keeps the forced status when the app becomes active
+        #else
         // First, try using the subscription status API for more reliable checking
         if let product = yearlyProduct {
             do {
@@ -142,6 +145,7 @@ final class SubscriptionManager {
         } else {
             status = .expired
         }
+        #endif
     }
 
     private func listenForTransactions() -> Task<Void, Never> {
