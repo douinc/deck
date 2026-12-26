@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The Apple Watch app has new glass buttons in a stronger blue. On watchOS 26 they are Liquid Glass.
 - The Deck USB case has a second triangular opening, in the middle card, and no longer has a hole over the reset button.
 
 ## v2.4.0
