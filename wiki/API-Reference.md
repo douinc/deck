@@ -522,6 +522,7 @@ class ExtendedSessionManager: NSObject, ObservableObject, WKExtendedRuntimeSessi
 | `SettingsView` | Gesture mode, flick options, Invert Crown, Show Tips |
 | `WatchTipsView` | First-run cards |
 | `WatchConnectGuideView` | Shown until the iPhone is connected to a computer |
+| `WatchGlassButtonStyle` | Glass look of the buttons, with a drawn version before watchOS 26 |
 
 ---
 

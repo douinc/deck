@@ -390,7 +390,7 @@ The watch has no direct path to the Mac, and Local Network privacy does not appl
 
 | Method | Implementation |
 |--------|----------------|
-| Buttons | Plain SwiftUI buttons |
+| Buttons | SwiftUI buttons in `WatchGlassButtonStyle`: Liquid Glass on watchOS 26, a drawn lookalike on earlier versions |
 | Double tap | `.handGestureShortcut(.primaryAction)` on the Next button (watchOS 11+). In Wrist Flick mode the shortcut moves to the flick on/off toggle. |
 | Wrist flick | `GestureManager` reads `rotationRate.x` at 50 Hz. Above 3.0 rad/s triggers, with a 0.8 s cooldown or a 3 s lock. |
 | Digital Crown | `.digitalCrownRotation`; each whole detent sends one command |

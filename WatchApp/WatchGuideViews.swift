@@ -37,6 +37,7 @@ struct WatchConnectGuideView: View {
                 }
 
                 Button("Show Controls", action: onShowControls)
+                    .watchGlassTextButton()
                     .font(.system(size: 14))
                     .padding(.top, 4)
             }
@@ -111,6 +112,7 @@ struct WatchTipsView: View {
                 Text("You're ready!")
                     .font(.system(size: 16, weight: .semibold))
                 Button("Start", action: onDone)
+                    .watchGlassTextButton(prominent: true)
             }
         }
         .tabViewStyle(.verticalPage)
