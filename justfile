@@ -353,6 +353,26 @@ release-apple upload="true":
 check-apple:
     gh workflow run check.yml -R douinc/deck-release -f version="{{ version }}"
 
+# Put a pushed branch (default: the current one) on TestFlight for the internal testers, built on
+# DOU's Mac. Nothing goes to review. Needs access to douinc/deck-release.
+testflight branch="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    branch="{{ branch }}"
+    [ -n "$branch" ] || branch=$(git branch --show-current)
+    pushed=$(git ls-remote origin "refs/heads/$branch" | cut -f1)
+    [ -n "$pushed" ] || { echo "❌ Push $branch first"; exit 1; }
+    if [ "$branch" = "$(git branch --show-current)" ]; then
+        [ "$pushed" = "$(git rev-parse HEAD)" ] || { echo "❌ $branch differs from the pushed one: push or pull first"; exit 1; }
+        [ -z "$(git status --porcelain)" ] || echo "⚠️  Uncommitted changes are not in this build"
+    fi
+    run=$(gh workflow run testflight.yml -R douinc/deck-release -f branch="$branch" | grep -oE '[0-9]+$')
+    echo "🔨 $branch (${pushed:0:7}): https://github.com/douinc/deck-release/actions/runs/$run"
+    sleep 10
+    gh run watch "$run" -R douinc/deck-release --exit-status --interval 15 >/dev/null \
+        || { echo "❌ The build failed or can't be followed: see the link above"; exit 1; }
+    echo "✅ $branch is in TestFlight"
+
 # Show the log from the last notarization submission
 notary-log:
     @echo "📋 Recent notarization submissions:"

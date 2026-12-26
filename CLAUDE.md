@@ -107,6 +107,8 @@ Never use a self-hosted runner in this repo's workflows: the repo is public. DOU
 builds Deck only through the private `douinc/deck-release` repo: `just release-apple`
 builds the current version's tag, downloads the notarized DMG and uploads the iPhone and
 Watch build to App Store Connect; `just check-apple` makes an unsigned test build.
+`just testflight` puts the current pushed branch on TestFlight for the internal testers.
+Run it only when the user asks to try a branch on TestFlight.
 
 Users install with:
 ```bash
