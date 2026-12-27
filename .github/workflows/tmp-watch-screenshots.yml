@@ -18,18 +18,16 @@ jobs:
         with:
           persist-credentials: false
       - run: |
-          xcodebuild -version
-          xcrun simctl list runtimes
           brew install xcodegen uv
+          [ -e iPhoneApp/Deck.storekit ] || echo '{}' > iPhoneApp/Deck.storekit
           xcodegen generate
+          mkdir -p shots
       - name: Capture
         run: |
           uv run --script marketing/capture.py --watch || { grep -E "error:|FAILED" build/captures/build.log | sort -u | head -40; tail -30 build/captures/build.log; exit 1; }
+          cp marketing/appstore/captures/watch.png public/web/watch.webp shots/
       - name: Other screens
         run: |
-          mkdir -p shots
-          cp marketing/appstore/captures/watch.png public/web/watch.webp shots/
-          app=$(ls -d build/captures/Build/Products/Debug-watchsimulator/*.app)
           id=com.dou.clicker-ios.watchkitapp
           shoot() { # device, name, launch arguments
             udid=$1; name=$2; shift 2
@@ -41,15 +39,41 @@ jobs:
           xcrun simctl bootstatus "$new" -b
           shoot "$new" flick -previewRemote -gestureMode flickWrist
           shoot "$new" guide -hasSeenWatchTips YES
-          xcrun simctl shutdown "$new"
-          # The drawn glass, if a runtime before watchOS 26 is installed
-          old=$(xcrun simctl list runtimes available | grep -oE 'com.apple.CoreSimulator.SimRuntime.watchOS-1[01]-[0-9]+' | tail -1)
-          if [ -n "$old" ]; then
-            udid=$(xcrun simctl create old com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-10-46mm "$old")
-            xcrun simctl bootstatus "$udid" -b
-            xcrun simctl install "$udid" "$app"
-            shoot "$udid" old -previewRemote
-          fi
+      - name: Print the images
+        run: |
+          echo "BEGIN-SHOTS"
+          tar cz shots | base64 -b 120
+          echo "END-SHOTS"
+
+  old:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          brew install xcodegen uv
+          [ -e iPhoneApp/Deck.storekit ] || echo '{}' > iPhoneApp/Deck.storekit
+          xcodegen generate
+          mkdir -p shots
+      - name: Capture on watchOS 11
+        run: |
+          xcodebuild -downloadPlatform watchOS -buildVersion 11.5 | tail -3
+          runtime=$(xcrun simctl list runtimes available | grep -oE 'com.apple.CoreSimulator.SimRuntime.watchOS-11-[0-9]+' | tail -1)
+          udid=$(xcrun simctl create old com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-10-46mm "$runtime")
+          xcrun simctl bootstatus "$udid" -b
+          xcodebuild -project Deck.xcodeproj -scheme DeckWatch -destination "id=$udid" -derivedDataPath build/old build > old.log || { grep error: old.log | sort -u; tail -20 old.log; exit 1; }
+          xcrun simctl install "$udid" build/old/Build/Products/Debug-watchsimulator/*.app
+          id=com.dou.clicker-ios.watchkitapp
+          shoot() { # device, name, launch arguments
+            udid=$1; name=$2; shift 2
+            xcrun simctl launch --terminate-running-process "$udid" $id "$@" -AppleLanguages "(en)" -AppleLocale en_US
+            sleep 6
+            xcrun simctl io "$udid" screenshot "shots/$name.png"
+          }
+          shoot "$udid" old -previewRemote
+          shoot "$udid" old-flick -previewRemote -gestureMode flickWrist
       - name: Print the images
         run: |
           echo "BEGIN-SHOTS"
