@@ -37,11 +37,10 @@ jobs:
             sleep 6
             xcrun simctl io "$udid" screenshot "shots/$name.png"
           }
-          shoot limit -previewLimit 1200 -previewElapsed 462
           shoot over -previewLimit 1200 -previewElapsed 1230
-          shoot flick -previewLimit 1200 -previewElapsed 1100 -gestureMode flickWrist
-          shoot always-on -previewAlwaysOn -previewLimit 1200 -previewElapsed 462
+          shoot over-2 -previewLimit 1200 -previewElapsed 1230
           shoot always-on-over -previewAlwaysOn -previewLimit 1200 -previewElapsed 1230
+          shoot always-on-over-2 -previewAlwaysOn -previewLimit 1200 -previewElapsed 1230
       - name: Print the images
         if: always()
         run: |
@@ -85,35 +84,70 @@ jobs:
                   shot("app-\(limit)")
               }
 
-              func testShots() {
+              func allow() {
+                  let button = board.buttons["Allow"].firstMatch
+                  if button.waitForExistence(timeout: 3) { button.tap(); sleep(2) }
+              }
+
+              func expand() {
+                  board.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.035)).press(forDuration: 1.5)
+                  sleep(2)
+              }
+
+              func test1IslandPause() {
                   launch(limit: 1200, elapsed: 462)
                   XCUIDevice.shared.press(.home)
                   sleep(3)
-                  shot("island")
-                  board.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.035)).press(forDuration: 1.5)
-                  sleep(2)
-                  shot("expanded")
-                  XCUIDevice.shared.press(.home)
-                  sleep(2)
-                  pressLock()
-                  shot("always-on")
-                  pressLock()
-                  shot("lock")
+                  expand()
                   let pause = board.buttons["Pause timer"].firstMatch
-                  print("PAUSE BUTTON \(pause.exists)")
-                  if pause.exists { pause.tap(); sleep(3); shot("paused") }
-                  print("START BUTTON AFTER PAUSE \(board.buttons["Start timer"].firstMatch.exists)")
-                  print("NEXT BUTTON \(board.buttons["Next"].firstMatch.exists)")
+                  print("ISLAND PAUSE BUTTON \(pause.exists)")
+                  if pause.exists { pause.tap() }
+                  sleep(3)
+                  shot("1-island-paused")
+                  XCUIApplication().activate()
+                  sleep(3)
+                  shot("1-app-after")
               }
 
-              func testOvertime() {
-                  launch(limit: 480, elapsed: 462)
+              func test2LockPause() {
+                  launch(limit: 1200, elapsed: 462)
+                  XCUIDevice.shared.press(.home)
+                  sleep(2)
+                  pressLock(); pressLock()
+                  allow()
+                  shot("2-lock")
+                  let pause = board.buttons["Pause timer"].firstMatch
+                  print("LOCK PAUSE BUTTON \(pause.exists)")
+                  if pause.exists { pause.tap() }
+                  sleep(4)
+                  shot("2-lock-paused")
+              }
+
+              func test3Overtime() {
+                  launch(limit: 480, elapsed: 455)
+                  XCUIDevice.shared.press(.home)
+                  sleep(3)
+                  shot("3-before")
+                  sleep(25)
+                  shot("3-island-over")
+                  expand()
+                  shot("3-expanded-over")
                   XCUIDevice.shared.press(.home)
                   sleep(1)
+                  pressLock(); pressLock()
+                  shot("3-lock-over")
+              }
+
+              func test4StaleWhileLocked() {
+                  launch(limit: 480, elapsed: 450)
+                  XCUIDevice.shared.press(.home)
+                  sleep(2)
                   pressLock()
-                  sleep(30)
+                  shot("4-dark-before")
+                  sleep(35)
+                  shot("4-dark-over")
                   pressLock()
-                  shot("overtime")
+                  shot("4-lock-over")
               }
           }
           S
@@ -152,6 +186,11 @@ jobs:
             SWIFT_ACTIVE_COMPILATION_CONDITIONS="DEBUG SCREENSHOT_MODE" test > phone.log 2>&1 || true
           grep -E "error:|BUTTON|Test Case|warning: .*(LiveActivity|TimerState|WatchTimer)" phone.log | sort -u | head -60
           tail -5 phone.log
+          ls -la ~/Library/Logs/DiagnosticReports | tail -10
+          for f in $(ls ~/Library/Logs/DiagnosticReports/*.ips 2>/dev/null | grep -i deck | head -2); do head -c 6000 "$f"; done
+          xcrun simctl spawn "$udid" log show --last 12m --style compact --predicate '(process == "Deck" OR process == "DeckLiveActivity" OR process == "chronod" OR process == "liveactivitiesd") AND (eventMessage CONTAINS[c] "clicker-ios" OR eventMessage CONTAINS[c] "Intent" OR eventMessage CONTAINS[c] "PresentationAttributes")' > sys.log 2>&1 || true
+          wc -l sys.log
+          grep -iE "error|fail|denied|ToggleTimer|perform|timeout|stale|dismiss" sys.log | cut -c1-330 | tail -90
           for f in /tmp/shots/*.png; do sips -Z 1300 "$f" --out "shots/$(basename "$f")" >/dev/null; done
       - name: Print the images
         if: always()
