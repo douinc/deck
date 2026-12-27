@@ -3,7 +3,6 @@
 "**Hold** the big white button and aim your iPhone to move the cursor. Tap it to click." = "**Maintenez** le grand bouton blanc et pointez votre iPhone pour déplacer le curseur. Touchez-le pour cliquer.";
 "**Hold** the scroll button and slide to scroll. **Double-tap** it to scroll with the whole screen." = "**Maintenez** le bouton de défilement et glissez pour faire défiler. **Touchez-le deux fois** pour faire défiler avec tout l’écran.";
 "**Touch and hold** any other button to move, resize or hide buttons, or to pick a different main button." = "**Maintenez le doigt** sur n’importe quel autre bouton pour déplacer, redimensionner ou masquer des boutons, ou pour choisir un autre bouton principal.";
-"-%@ remaining" = "-%@ restantes";
 "30 sec" = "30 s";
 "A small Deck icon appears at the top-right of your Mac's screen. Click it — it should say it's waiting for your iPhone." = "Une petite icône Deck apparaît en haut à droite de l’écran de votre Mac. Cliquez dessus : elle doit indiquer que Deck attend votre iPhone.";
 "A VPN on either device can hide them from each other." = "Un VPN sur l’un des appareils peut les empêcher de se voir.";
@@ -93,6 +92,7 @@
 "Duration" = "Durée";
 "Elapsed" = "Écoulé";
 "End slideshow" = "Arrêter le diaporama";
+"Ends %@" = "Fin : %@";
 "Find **Deck** in the list and turn its switch **on**." = "Trouvez **Deck** dans la liste et **activez** son interrupteur.";
 "Fix in System Settings…" = "Corriger dans Réglages Système…";
 "Fix: Allow Deck in System Settings…" = "Corriger : autoriser Deck dans Réglages Système…";
@@ -210,7 +210,6 @@
 "Put your iPhone and Mac on the same Wi-Fi. Hotel or guest Wi-Fi can block devices — turn on Bluetooth on both and Deck connects without Wi-Fi." = "Connectez votre iPhone et votre Mac au même réseau Wi-Fi. Le Wi-Fi d’un hôtel ou d’un réseau invité peut bloquer les appareils : activez le Bluetooth sur les deux et Deck se connecte sans Wi-Fi.";
 "Put your iPhone on the **same Wi-Fi** as this Mac." = "Connectez votre iPhone au **même réseau Wi-Fi** que ce Mac.";
 "Quit Deck" = "Quitter Deck";
-"remaining" = "restantes";
 "Reopen Now" = "Rouvrir maintenant";
 "Report an Issue" = "Signaler un problème";
 "Reset" = "Réinitialiser";

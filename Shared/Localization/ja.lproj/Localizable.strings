@@ -3,7 +3,6 @@
 "**Hold** the big white button and aim your iPhone to move the cursor. Tap it to click." = "大きな白いボタンを**押したまま**iPhoneを向けると、カーソルが動きます。タップするとクリックします。";
 "**Hold** the scroll button and slide to scroll. **Double-tap** it to scroll with the whole screen." = "スクロールボタンを**押したまま**スライドするとスクロールします。**ダブルタップ**すると、画面全体でスクロールできます。";
 "**Touch and hold** any other button to move, resize or hide buttons, or to pick a different main button." = "ほかのボタンを**長押し**すると、ボタンの移動、サイズ変更、非表示や、メインボタンの変更ができます。";
-"-%@ remaining" = "残り %@";
 "30 sec" = "30秒";
 "A small Deck icon appears at the top-right of your Mac's screen. Click it — it should say it's waiting for your iPhone." = "Macの画面右上に小さなDeckのアイコンが表示されます。クリックして、iPhoneを待っていると表示されることを確認します。";
 "A VPN on either device can hide them from each other." = "どちらかでVPNを使っていると、お互いが見つからないことがあります。";
@@ -93,6 +92,7 @@
 "Duration" = "発表時間";
 "Elapsed" = "経過時間";
 "End slideshow" = "スライドショーを終了";
+"Ends %@" = "%@に終了";
 "Find **Deck** in the list and turn its switch **on**." = "リストで「**Deck**」を見つけ、スイッチを**オン**にします。";
 "Fix in System Settings…" = "システム設定で解決…";
 "Fix: Allow Deck in System Settings…" = "解決: システム設定でDeckを許可…";
@@ -210,7 +210,6 @@
 "Put your iPhone and Mac on the same Wi-Fi. Hotel or guest Wi-Fi can block devices — turn on Bluetooth on both and Deck connects without Wi-Fi." = "iPhoneとMacを同じWi-Fiに接続してください。ホテルやゲスト用のWi-Fiではデバイス間の通信がブロックされることがあります。両方のBluetoothをオンにすると、Wi-Fiなしで接続できます。";
 "Put your iPhone on the **same Wi-Fi** as this Mac." = "iPhoneをこのMacと**同じWi-Fi**に接続します。";
 "Quit Deck" = "Deckを終了";
-"remaining" = "残り";
 "Reopen Now" = "今すぐ開き直す";
 "Report an Issue" = "問題を報告";
 "Reset" = "リセット";

@@ -340,6 +340,11 @@ struct ArcRemoteView: View {
             if ProcessInfo.processInfo.arguments.contains("-previewScrollLock") {
                 scroll.lock()
             }
+            // `-previewActivity` starts the timer and shows the Live Activity
+            if ProcessInfo.processInfo.arguments.contains("-previewActivity") {
+                LiveActivityManager.shared.connected(to: Self.previewName ?? "Studio")
+                timer.start()
+            }
             #endif
         }
         .onDisappear {
@@ -1198,23 +1203,6 @@ struct TimerArc: View {
         if pickingMinutes != nil { return .white }
         guard let progress = timer.progress else { return .white }
         return TimerTint.color(progress: progress)
-    }
-}
-
-// MARK: - Timer Tint
-/// Soft tints rather than system signal colors: readable in a dark room
-/// without glaring at the presenter. Shared by the arc and the readout.
-enum TimerTint {
-    static let onTrack = Color(red: 0.56, green: 0.93, blue: 0.80)   // Mint
-    static let wrapUp = Color(red: 1.0, green: 0.82, blue: 0.48)     // Amber
-    static let urgent = Color(red: 1.0, green: 0.62, blue: 0.36)     // Orange
-    static let over = Color(red: 1.0, green: 0.42, blue: 0.40)       // Coral
-
-    static func color(progress: Double) -> Color {
-        if progress >= 1.0 { return over }
-        if progress >= 0.9 { return urgent }
-        if progress >= 0.75 { return wrapUp }
-        return onTrack
     }
 }
 

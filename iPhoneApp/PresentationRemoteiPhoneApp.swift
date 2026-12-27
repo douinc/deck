@@ -3,10 +3,32 @@ import SwiftUI
 // MARK: - iPhone App Entry Point
 @main
 struct DeckApp: App {
-    @StateObject private var connectionManager = iPhoneConnectionManager()
-    @StateObject private var presentationTimer = PresentationTimer()
+    @StateObject private var connectionManager = iPhoneConnectionManager.shared
+    @StateObject private var presentationTimer = PresentationTimer.shared
     @State private var subscriptionManager = SubscriptionManager()
     @AppStorage(iPhoneConnectionManager.onboardingCompletedKey) private var hasCompletedOnboarding = false
+
+    /// Wired here rather than in a view: the watch and the Live Activity's
+    /// buttons can launch Deck in the background, where no view appears.
+    init() {
+        // Clears what an earlier run left on the Lock Screen
+        _ = LiveActivityManager.shared
+        let connection = iPhoneConnectionManager.shared
+        let timer = PresentationTimer.shared
+        timer.onChange = { [weak connection] state in
+            LiveActivityManager.shared.update(state)
+            connection?.updateWatch()
+        }
+        connection.timerState = { [weak timer] in timer?.state }
+        connection.onWatchTimer = { [weak timer] in timer?.receive($0) }
+        LiveActivityAction.handler = { action in
+            switch action {
+            case .next: await connection.sendFromLockScreen(.nextSlide)
+            case .previous: await connection.sendFromLockScreen(.previousSlide)
+            case .toggleTimer: timer.toggle()
+            }
+        }
+    }
 
     var body: some Scene {
         WindowGroup {

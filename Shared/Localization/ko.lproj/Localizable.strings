@@ -3,7 +3,6 @@
 "**Hold** the big white button and aim your iPhone to move the cursor. Tap it to click." = "큰 흰색 버튼을 **누른 채** iPhone을 움직여 커서를 옮기세요. 탭하면 클릭해요.";
 "**Hold** the scroll button and slide to scroll. **Double-tap** it to scroll with the whole screen." = "스크롤 버튼을 **누른 채** 밀어 스크롤하세요. **두 번 탭**하면 화면 전체로 스크롤할 수 있어요.";
 "**Touch and hold** any other button to move, resize or hide buttons, or to pick a different main button." = "다른 버튼을 **길게 누르면** 버튼을 옮기거나 크기를 바꾸거나 숨길 수 있어요. 메인 버튼도 바꿀 수 있어요.";
-"-%@ remaining" = "-%@ 남음";
 "30 sec" = "30초";
 "A small Deck icon appears at the top-right of your Mac's screen. Click it — it should say it's waiting for your iPhone." = "Mac 화면 오른쪽 위에 작은 Deck 아이콘이 나타나요. 클릭하면 iPhone을 기다리는 중이라고 표시돼요.";
 "A VPN on either device can hide them from each other." = "어느 한쪽이라도 VPN을 쓰면 서로 찾지 못할 수 있어요.";
@@ -93,6 +92,7 @@
 "Duration" = "발표 시간";
 "Elapsed" = "경과 시간";
 "End slideshow" = "슬라이드쇼 종료";
+"Ends %@" = "%@ 종료";
 "Find **Deck** in the list and turn its switch **on**." = "목록에서 **Deck**을 찾아 스위치를 **켜세요**.";
 "Fix in System Settings…" = "시스템 설정에서 해결…";
 "Fix: Allow Deck in System Settings…" = "해결: 시스템 설정에서 Deck 허용…";
@@ -210,7 +210,6 @@
 "Put your iPhone and Mac on the same Wi-Fi. Hotel or guest Wi-Fi can block devices — turn on Bluetooth on both and Deck connects without Wi-Fi." = "iPhone과 Mac을 같은 Wi-Fi에 연결하세요. 호텔이나 게스트 Wi-Fi는 기기 간 연결을 차단할 수 있어요. 두 기기에서 Bluetooth를 켜면 Wi-Fi 없이도 연결돼요.";
 "Put your iPhone on the **same Wi-Fi** as this Mac." = "iPhone을 이 Mac과 **같은 Wi-Fi**에 연결하세요.";
 "Quit Deck" = "Deck 종료";
-"remaining" = "남음";
 "Reopen Now" = "지금 다시 열기";
 "Report an Issue" = "문제 신고";
 "Reset" = "재설정";

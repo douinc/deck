@@ -3,7 +3,6 @@
 "**Hold** the big white button and aim your iPhone to move the cursor. Tap it to click." = "**Mantén presionado** el botón blanco grande y apunta con tu iPhone para mover el cursor. Tócalo para hacer clic.";
 "**Hold** the scroll button and slide to scroll. **Double-tap** it to scroll with the whole screen." = "**Mantén presionado** el botón de desplazamiento y desliza para desplazar. **Tócalo dos veces** para usar toda la pantalla.";
 "**Touch and hold** any other button to move, resize or hide buttons, or to pick a different main button." = "**Mantén presionado** cualquier otro botón para mover, cambiar de tamaño u ocultar botones, o para elegir otro botón principal.";
-"-%@ remaining" = "-%@ restantes";
 "30 sec" = "30 s";
 "A small Deck icon appears at the top-right of your Mac's screen. Click it — it should say it's waiting for your iPhone." = "Aparece un pequeño icono de Deck arriba a la derecha en la pantalla de tu Mac. Haz clic en él: debería indicar que espera a tu iPhone.";
 "A VPN on either device can hide them from each other." = "Una VPN en cualquiera de los dos dispositivos puede impedir que se vean.";
@@ -93,6 +92,7 @@
 "Duration" = "Duración";
 "Elapsed" = "Transcurrido";
 "End slideshow" = "Terminar presentación";
+"Ends %@" = "Termina: %@";
 "Find **Deck** in the list and turn its switch **on**." = "Busca **Deck** en la lista y **activa** su interruptor.";
 "Fix in System Settings…" = "Solucionar en Ajustes del Sistema…";
 "Fix: Allow Deck in System Settings…" = "Solución: permitir Deck en Ajustes del Sistema…";
@@ -210,7 +210,6 @@
 "Put your iPhone and Mac on the same Wi-Fi. Hotel or guest Wi-Fi can block devices — turn on Bluetooth on both and Deck connects without Wi-Fi." = "Conecta tu iPhone y tu Mac a la misma red Wi-Fi. La Wi-Fi de hoteles o para invitados puede bloquear dispositivos: activa el Bluetooth en ambos y Deck se conecta sin Wi-Fi.";
 "Put your iPhone on the **same Wi-Fi** as this Mac." = "Conecta tu iPhone a la **misma red Wi-Fi** que tu Mac.";
 "Quit Deck" = "Salir de Deck";
-"remaining" = "restantes";
 "Reopen Now" = "Volver a abrir ahora";
 "Report an Issue" = "Informar de un problema";
 "Reset" = "Restablecer";

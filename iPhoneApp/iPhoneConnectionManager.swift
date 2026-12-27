@@ -21,6 +21,7 @@ enum LinkTransport: String {
 
 // MARK: - iPhone Connection Manager
 class iPhoneConnectionManager: NSObject, ObservableObject {
+    static let shared = iPhoneConnectionManager()
 
     // MARK: - Published Properties
     @Published var isConnected = false
@@ -129,6 +130,10 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
     // Mac's keepalive ACKs have stopped arriving, and forces a clean reconnect.
     private var watchdogTimer: Timer?
     private var lastReceivedTime = Date()
+    /// Last packet that came from the receiver. `lastReceivedTime` also counts
+    /// our own successful sends.
+    private var lastInboundTime = Date()
+    private var lastHealthCheck = Date()
     private let staleTimeout: TimeInterval = 15.0  // ~5 missed 3s keepalives
 
     // MARK: - Discovery Refresh
@@ -149,8 +154,14 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
     var onSnap: (() -> Void)?
     private let haptics = Haptics.shared
 
+    private var isWaitingForLink = false
+
     // MARK: - Watch Connectivity
     private var watchSession: WCSession?
+    /// The timer, for the watch
+    var timerState: (() -> TimerState?)?
+    /// A start, pause or reset made on the watch
+    var onWatchTimer: ((TimerState) -> Void)?
 
     // MARK: - Debug Logging
     private func debugLog(_ message: String, level: DebugLogEntry.LogLevel = .info) {
@@ -317,6 +328,7 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
         }
         bluetooth.onAlive = { [weak self] in
             self?.lastReceivedTime = Date()
+            self?.lastInboundTime = Date()
         }
     }
 
@@ -418,6 +430,7 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
             lastReceivedTime = Date()
             sendKeepalive()
         }
+        if !isConnected { LiveActivityManager.shared.endIfIdle() }
         guard discoveryEnabled, !isConnected, !isInviting else { return }
         restartBrowser(reason: "app became active")
         startBluetoothScan(allowPrompt: false)
@@ -432,14 +445,21 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
         }
     }
 
-    private func updateWatchWithConnectionStatus() {
+    /// Tells the watch the connection and the timer. The context reaches a
+    /// sleeping watch later; the message reaches an open one at once.
+    func updateWatch() {
         guard let watchSession = watchSession,
               watchSession.activationState == .activated,
               watchSession.isPaired,
               watchSession.isWatchAppInstalled else { return }
 
         do {
-            try watchSession.updateApplicationContext(["connectedToMac": isConnected])
+            var context: [String: Any] = ["connectedToMac": isConnected]
+            if let timer = timerState?()?.encoded { context[TimerState.messageKey] = timer }
+            try watchSession.updateApplicationContext(context)
+            if watchSession.isReachable {
+                watchSession.sendMessage(context, replyHandler: nil, errorHandler: nil)
+            }
             print("📱 Sent connection status to watch: \(isConnected)")
         } catch {
             print("📱 Failed to update watch context: \(error.localizedDescription)")
@@ -512,6 +532,7 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
     private func startWatchdog() {
         stopWatchdog()
         lastReceivedTime = Date()
+        lastHealthCheck = Date()
         watchdogTimer = Timer.scheduledTimer(withTimeInterval: 3.0, repeats: true) { [weak self] _ in
             self?.checkConnectionHealth()
         }
@@ -524,6 +545,14 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
 
     private func checkConnectionHealth() {
         guard isConnected else { return }
+        let sinceLastCheck = Date().timeIntervalSince(lastHealthCheck)
+        lastHealthCheck = Date()
+        if sinceLastCheck > staleTimeout {
+            // The app was asleep, so of course nothing arrived. Ask first.
+            lastReceivedTime = Date()
+            sendKeepalive()
+            return
+        }
         let elapsed = Date().timeIntervalSince(lastReceivedTime)
         if elapsed > staleTimeout {
             debugLog("Watchdog: no reply for \(Int(elapsed))s, forcing reconnect", level: .warning)
@@ -735,12 +764,12 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
         failedMacName = nil
         startKeepalive()
         startWatchdog()
-        updateWatchWithConnectionStatus()
+        updateWatch()
         isSearching = false
         lastError = nil
         bluetooth.stopScanning()
         if !wasConnected {
-            LiveActivityManager.shared.startActivity(macName: name)
+            LiveActivityManager.shared.connected(to: name)
         }
     }
 
@@ -752,8 +781,8 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
         isConnected = false
         stopKeepalive()
         stopWatchdog()
-        updateWatchWithConnectionStatus()
-        LiveActivityManager.shared.endActivity()
+        updateWatch()
+        LiveActivityManager.shared.connectionLost()
         startBluetoothScan(allowPrompt: false)
         // A Bluetooth fallback attempt may already be in flight; let it finish.
         guard pendingTransport == nil else { return }
@@ -788,7 +817,8 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
         transport = nil
         isConnected = false
         statusMessage = "Disconnected"
-        LiveActivityManager.shared.endActivity()
+        updateWatch()
+        LiveActivityManager.shared.end()
         startBrowsing()
         startBluetoothScan(allowPrompt: false)
     }
@@ -821,6 +851,39 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
         }
     }
     
+    /// Sends a slide command from the Live Activity. A locked phone puts Deck to
+    /// sleep, which can end the link, so this checks it and reconnects first. A
+    /// press that can't get through soon is dropped: a slide changing long
+    /// after the press would only confuse.
+    @MainActor
+    func sendFromLockScreen(_ command: RemoteCommand) async {
+        guard !isWaitingForLink else { return }
+        isWaitingForLink = true
+        defer { isWaitingForLink = false }
+
+        if isConnected && Date().timeIntervalSince(lastInboundTime) > keepaliveInterval * 2 {
+            lastReceivedTime = Date()
+            let asked = Date()
+            sendKeepalive()
+            // Not every receiver version answers; if the link is up, send anyway
+            await wait(upTo: 1) { self.lastInboundTime > asked || !self.isConnected }
+        }
+        if !isConnected {
+            guard lastConnectedMacName != nil else { return }
+            if !isInviting { attemptReconnect() }
+            await wait(upTo: 6) { self.isConnected }
+        }
+        if isConnected { sendCommand(command) }
+    }
+
+    @MainActor
+    private func wait(upTo seconds: TimeInterval, until condition: () -> Bool) async {
+        let deadline = Date().addingTimeInterval(seconds)
+        while !condition() && Date() < deadline {
+            try? await Task.sleep(for: .milliseconds(50))
+        }
+    }
+
     /// Sends a pointer message. Everything goes reliable, including the
     /// high-frequency moves: with `.unreliable` the cursor stayed frozen on
     /// Personal Hotspot and client-isolated (public/guest) networks while
@@ -926,6 +989,7 @@ extension iPhoneConnectionManager: MCSessionDelegate {
         DispatchQueue.main.async {
             guard self.session === session, self.transport == .wifi else { return }
             self.lastReceivedTime = Date()
+            self.lastInboundTime = Date()
             if data == Data(PointerMessage.snapped.utf8) { self.onSnap?() }
         }
     }
@@ -991,7 +1055,7 @@ extension iPhoneConnectionManager: WCSessionDelegate {
         } else {
             print("📱 WCSession activated: \(activationState.rawValue)")
             DispatchQueue.main.async {
-                self.updateWatchWithConnectionStatus()
+                self.updateWatch()
             }
         }
     }
@@ -1007,7 +1071,14 @@ extension iPhoneConnectionManager: WCSessionDelegate {
 
     // Handle messages from Apple Watch
     func session(_ session: WCSession, didReceiveMessage message: [String: Any], replyHandler: @escaping ([String: Any]) -> Void) {
+        if let timer = TimerState.decode(message) {
+            DispatchQueue.main.async { self.onWatchTimer?(timer) }
+        }
         guard let command = message["command"] as? String else {
+            if message[TimerState.messageKey] != nil {
+                replyHandler(["success": true, "connectedToMac": isConnected])
+                return
+            }
             replyHandler(["error": "Invalid command", "connectedToMac": isConnected])
             return
         }
@@ -1023,5 +1094,11 @@ extension iPhoneConnectionManager: WCSessionDelegate {
 
         // Reply with current connection status
         replyHandler(["success": true, "connectedToMac": isConnected])
+    }
+
+    // The watch's timer, if it changed while the iPhone was out of reach
+    func session(_ session: WCSession, didReceiveApplicationContext applicationContext: [String: Any]) {
+        guard let timer = TimerState.decode(applicationContext) else { return }
+        DispatchQueue.main.async { self.onWatchTimer?(timer) }
     }
 }

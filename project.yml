@@ -123,6 +123,9 @@ targets:
     sources:
       - path: LiveActivityWidget
       - path: iPhoneApp/PresentationAttributes.swift
+      - path: iPhoneApp/LiveActivityIntents.swift
+      - path: Shared/TimerState.swift
+      - path: Shared/TimerTint.swift
       - path: Shared/Localization
     info:
       path: LiveActivityWidget/Info.plist
@@ -161,6 +164,7 @@ targets:
         CFBundleShortVersionString: "2.4.0"
         WKApplication: true
         WKCompanionAppBundleIdentifier: com.dou.clicker-ios
+        WKSupportsLiveActivityLaunchAttributeTypes: []  # Tapping the iPhone's Live Activity opens the watch app
         WKBackgroundModes:
           - self-care
         NSMotionUsageDescription: "Deck uses motion sensors to detect wrist gestures for hands-free slide control during presentations."

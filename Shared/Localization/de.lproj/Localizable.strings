@@ -3,7 +3,6 @@
 "**Hold** the big white button and aim your iPhone to move the cursor. Tap it to click." = "**Halte** die große weiße Taste gedrückt und ziele mit dem iPhone, um den Cursor zu bewegen. Tippe darauf, um zu klicken.";
 "**Hold** the scroll button and slide to scroll. **Double-tap** it to scroll with the whole screen." = "**Halte** die Scrolltaste gedrückt und streiche, um zu scrollen. **Doppeltippe** darauf, um mit dem ganzen Bildschirm zu scrollen.";
 "**Touch and hold** any other button to move, resize or hide buttons, or to pick a different main button." = "**Halte** eine andere Taste gedrückt, um Tasten zu verschieben, in der Größe zu ändern oder auszublenden oder um eine andere Haupttaste zu wählen.";
-"-%@ remaining" = "-%@ übrig";
 "30 sec" = "30 Sek.";
 "A small Deck icon appears at the top-right of your Mac's screen. Click it — it should say it's waiting for your iPhone." = "Oben rechts auf dem Mac-Bildschirm erscheint ein kleines Deck-Symbol. Klicke darauf. Dort sollte stehen, dass auf dein iPhone gewartet wird.";
 "A VPN on either device can hide them from each other." = "Ein VPN auf einem der Geräte kann sie voreinander verbergen.";
@@ -93,6 +92,7 @@
 "Duration" = "Dauer";
 "Elapsed" = "Vergangen";
 "End slideshow" = "Präsentation beenden";
+"Ends %@" = "Ende: %@";
 "Find **Deck** in the list and turn its switch **on**." = "Suche **Deck** in der Liste und schalte es **ein**.";
 "Fix in System Settings…" = "In den Systemeinstellungen beheben…";
 "Fix: Allow Deck in System Settings…" = "Beheben: Deck in den Systemeinstellungen erlauben…";
@@ -210,7 +210,6 @@
 "Put your iPhone and Mac on the same Wi-Fi. Hotel or guest Wi-Fi can block devices — turn on Bluetooth on both and Deck connects without Wi-Fi." = "Verbinde iPhone und Mac mit demselben WLAN. Hotel- oder Gäste-WLANs können Geräte blockieren. Schalte dann auf beiden Bluetooth ein, und Deck verbindet sich ohne WLAN.";
 "Put your iPhone on the **same Wi-Fi** as this Mac." = "Verbinde dein iPhone mit **demselben WLAN** wie dieser Mac.";
 "Quit Deck" = "Deck beenden";
-"remaining" = "übrig";
 "Reopen Now" = "Jetzt neu öffnen";
 "Report an Issue" = "Problem melden";
 "Reset" = "Zurücksetzen";

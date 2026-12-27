@@ -4,11 +4,9 @@ import WatchKit
 struct ContentView: View {
     @EnvironmentObject var connectionManager: WatchConnectionManager
     @EnvironmentObject var gestureManager: GestureManager
+    @EnvironmentObject var timer: WatchTimer
     @Environment(\.isLuminanceReduced) var isLuminanceReduced
     @AppStorage("gestureMode") private var gestureMode = "doubleTap"
-    @State private var timerStartDate: Date?
-    @State private var accumulatedTime: TimeInterval = 0
-    @State private var timerRunning = false
     @State private var showSettings = false
     @State private var crownOffset: Double = 0
     @State private var lastCrownDetent: Int = 0
@@ -19,25 +17,11 @@ struct ContentView: View {
 
     private var isFlickMode: Bool { gestureMode == "flickWrist" }
 
-    private func elapsedTime(at date: Date) -> TimeInterval {
-        if timerRunning, let start = timerStartDate {
-            return accumulatedTime + date.timeIntervalSince(start)
-        }
-        return accumulatedTime
-    }
-
-    private func formattedTime(at date: Date) -> String {
-        let total = Int(elapsedTime(at: date))
-        let minutes = total / 60
-        let seconds = total % 60
-        return String(format: "%02d:%02d", minutes, seconds)
-    }
-
     var body: some View {
         if Self.previewRemote {
             controls.onAppear {
                 connectionManager.isConnectedToMac = true
-                accumulatedTime = 462
+                timer.preview(Self.previewTimer)
             }
         } else if !hasSeenWatchTips {
             WatchTipsView { hasSeenWatchTips = true }
@@ -58,14 +42,45 @@ struct ContentView: View {
         #endif
     }
 
+    /// `-previewElapsed <seconds>` and `-previewLimit <seconds>` run the timer
+    private static var previewTimer: TimerState {
+        let defaults = UserDefaults.standard
+        var state = TimerState(accumulated: 462)
+        if defaults.double(forKey: "previewLimit") > 0 {
+            state = TimerState(startDate: .now, accumulated: defaults.double(forKey: "previewElapsed"),
+                               limit: defaults.double(forKey: "previewLimit"))
+        }
+        return state
+    }
+
+    /// `-previewAlwaysOn` shows the dimmed screen, which simulators don't
+    private static var previewAlwaysOn: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.arguments.contains("-previewAlwaysOn")
+        #else
+        false
+        #endif
+    }
+
     private var controls: some View {
         TimelineView(.periodic(from: .now, by: 1.0)) { context in
             GeometryReader { geometry in
-                if isFlickMode {
+                if isLuminanceReduced || Self.previewAlwaysOn {
+                    WatchGlanceView(timer: timer.state, isConnected: connectionManager.isConnectedToMac,
+                                    date: context.date, width: geometry.size.width)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else if isFlickMode {
                     flickModeLayout(geometry: geometry, date: context.date)
                 } else {
                     doubleTapModeLayout(geometry: geometry, date: context.date)
                 }
+            }
+        }
+        // Out here, so lowering the wrist doesn't close it
+        .sheet(isPresented: $showSettings) {
+            NavigationStack {
+                SettingsView()
+                    .environmentObject(gestureManager)
             }
         }
         .focusable()
@@ -104,6 +119,17 @@ struct ContentView: View {
                     .frame(width: geometry.size.width * 0.45, height: geometry.size.width * 0.45)
             }
             .buttonStyle(.watchGlass(tint: nextButtonColor))
+            .overlay {
+                // Time left, around the button the eye goes to anyway
+                if let progress = timer.state.progress(at: date) {
+                    Circle()
+                        .trim(from: 0, to: progress >= 1 ? 1 : 1 - progress)
+                        .stroke(TimerTint.color(progress: progress), style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                        .padding(-7)
+                        .allowsHitTesting(false)
+                }
+            }
             .modifier(PrimaryGestureShortcut())
 
             Spacer()
@@ -128,12 +154,6 @@ struct ContentView: View {
                 Spacer()
 
                 settingsButton
-            }
-            .sheet(isPresented: $showSettings) {
-                NavigationStack {
-                    SettingsView()
-                        .environmentObject(gestureManager)
-                }
             }
         }
         .padding(.horizontal, 4)
@@ -192,12 +212,6 @@ struct ContentView: View {
 
                 settingsButton
             }
-            .sheet(isPresented: $showSettings) {
-                NavigationStack {
-                    SettingsView()
-                        .environmentObject(gestureManager)
-                }
-            }
 
             flickSlideButton(.next, systemImage: "chevron.right", height: geometry.size.height * 0.30) {
                 WKInterfaceDevice.current().play(.directionUp)
@@ -237,29 +251,26 @@ struct ContentView: View {
 
     // MARK: - Shared Components
 
-    @ViewBuilder
     private func timerView(date: Date) -> some View {
         VStack(spacing: 2) {
-            Text(formattedTime(at: date))
+            Text(timer.state.text(at: date))
                 .font(.system(size: 20, weight: .medium, design: .monospaced))
-                .foregroundColor(timerRunning ? .green : .white)
+                .foregroundColor(timerColor(at: date))
 
-            HStack(spacing: 4) {
-                Circle()
-                    .fill(connectionManager.isConnectedToMac ? Color.green : Color.red)
-                    .frame(width: 6, height: 6)
-                Text(connectionManager.isConnectedToMac ? "Connected" : "Disconnected")
-                    .font(.system(size: 10))
-                    .foregroundColor(.secondary)
-            }
+            WatchTimerCaption(timer: timer.state, isConnected: connectionManager.isConnectedToMac, date: date)
+                .font(.system(size: 10))
         }
-        .opacity(isLuminanceReduced ? 0.6 : 1.0)
         .onTapGesture {
-            toggleTimer()
+            timer.toggle()
         }
         .onLongPressGesture {
-            resetTimer()
+            timer.reset()
         }
+    }
+
+    private func timerColor(at date: Date) -> Color {
+        if timer.state.limit != nil { return timer.state.textColor(at: date) }
+        return timer.state.isRunning ? .green : .white
     }
 
     private var settingsButton: some View {
@@ -272,28 +283,6 @@ struct ContentView: View {
                 .frame(width: isFlickMode ? 30 : 36, height: isFlickMode ? 30 : 36)
         }
         .buttonStyle(.watchGlass())
-    }
-
-    // MARK: - Timer
-
-    private func resetTimer() {
-        timerStartDate = nil
-        accumulatedTime = 0
-        timerRunning = false
-        WKInterfaceDevice.current().play(.notification)
-    }
-
-    private func toggleTimer() {
-        if timerRunning {
-            accumulatedTime = elapsedTime(at: Date())
-            timerStartDate = nil
-            timerRunning = false
-            WKInterfaceDevice.current().play(.stop)
-        } else {
-            timerStartDate = Date()
-            timerRunning = true
-            WKInterfaceDevice.current().play(.start)
-        }
     }
 }
 
@@ -314,4 +303,5 @@ private struct PrimaryGestureShortcut: ViewModifier {
     ContentView()
         .environmentObject(WatchConnectionManager())
         .environmentObject(GestureManager())
+        .environmentObject(WatchTimer())
 }

@@ -33,12 +33,16 @@ struct TimerConfig: Equatable {
 
 // MARK: - Presentation Timer
 class PresentationTimer: ObservableObject {
+    static let shared = PresentationTimer()
+
+    /// Told about every change, to pass it on to the Live Activity and the watch
+    var onChange: ((TimerState) -> Void)?
     
     // MARK: - Published Properties
     @Published var elapsedTime: TimeInterval = 0
     @Published var isRunning = false
     @Published var config = TimerConfig(vibrationInterval: 60, totalDuration: nil) {
-        didSet { updateLiveActivity() }
+        didSet { if config != oldValue && !isAdopting { changed() } }
     }
     @Published var lastVibratedAt: TimeInterval = 0
     
@@ -106,6 +110,9 @@ class PresentationTimer: ObservableObject {
     /// ticks, so it stays right over a long session and after the screen slept.
     private var timerStartDate: Date?
     private var elapsedAtStart: TimeInterval = 0
+    /// When a person last changed the timer, here or on the watch
+    private var changedAt = Date.distantPast
+    private var isAdopting = false
 
     func start() {
         guard !isRunning else { return }
@@ -114,14 +121,18 @@ class PresentationTimer: ObservableObject {
         lastVibratedAt = elapsedTime
         timerStartDate = Date()
         elapsedAtStart = elapsedTime
+        startTicking()
+        changed()
+    }
 
+    private func startTicking() {
+        timer?.invalidate()
         timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
             self?.tick()
         }
 
         // Keep timer running in background
         RunLoop.current.add(timer!, forMode: .common)
-        updateLiveActivity()
     }
 
     func pause() {
@@ -130,14 +141,14 @@ class PresentationTimer: ObservableObject {
         timerStartDate = nil
         timer?.invalidate()
         timer = nil
-        updateLiveActivity()
+        changed()
     }
 
     func reset() {
         pause()
         elapsedTime = 0
         lastVibratedAt = 0
-        updateLiveActivity()
+        changed()
     }
 
     private var measuredTime: TimeInterval {
@@ -146,16 +157,48 @@ class PresentationTimer: ObservableObject {
         return max(elapsedTime, elapsedAtStart + Date().timeIntervalSince(timerStartDate).rounded(.down))
     }
 
-    // MARK: - Live Activity
+    // MARK: - Live Activity and Watch
 
-    private func updateLiveActivity() {
-        LiveActivityManager.shared.updateTimerState(
-            startDate: timerStartDate,
-            // Paired with startDate: what was on the clock when this run began
-            accumulatedSeconds: Int(isRunning ? elapsedAtStart : elapsedTime),
-            isRunning: isRunning,
-            totalDuration: config.totalDuration.map { Int($0) }
-        )
+    var state: TimerState {
+        TimerState(startDate: timerStartDate,
+                   // Paired with startDate: what was on the clock when this run began
+                   accumulated: timerStartDate == nil ? elapsedTime : elapsedAtStart,
+                   limit: config.totalDuration, alerts: config.isEnabled, changedAt: changedAt)
+    }
+
+    private func changed() {
+        changedAt = Date()
+        onChange?(state)
+    }
+
+    /// Takes over a start, pause or reset made on the watch, or tells the watch
+    /// about a newer one made here.
+    func receive(_ remote: TimerState) {
+        if remote.changedAt == changedAt { return }
+        guard remote.changedAt > changedAt, remote.isRecent(at: Date()) else {
+            onChange?(state)
+            return
+        }
+        // The limit and the alerts are set here. Only a freshly opened app
+        // takes them from the watch, which still knows the talk in progress.
+        if changedAt == .distantPast {
+            isAdopting = true
+            config.totalDuration = remote.limit
+            isAdopting = false
+        }
+        changedAt = remote.changedAt
+        timerStartDate = remote.startDate
+        elapsedAtStart = remote.accumulated
+        elapsedTime = remote.elapsed(at: Date()).rounded(.down)
+        lastVibratedAt = elapsedTime
+        isRunning = remote.isRunning
+        if isRunning {
+            startTicking()
+        } else {
+            timer?.invalidate()
+            timer = nil
+        }
+        onChange?(state)
     }
     
     func toggle() {
@@ -173,11 +216,13 @@ class PresentationTimer: ObservableObject {
         guard now > previous else { return }
         elapsedTime = now
 
-        guard config.isEnabled else { return }
+        // The Live Activity changes color at these marks, when Deck is awake for them
+        if let total = config.totalDuration,
+           [0.75, 0.9, 1].contains(where: { previous < total * $0 && now >= total * $0 }) {
+            LiveActivityManager.shared.update(state)
+        }
 
-        // A tick can cover more than a second after the phone slept, so look
-        // for marks passed since the last one. Each kind buzzes at most once.
-        func passed(_ mark: TimeInterval) -> Bool { previous < mark && now >= mark }
+        guard config.isEnabled else { return }
 
         // Check for interval vibration
         let intervals = ((now - lastVibratedAt) / config.vibrationInterval).rounded(.down)
@@ -188,12 +233,11 @@ class PresentationTimer: ObservableObject {
 
         // Check for special milestones
         if let total = config.totalDuration {
-            if passed(total / 2) { triggerHalfwayVibration() }
-            if passed(total) {
-                triggerEndVibration()
-            } else if now > total, passed(total + ((now - total) / 30).rounded(.down) * 30) {
-                // Overtime warning (every 30 seconds after time's up)
-                triggerOvertimeVibration()
+            switch TimerAlert.passed(from: previous, to: now, limit: total) {
+            case .halfway: triggerHalfwayVibration()
+            case .timeUp: triggerEndVibration()
+            case .overtime: triggerOvertimeVibration()
+            case nil: break
             }
         }
     }

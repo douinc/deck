@@ -1,208 +1,251 @@
 import ActivityKit
+import AppIntents
 import SwiftUI
 import WidgetKit
 
 struct PresentationLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: PresentationAttributes.self) { context in
-            // Lock Screen banner
-            LockScreenView(context: context)
+            ActivityContentView(macName: context.attributes.macName, state: context.state)
+                .activityBackgroundTint(.black.opacity(0.7))
         } dynamicIsland: { context in
-            DynamicIsland {
-                // Expanded regions
+            let state = context.state
+            let color = state.timer.textColor(at: .now)
+            return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    Label(context.attributes.macName, systemImage: "desktopcomputer")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
+                    SlideButton(forward: false, isConnected: state.isConnected)
                 }
-
                 DynamicIslandExpandedRegion(.trailing) {
-                    if let total = context.state.totalDuration {
-                        remainingText(state: context.state, total: total)
+                    SlideButton(forward: true, isConnected: state.isConnected)
+                }
+                DynamicIslandExpandedRegion(.center) {
+                    VStack(spacing: 0) {
+                        TimerClock(timer: state.timer)
+                            .font(.system(size: 34, weight: .light, design: .rounded))
+                            .foregroundStyle(color)
+                            .multilineTextAlignment(.center)
+                        ActivityCaption(state: state)
                             .font(.caption2)
-                            .foregroundStyle(.secondary)
                     }
                 }
-
-                DynamicIslandExpandedRegion(.center) {
-                    timerDisplay(state: context.state)
-                        .font(.system(size: 32, weight: .light, design: .monospaced))
-                        .foregroundStyle(timerColor(state: context.state))
-                }
-
                 DynamicIslandExpandedRegion(.bottom) {
-                    if let progress = progress(state: context.state) {
-                        ProgressView(value: min(progress, 1.0))
-                            .tint(progressColor(progress))
+                    HStack(spacing: 12) {
+                        TimerButton(isRunning: state.timer.isRunning, diameter: 32)
+                        TimerBar(timer: state.timer)
                     }
                 }
             } compactLeading: {
-                timerDisplay(state: context.state)
-                    .font(.system(.caption, design: .monospaced))
-                    .foregroundStyle(timerColor(state: context.state))
+                TimerRing(state: state)
             } compactTrailing: {
-                Image(systemName: "circle.fill")
-                    .font(.system(size: 6))
-                    .foregroundStyle(.green)
+                TimerClock(timer: state.timer)
+                    .font(.system(.caption, design: .rounded, weight: .medium))
+                    .foregroundStyle(color)
+                    .multilineTextAlignment(.trailing)
+                    // A running clock asks for far more width than it needs
+                    .frame(width: 48, alignment: .trailing)
             } minimal: {
-                Image(systemName: "play.circle.fill")
-                    .foregroundStyle(context.state.isTimerRunning ? .green : .secondary)
+                TimerRing(state: state)
             }
+            .keylineTint(state.timer.color(at: .now))
         }
-    }
-
-    // MARK: - Timer Display
-
-    @ViewBuilder
-    private func timerDisplay(state: PresentationAttributes.ContentState) -> some View {
-        if state.isTimerRunning, let startDate = state.timerStartDate {
-            // Synthetic start = startDate - accumulatedSeconds
-            // Text(date, style: .timer) counts up from the given date
-            let syntheticStart = startDate.addingTimeInterval(-Double(state.accumulatedSeconds))
-            Text(syntheticStart, style: .timer)
-                .multilineTextAlignment(.center)
-        } else {
-            // Paused: show static time
-            Text(formatTime(state.accumulatedSeconds))
-                .multilineTextAlignment(.center)
-        }
-    }
-
-    @ViewBuilder
-    private func remainingText(state: PresentationAttributes.ContentState, total: Int) -> some View {
-        if state.isTimerRunning, let startDate = state.timerStartDate {
-            let endDate = startDate.addingTimeInterval(Double(total - state.accumulatedSeconds))
-            Text(endDate, style: .timer)
-                .multilineTextAlignment(.trailing)
-        } else {
-            let remaining = max(0, total - state.accumulatedSeconds)
-            Text("-\(formatTime(remaining))")
-                .multilineTextAlignment(.trailing)
-        }
-    }
-
-    // MARK: - Helpers
-
-    private func formatTime(_ seconds: Int) -> String {
-        let m = seconds / 60
-        let s = seconds % 60
-        return String(format: "%02d:%02d", m, s)
-    }
-
-    private func timerColor(state: PresentationAttributes.ContentState) -> Color {
-        guard let total = state.totalDuration, total > 0 else { return .white }
-        let elapsed = state.accumulatedSeconds
-        if elapsed >= total { return .red }
-        if elapsed >= Int(Double(total) * 0.9) { return .orange }
-        return .white
-    }
-
-    private func progress(state: PresentationAttributes.ContentState) -> Double? {
-        guard let total = state.totalDuration, total > 0 else { return nil }
-        return Double(state.accumulatedSeconds) / Double(total)
-    }
-
-    private func progressColor(_ progress: Double) -> Color {
-        if progress >= 1.0 { return .red }
-        if progress >= 0.9 { return .orange }
-        if progress >= 0.75 { return .yellow }
-        return .green
+        // Its own layout in the Apple Watch's Smart Stack
+        .supplementalActivityFamilies([.small])
     }
 }
 
-// MARK: - Lock Screen View
+// MARK: - Lock Screen and Smart Stack
 
-private struct LockScreenView: View {
-    let context: ActivityViewContext<PresentationAttributes>
+private struct ActivityContentView: View {
+    @Environment(\.activityFamily) private var family
+    let macName: String
+    let state: PresentationAttributes.ContentState
 
     var body: some View {
-        VStack(spacing: 8) {
-            HStack {
-                HStack(spacing: 6) {
-                    Image(systemName: "circle.fill")
-                        .font(.system(size: 6))
-                        .foregroundStyle(.green)
-                    Text(context.attributes.macName)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-
-                Spacer()
-
-                if let total = context.state.totalDuration {
-                    remainingLabel(total: total)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
+        switch family {
+        case .small:
+            VStack(alignment: .leading, spacing: 4) {
+                clock(size: 32)
+                ActivityCaption(state: state)
+                    .font(.caption2)
+                TimerBar(timer: state.timer)
             }
-
-            // Timer
-            timerText
-                .font(.system(size: 36, weight: .light, design: .monospaced))
-                .foregroundStyle(timerColor)
-                .frame(maxWidth: .infinity, alignment: .center)
-
-            // Progress bar
-            if let total = context.state.totalDuration, total > 0 {
-                let progress = min(Double(context.state.accumulatedSeconds) / Double(total), 1.0)
-                GeometryReader { geo in
-                    ZStack(alignment: .leading) {
-                        Capsule()
-                            .fill(.white.opacity(0.15))
-                        Capsule()
-                            .fill(progressColor(progress))
-                            .frame(width: geo.size.width * progress)
+            .padding(10)
+        default:
+            VStack(spacing: 12) {
+                HStack(spacing: 12) {
+                    TimerButton(isRunning: state.timer.isRunning, diameter: 44)
+                    VStack(alignment: .leading, spacing: 0) {
+                        clock(size: 40)
+                        ActivityCaption(state: state, macName: macName)
+                            .font(.caption)
                     }
+                    SlideButton(forward: false, isConnected: state.isConnected)
+                    SlideButton(forward: true, isConnected: state.isConnected)
                 }
-                .frame(height: 4)
+                TimerBar(timer: state.timer)
+            }
+            .padding(16)
+        }
+    }
+
+    private func clock(size: CGFloat) -> some View {
+        TimerClock(timer: state.timer)
+            .font(.system(size: size, weight: .light, design: .rounded))
+            .foregroundStyle(state.timer.textColor(at: .now))
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+// MARK: - Parts
+
+/// Time left, or the time so far without a limit. iOS counts it by itself;
+/// Deck is usually asleep.
+private struct TimerClock: View {
+    let timer: TimerState
+
+    var body: some View {
+        clock
+            .monospacedDigit()
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+    }
+
+    private var clock: Text {
+        guard let zero = timer.zeroDate else { return Text(verbatim: timer.text(at: .now)) }
+        let day: TimeInterval = 24 * 3600
+        guard let end = timer.endDate else {
+            return Text(timerInterval: zero...zero.addingTimeInterval(day), countsDown: false, showsHours: false)
+        }
+        if end > .now {
+            return Text(timerInterval: zero...end, countsDown: true, showsHours: false)
+        }
+        return Text(verbatim: "+")
+            + Text(timerInterval: end...end.addingTimeInterval(day), countsDown: false, showsHours: false)
+    }
+}
+
+/// When the talk ends, or what else matters more
+private struct ActivityCaption: View {
+    let state: PresentationAttributes.ContentState
+    var macName: String?
+
+    var body: some View {
+        Group {
+            if !state.isConnected {
+                Text("Disconnected").foregroundStyle(TimerTint.over)
+            } else if let limit = state.timer.limit {
+                let minutes = Int(limit) / 60
+                if state.timer.isOver(at: .now) {
+                    Text("Over \(minutes) min")
+                } else if let end = state.timer.endDate {
+                    Text("Ends \(Text(end, style: .time))")
+                } else if state.timer.accumulated > 0 {
+                    Text("Paused · \(minutes) min")
+                } else {
+                    Text("\(minutes) min limit")
+                }
+            } else if !state.timer.isRunning && state.timer.accumulated > 0 {
+                Text("Paused")
+            } else if let macName {
+                Text(verbatim: macName)
+            } else {
+                Text("No limit")
             }
         }
-        .padding(16)
-        .activityBackgroundTint(.black.opacity(0.7))
+        .foregroundStyle(.secondary)
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
     }
+}
 
-    @ViewBuilder
-    private var timerText: some View {
-        if context.state.isTimerRunning, let startDate = context.state.timerStartDate {
-            let syntheticStart = startDate.addingTimeInterval(-Double(context.state.accumulatedSeconds))
-            Text(syntheticStart, style: .timer)
-        } else {
-            Text(formatTime(context.state.accumulatedSeconds))
-        }
-    }
+/// How much of the time is used. Nothing without a limit.
+private struct TimerBar: View {
+    let timer: TimerState
 
-    @ViewBuilder
-    private func remainingLabel(total: Int) -> some View {
-        if context.state.isTimerRunning, let startDate = context.state.timerStartDate {
-            let endDate = startDate.addingTimeInterval(Double(total - context.state.accumulatedSeconds))
-            HStack(spacing: 2) {
-                Text("remaining")
-                Text(endDate, style: .timer)
+    var body: some View {
+        if let progress = timer.progress(at: .now) {
+            Group {
+                if let zero = timer.zeroDate, let end = timer.endDate, end > .now {
+                    ProgressView(timerInterval: zero...end, countsDown: false) { } currentValueLabel: { }
+                } else {
+                    ProgressView(value: min(progress, 1))
+                }
             }
-        } else {
-            let remaining = max(0, total - context.state.accumulatedSeconds)
-            Text("-\(formatTime(remaining)) remaining")
+            .progressViewStyle(.linear)
+            .tint(timer.color(at: .now))
         }
     }
+}
 
-    private var timerColor: Color {
-        guard let total = context.state.totalDuration, total > 0 else { return .white }
-        let elapsed = context.state.accumulatedSeconds
-        if elapsed >= total { return .red }
-        if elapsed >= Int(Double(total) * 0.9) { return .orange }
-        return .white
+/// The same in the Dynamic Island, where there is only room for a ring
+private struct TimerRing: View {
+    let state: PresentationAttributes.ContentState
+
+    var body: some View {
+        let timer = state.timer
+        Group {
+            if !state.isConnected {
+                Image(systemName: "wifi.exclamationmark")
+                    .foregroundStyle(TimerTint.over)
+            } else if let progress = timer.progress(at: .now) {
+                if let zero = timer.zeroDate, let end = timer.endDate, end > .now {
+                    ProgressView(timerInterval: zero...end, countsDown: true) { } currentValueLabel: { }
+                        .progressViewStyle(.circular)
+                } else {
+                    ProgressView(value: timer.isOver(at: .now) ? 1 : 1 - progress)
+                        .progressViewStyle(.circular)
+                }
+            } else {
+                Image(systemName: timer.isRunning ? "timer" : "pause.fill")
+                    .foregroundStyle(TimerTint.onTrack)
+            }
+        }
+        .tint(timer.color(at: .now))
+        .frame(width: 22, height: 22)
+    }
+}
+
+private struct SlideButton: View {
+    let forward: Bool
+    let isConnected: Bool
+
+    var body: some View {
+        Group {
+            if forward {
+                Button(intent: NextSlideIntent()) { label("chevron.right") }
+                    .accessibilityLabel(Text("Next"))
+            } else {
+                Button(intent: PreviousSlideIntent()) { label("chevron.left") }
+                    .accessibilityLabel(Text("Previous"))
+            }
+        }
+        .buttonStyle(.plain)
+        // Still works: pressing it reconnects first
+        .opacity(isConnected ? 1 : 0.5)
     }
 
-    private func progressColor(_ progress: Double) -> Color {
-        if progress >= 1.0 { return .red }
-        if progress >= 0.9 { return .orange }
-        if progress >= 0.75 { return .yellow }
-        return .green
+    private func label(_ symbol: String) -> some View {
+        Image(systemName: symbol)
+            .font(.system(size: 20, weight: .semibold))
+            .foregroundStyle(forward ? .black : .white)
+            .frame(width: 52, height: 52)
+            .background(.white.opacity(forward ? 0.94 : 0.16), in: Circle())
     }
+}
 
-    private func formatTime(_ seconds: Int) -> String {
-        let m = seconds / 60
-        let s = seconds % 60
-        return String(format: "%02d:%02d", m, s)
+private struct TimerButton: View {
+    let isRunning: Bool
+    let diameter: CGFloat
+
+    var body: some View {
+        Button(intent: ToggleTimerIntent()) {
+            Image(systemName: isRunning ? "pause.fill" : "play.fill")
+                .font(.system(size: diameter * 0.36, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: diameter, height: diameter)
+                .background(.white.opacity(0.16), in: Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(isRunning ? Text("Pause timer") : Text("Start timer"))
     }
 }

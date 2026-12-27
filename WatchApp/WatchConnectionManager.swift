@@ -8,6 +8,9 @@ class WatchConnectionManager: NSObject, ObservableObject {
     @Published var isReachable = false
     @Published var isConnectedToMac = false
 
+    /// The timer in what the iPhone sends
+    var onTimer: ((TimerState) -> Void)?
+
     // MARK: - Private Properties
     private var session: WCSession?
     private var pendingCommand: String?
@@ -53,6 +56,38 @@ class WatchConnectionManager: NSObject, ObservableObject {
             // iPhone not reachable - queue for retry
             print("⌚ iPhone not reachable, queuing command")
             queueRetry(command: command)
+        }
+    }
+
+    /// Tells the iPhone about a start, pause or reset made here. Out of reach,
+    /// it gets the latest one when it's back.
+    func sendTimer(_ timer: TimerState) {
+        guard let session, session.activationState == .activated, let data = timer.encoded else { return }
+        let message: [String: Any] = [TimerState.messageKey: data]
+        guard session.isReachable else {
+            try? session.updateApplicationContext(message)
+            return
+        }
+        session.sendMessage(message, replyHandler: { [weak self] in self?.receive($0) }, errorHandler: { error in
+            print("⌚ Timer not sent: \(error.localizedDescription)")
+            try? session.updateApplicationContext(message)
+        })
+    }
+
+    /// Reads the iPhone's last status again, in case it came before anyone listened
+    func refreshTimer() {
+        guard let session, session.activationState == .activated else { return }
+        receive(session.receivedApplicationContext)
+    }
+
+    private func receive(_ message: [String: Any]) {
+        DispatchQueue.main.async {
+            if let connected = message["connectedToMac"] as? Bool {
+                self.isConnectedToMac = connected
+            }
+            if let timer = TimerState.decode(message) {
+                self.onTimer?(timer)
+            }
         }
     }
 
@@ -125,12 +160,9 @@ extension WatchConnectionManager: WCSessionDelegate {
     func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {
         // Pick up the last status the iPhone sent, so a freshly launched watch
         // app doesn't wrongly show "not connected" until the next update.
-        let lastKnownConnected = session.receivedApplicationContext["connectedToMac"] as? Bool
+        receive(session.receivedApplicationContext)
         DispatchQueue.main.async {
             self.isReachable = session.isReachable
-            if let lastKnownConnected {
-                self.isConnectedToMac = lastKnownConnected
-            }
         }
 
         if let error = error {
@@ -154,10 +186,10 @@ extension WatchConnectionManager: WCSessionDelegate {
 
     // Receive status updates from iPhone
     func session(_ session: WCSession, didReceiveApplicationContext applicationContext: [String: Any]) {
-        DispatchQueue.main.async {
-            if let connected = applicationContext["connectedToMac"] as? Bool {
-                self.isConnectedToMac = connected
-            }
-        }
+        receive(applicationContext)
+    }
+
+    func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
+        receive(message)
     }
 }

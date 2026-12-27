@@ -3,7 +3,6 @@
 "**Hold** the big white button and aim your iPhone to move the cursor. Tap it to click." = "**Hold** the big white button and aim your iPhone to move the cursor. Tap it to click.";
 "**Hold** the scroll button and slide to scroll. **Double-tap** it to scroll with the whole screen." = "**Hold** the scroll button and slide to scroll. **Double-tap** it to scroll with the whole screen.";
 "**Touch and hold** any other button to move, resize or hide buttons, or to pick a different main button." = "**Touch and hold** any other button to move, resize or hide buttons, or to pick a different main button.";
-"-%@ remaining" = "-%@ remaining";
 "30 sec" = "30 sec";
 "A small Deck icon appears at the top-right of your Mac's screen. Click it — it should say it's waiting for your iPhone." = "A small Deck icon appears at the top-right of your Mac's screen. Click it — it should say it's waiting for your iPhone.";
 "A VPN on either device can hide them from each other." = "A VPN on either device can hide them from each other.";
@@ -93,6 +92,7 @@
 "Duration" = "Duration";
 "Elapsed" = "Elapsed";
 "End slideshow" = "End slideshow";
+"Ends %@" = "Ends %@";
 "Find **Deck** in the list and turn its switch **on**." = "Find **Deck** in the list and turn its switch **on**.";
 "Fix in System Settings…" = "Fix in System Settings…";
 "Fix: Allow Deck in System Settings…" = "Fix: Allow Deck in System Settings…";
@@ -210,7 +210,6 @@
 "Put your iPhone and Mac on the same Wi-Fi. Hotel or guest Wi-Fi can block devices — turn on Bluetooth on both and Deck connects without Wi-Fi." = "Put your iPhone and Mac on the same Wi-Fi. Hotel or guest Wi-Fi can block devices — turn on Bluetooth on both and Deck connects without Wi-Fi.";
 "Put your iPhone on the **same Wi-Fi** as this Mac." = "Put your iPhone on the **same Wi-Fi** as this Mac.";
 "Quit Deck" = "Quit Deck";
-"remaining" = "remaining";
 "Reopen Now" = "Reopen Now";
 "Report an Issue" = "Report an Issue";
 "Reset" = "Reset";

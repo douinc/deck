@@ -5,6 +5,7 @@ struct DeckWatchApp: App {
     @StateObject private var connectionManager = WatchConnectionManager()
     @StateObject private var sessionManager = ExtendedSessionManager()
     @StateObject private var gestureManager = GestureManager()
+    @StateObject private var timer = WatchTimer()
     @AppStorage("gestureMode") private var gestureMode = "doubleTap"
     @Environment(\.scenePhase) var scenePhase
 
@@ -16,9 +17,11 @@ struct DeckWatchApp: App {
                 .environmentObject(connectionManager)
                 .environmentObject(sessionManager)
                 .environmentObject(gestureManager)
+                .environmentObject(timer)
                 .onAppear {
                     sessionManager.start()
                     wireGestureCallbacks()
+                    wireTimer()
                 }
                 .onChange(of: scenePhase) { _, phase in
                     switch phase {
@@ -38,6 +41,12 @@ struct DeckWatchApp: App {
                     }
                 }
         }
+    }
+
+    private func wireTimer() {
+        timer.send = { [weak connectionManager] in connectionManager?.sendTimer($0) }
+        connectionManager.onTimer = { [weak timer] in timer?.receive($0) }
+        connectionManager.refreshTimer()
     }
 
     private func wireGestureCallbacks() {

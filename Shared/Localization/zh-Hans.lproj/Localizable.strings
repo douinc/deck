@@ -3,7 +3,6 @@
 "**Hold** the big white button and aim your iPhone to move the cursor. Tap it to click." = "**按住**白色大按钮并用 iPhone 瞄准，即可移动光标。轻点它即可点按。";
 "**Hold** the scroll button and slide to scroll. **Double-tap** it to scroll with the whole screen." = "**按住**滚动按钮并滑动来滚动。**轻点两下**后可用整个屏幕滚动。";
 "**Touch and hold** any other button to move, resize or hide buttons, or to pick a different main button." = "**长按**其他任意按钮，可移动、调整大小或隐藏按钮，也可更换主按钮。";
-"-%@ remaining" = "剩余 %@";
 "30 sec" = "30 秒";
 "A small Deck icon appears at the top-right of your Mac's screen. Click it — it should say it's waiting for your iPhone." = "Mac 屏幕右上角会出现一个小小的 Deck 图标。点按它，应该会显示正在等待你的 iPhone。";
 "A VPN on either device can hide them from each other." = "任一设备上的 VPN 都可能让它们找不到对方。";
@@ -93,6 +92,7 @@
 "Duration" = "时长";
 "Elapsed" = "已用时间";
 "End slideshow" = "结束放映";
+"Ends %@" = "%@ 结束";
 "Find **Deck** in the list and turn its switch **on**." = "在列表中找到 **Deck**，**打开**它的开关。";
 "Fix in System Settings…" = "在“系统设置”中解决…";
 "Fix: Allow Deck in System Settings…" = "解决：在“系统设置”中允许 Deck…";
@@ -210,7 +210,6 @@
 "Put your iPhone and Mac on the same Wi-Fi. Hotel or guest Wi-Fi can block devices — turn on Bluetooth on both and Deck connects without Wi-Fi." = "让 iPhone 和 Mac 连接同一个 Wi-Fi。酒店或访客 Wi-Fi 可能会阻止设备互连，在两台设备上打开蓝牙，Deck 无需 Wi-Fi 也能连接。";
 "Put your iPhone on the **same Wi-Fi** as this Mac." = "让 iPhone 和这台 Mac 连接**同一个 Wi-Fi**。";
 "Quit Deck" = "退出 Deck";
-"remaining" = "剩余";
 "Reopen Now" = "立即重新打开";
 "Report an Issue" = "报告问题";
 "Reset" = "重置";

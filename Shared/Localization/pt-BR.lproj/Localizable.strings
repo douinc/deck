@@ -3,7 +3,6 @@
 "**Hold** the big white button and aim your iPhone to move the cursor. Tap it to click." = "**Segure** o botão branco grande e aponte o iPhone para mover o cursor. Toque nele para clicar.";
 "**Hold** the scroll button and slide to scroll. **Double-tap** it to scroll with the whole screen." = "**Segure** o botão de rolagem e deslize para rolar. **Toque duas vezes** nele para rolar usando a tela inteira.";
 "**Touch and hold** any other button to move, resize or hide buttons, or to pick a different main button." = "**Mantenha pressionado** qualquer outro botão para mover, redimensionar ou ocultar botões, ou para escolher outro botão principal.";
-"-%@ remaining" = "-%@ restantes";
 "30 sec" = "30 s";
 "A small Deck icon appears at the top-right of your Mac's screen. Click it — it should say it's waiting for your iPhone." = "Um pequeno ícone do Deck aparece no canto superior direito da tela do Mac. Clique nele: deve aparecer que ele está aguardando seu iPhone.";
 "A VPN on either device can hide them from each other." = "Uma VPN em qualquer um dos dispositivos pode impedir que eles se encontrem.";
@@ -93,6 +92,7 @@
 "Duration" = "Duração";
 "Elapsed" = "Decorrido";
 "End slideshow" = "Encerrar apresentação";
+"Ends %@" = "Termina: %@";
 "Find **Deck** in the list and turn its switch **on**." = "Encontre o **Deck** na lista e **ative** o botão ao lado dele.";
 "Fix in System Settings…" = "Corrigir nos Ajustes do Sistema…";
 "Fix: Allow Deck in System Settings…" = "Corrigir: Permitir o Deck nos Ajustes do Sistema…";
@@ -210,7 +210,6 @@
 "Put your iPhone and Mac on the same Wi-Fi. Hotel or guest Wi-Fi can block devices — turn on Bluetooth on both and Deck connects without Wi-Fi." = "Conecte o iPhone e o Mac à mesma rede Wi-Fi. Redes de hotel ou para visitantes podem bloquear dispositivos. Ative o Bluetooth nos dois e o Deck se conecta sem Wi-Fi.";
 "Put your iPhone on the **same Wi-Fi** as this Mac." = "Conecte o iPhone à **mesma rede Wi-Fi** deste Mac.";
 "Quit Deck" = "Encerrar Deck";
-"remaining" = "restantes";
 "Reopen Now" = "Reabrir Agora";
 "Report an Issue" = "Relatar um Problema";
 "Reset" = "Redefinir";
