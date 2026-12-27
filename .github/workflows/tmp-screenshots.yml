@@ -10,46 +10,6 @@ permissions:
   contents: read
 
 jobs:
-  watch:
-    runs-on: macos-26
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - run: |
-          brew install xcodegen uv
-          [ -e iPhoneApp/Deck.storekit ] || echo '{}' > iPhoneApp/Deck.storekit
-          xcodegen generate
-          mkdir -p shots
-      - name: Capture
-        run: |
-          uv run --script marketing/capture.py --watch || { grep -E "error:|FAILED" build/captures/build.log | sort -u | head -40; exit 1; }
-          cp marketing/appstore/captures/watch.png shots/
-          id=com.dou.clicker-ios.watchkitapp
-          udid=$(xcrun simctl list devices available | grep "Deck Watch Captures" | grep -oE '[0-9A-F-]{36}')
-          xcrun simctl bootstatus "$udid" -b
-          shoot() { # name, launch arguments
-            name=$1; shift
-            xcrun simctl terminate "$udid" $id || true
-            sleep 3
-            xcrun simctl launch "$udid" $id -previewRemote "$@" -AppleLanguages "(en)" -AppleLocale en_US
-            sleep 6
-            xcrun simctl io "$udid" screenshot "shots/$name.png"
-          }
-          shoot idle -previewIdle
-          shoot always-on-idle -previewIdle -previewAlwaysOn
-          shoot over -previewLimit 1200 -previewElapsed 1230
-          shoot over-2 -previewLimit 1200 -previewElapsed 1230
-          shoot always-on-over -previewAlwaysOn -previewLimit 1200 -previewElapsed 1230
-          shoot always-on-over-2 -previewAlwaysOn -previewLimit 1200 -previewElapsed 1230
-      - name: Print the images
-        if: always()
-        run: |
-          echo "BEGIN-SHOTS"
-          tar cz shots | base64 -b 120
-          echo "END-SHOTS"
-
   phone:
     runs-on: macos-26
     timeout-minutes: 45
@@ -141,33 +101,6 @@ jobs:
                   sleep(4)
                   shot("2-lock-paused")
               }
-
-              func test3Overtime() {
-                  launch(limit: 480, elapsed: 455)
-                  XCUIDevice.shared.press(.home)
-                  sleep(3)
-                  shot("3-before")
-                  sleep(25)
-                  shot("3-island-over")
-                  expand()
-                  shot("3-expanded-over")
-                  XCUIDevice.shared.press(.home)
-                  sleep(1)
-                  pressLock(); pressLock()
-                  shot("3-lock-over")
-              }
-
-              func test4StaleWhileLocked() {
-                  launch(limit: 480, elapsed: 450)
-                  XCUIDevice.shared.press(.home)
-                  sleep(2)
-                  pressLock()
-                  shot("4-dark-before")
-                  sleep(35)
-                  shot("4-dark-over")
-                  pressLock()
-                  shot("4-lock-over")
-              }
           }
           S
           python3 - <<'P'
@@ -197,6 +130,12 @@ jobs:
           '''.replace('\n          ','\n'),1)
           open('project.yml','w').write(s)
           P
+          python3 - <<'P'
+          p='iPhoneApp/LiveActivityIntents.swift'; s=open(p).read()
+          s=s.replace('import AppIntents','import AppIntents\nimport os',1)
+          s=s.replace('        await LiveActivityAction.handler?','        os_log("DECKDIAG perform in %{public}@ handler set: %{public}d", ProcessInfo.processInfo.processName, await LiveActivityAction.handler != nil)\n        await LiveActivityAction.handler?')
+          open(p,'w').write(s)
+          P
           xcodegen generate
       - name: Capture
         run: |
@@ -207,9 +146,14 @@ jobs:
           tail -5 phone.log
           ls -la ~/Library/Logs/DiagnosticReports | tail -10
           for f in $(ls ~/Library/Logs/DiagnosticReports/*.ips 2>/dev/null | grep -i deck | head -2); do head -c 6000 "$f"; done
-          xcrun simctl spawn "$udid" log show --last 12m --style compact --predicate '(process == "Deck" OR process == "DeckLiveActivity" OR process == "chronod" OR process == "liveactivitiesd") AND (eventMessage CONTAINS[c] "clicker-ios" OR eventMessage CONTAINS[c] "Intent" OR eventMessage CONTAINS[c] "PresentationAttributes")' > sys.log 2>&1 || true
-          wc -l sys.log
-          grep -iE "error|fail|denied|ToggleTimer|perform|timeout|stale|dismiss" sys.log | cut -c1-330 | tail -90
+          grep -iE "appintents|metadata" phone.log | grep -iE "warning|error|note|extract|skip" | cut -c1-260 | sort -u | head -20
+          find build/tmp/Build/Products -name "*.actionsdata" | head
+          for f in $(find build/tmp/Build/Products -name "*.actionsdata"); do echo "$f"; python3 -c "
+          import json,sys; d=json.load(open('$f'))
+          for k,v in d.get('actions',{}).items(): print(k, v.get('systemProtocols'), v.get('openAppWhenRun'), v.get('authenticationPolicy'))"; done
+          xcrun simctl boot "$udid" || true
+          xcrun simctl spawn "$udid" log show --last 15m --style compact --predicate 'eventMessage CONTAINS "DECKDIAG" OR eventMessage CONTAINS "ToggleTimerIntent"' > sys.log 2>&1 || true
+          wc -l sys.log; cut -c1-420 sys.log | head -60
           for f in /tmp/shots/*.png; do sips -Z 1300 "$f" --out "shots/$(basename "$f")" >/dev/null; done
       - name: Print the images
         if: always()
