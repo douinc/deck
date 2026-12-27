@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- The Apple Watch app has new glass buttons in a stronger blue. On watchOS 26 they are Liquid Glass.
+- The Apple Watch app has new glass buttons. On watchOS 26 they are Liquid Glass. Only the Next button is colored, also in Wrist Flick mode.
+- Choose the color of the Next button on Apple Watch in Settings → Button Color.
 - The Deck USB case has a second triangular opening, in the middle card, and no longer has a hole over the reset button.
 
 ## v2.4.0

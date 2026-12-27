@@ -1,32 +1,70 @@
 import SwiftUI
 
+// MARK: - Button Color
+/// The color of the Next button, chosen in Settings. Yellow is left out: it
+/// says a flick was recognized.
+enum ButtonColor: String, CaseIterable, Identifiable {
+    case blue, green, orange, pink, purple, white
+
+    static let storageKey = "nextButtonColor"
+
+    var id: Self { self }
+
+    var color: Color {
+        switch self {
+        case .blue: .blue
+        case .green: .green
+        case .orange: .orange
+        case .pink: .pink
+        case .purple: .purple
+        case .white: .white
+        }
+    }
+
+    /// Readable on top of `color`
+    var symbolColor: Color { self == .white ? .black : .white }
+
+    var name: LocalizedStringKey {
+        switch self {
+        case .blue: "Blue"
+        case .green: "Green"
+        case .orange: "Orange"
+        case .pink: "Pink"
+        case .purple: "Purple"
+        case .white: "White"
+        }
+    }
+}
+
 // MARK: - Glass Button Style
 /// Liquid Glass on watchOS 26. Earlier versions get a drawn lookalike: a
-/// shaded fill, a highlight along the top and a bright rim.
+/// lightly shaded fill with a bright rim.
 struct WatchGlassButtonStyle<S: InsettableShape>: ButtonStyle {
     let shape: S
     /// Clear glass without one
-    var tint: Color?
+    var tint: ButtonColor?
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .contentShape(shape)
-            .modifier(WatchGlass(shape: shape, tint: tint, isPressed: configuration.isPressed))
+            .modifier(WatchGlass(shape: shape, tint: tint?.color, symbolColor: tint?.symbolColor ?? .white,
+                                 isPressed: configuration.isPressed))
     }
 }
 
 extension ButtonStyle where Self == WatchGlassButtonStyle<Circle> {
-    static func watchGlass(tint: Color? = nil) -> Self { .init(shape: Circle(), tint: tint) }
+    static func watchGlass(tint: ButtonColor? = nil) -> Self { .init(shape: Circle(), tint: tint) }
 }
 
 extension ButtonStyle where Self == WatchGlassButtonStyle<Capsule> {
-    static func watchGlassCapsule(tint: Color? = nil) -> Self { .init(shape: Capsule(), tint: tint) }
+    static func watchGlassCapsule(tint: ButtonColor? = nil) -> Self { .init(shape: Capsule(), tint: tint) }
 }
 
 private struct WatchGlass<S: InsettableShape>: ViewModifier {
     @Environment(\.isLuminanceReduced) private var isLuminanceReduced
     let shape: S
     let tint: Color?
+    let symbolColor: Color
     let isPressed: Bool
 
     @ViewBuilder
@@ -34,12 +72,16 @@ private struct WatchGlass<S: InsettableShape>: ViewModifier {
         if isLuminanceReduced {
             // Always On: only an outline, dark enough for a stage
             content
+                .foregroundStyle(.white)
                 .background((tint ?? .white).opacity(0.12), in: shape)
                 .overlay(shape.strokeBorder((tint ?? .white).opacity(0.35), lineWidth: 1))
         } else if #available(watchOS 26.0, *) {
-            content.glassEffect(.regular.tint(tint).interactive(), in: shape)
+            content
+                .foregroundStyle(symbolColor)
+                .glassEffect(.regular.tint(tint).interactive(), in: shape)
         } else {
             content
+                .foregroundStyle(symbolColor)
                 .background { drawnGlass }
                 .scaleEffect(isPressed ? 0.94 : 1)
                 .brightness(isPressed ? 0.1 : 0)
@@ -50,11 +92,9 @@ private struct WatchGlass<S: InsettableShape>: ViewModifier {
     private var drawnGlass: some View {
         let color = tint ?? .white
         return shape
-            .fill(LinearGradient(colors: [color.opacity(tint == nil ? 0.24 : 0.95),
-                                          color.opacity(tint == nil ? 0.1 : 0.55)],
+            .fill(LinearGradient(colors: [color.opacity(tint == nil ? 0.18 : 1),
+                                          color.opacity(tint == nil ? 0.12 : 0.85)],
                                  startPoint: .top, endPoint: .bottom))
-            .overlay(shape.fill(LinearGradient(colors: [.white.opacity(0.28), .clear],
-                                               startPoint: .top, endPoint: .center)))
             .overlay(shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.6), .white.opacity(0.08),
                                                                 .white.opacity(0.25)],
                                                        startPoint: .topLeading, endPoint: .bottomTrailing),

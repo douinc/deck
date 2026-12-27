@@ -27,6 +27,8 @@
 "Back" = "戻る";
 "Big Next and Back buttons on your iPhone or Apple Watch" = "iPhoneやApple Watchに大きな「次へ」「前へ」ボタンを表示";
 "Black screen" = "画面を黒くする";
+"Blue" = "ブルー";
+"Button Color" = "ボタンの色";
 "Button Size" = "ボタンのサイズ";
 "Buttons" = "ボタン";
 "Cancel" = "キャンセル";
@@ -39,6 +41,7 @@
 "Click on the slideshow once so it's in front." = "スライドショーを1回クリックして、最前面に表示します。";
 "Click the Deck icon at the top of your Mac's screen, choose Quit, then open Deck again." = "Macの画面上部にあるDeckのアイコンをクリックし、「Deckを終了」を選んでから、もう一度Deckを開きます。";
 "Clockwise → Next\nCounterclockwise → Previous" = "時計回り → 次へ\n反時計回り → 前へ";
+"Color of the Next button." = "「次へ」ボタンの色です。";
 "Come back here — this page updates by itself." = "ここに戻ります。このページは自動で更新されます。";
 "Come back here — your controls appear by themselves" = "ここに戻ると、操作ボタンが自動で表示されます";
 "Come back to Deck. It will find your Mac automatically." = "Deckに戻ると、Macが自動で見つかります。";
@@ -105,6 +108,7 @@
 "Get Deck for your Mac" = "Mac用のDeckを入手";
 "Get Started" = "始める";
 "Got It" = "OK";
+"Green" = "グリーン";
 "Hands-free" = "画面に触れずに操作";
 "Haptic Alerts" = "触覚アラート";
 "Haptics" = "触覚フィードバック";
@@ -185,12 +189,14 @@
 "Open Settings" = "設定を開く";
 "Open System Settings" = "システム設定を開く";
 "Open your slides and start the slideshow." = "スライドを開き、スライドショーを開始します。";
+"Orange" = "オレンジ";
 "Over %lld min" = "%lld分を超過";
 "Pause Deck" = "Deckを一時停止";
 "Pause timer" = "タイマーを一時停止";
 "Paused" = "一時停止中";
 "Paused · %lld min" = "一時停止中 · %lld分";
 "Permissions" = "アクセス権";
+"Pink" = "ピンク";
 "Pointer" = "ポインター";
 "Pointer active" = "ポインター使用中";
 "Pointer Mode" = "ポインターモード";
@@ -200,6 +206,7 @@
 "Previous" = "前へ";
 "Privacy & Security › Accessibility" = "プライバシーとセキュリティ › アクセシビリティ";
 "Privacy Policy" = "プライバシーポリシー";
+"Purple" = "パープル";
 "Put your iPhone and Mac on the same Wi-Fi. Hotel or guest Wi-Fi can block devices — turn on Bluetooth on both and Deck connects without Wi-Fi." = "iPhoneとMacを同じWi-Fiに接続してください。ホテルやゲスト用のWi-Fiではデバイス間の通信がブロックされることがあります。両方のBluetoothをオンにすると、Wi-Fiなしで接続できます。";
 "Put your iPhone on the **same Wi-Fi** as this Mac." = "iPhoneをこのMacと**同じWi-Fi**に接続します。";
 "Quit Deck" = "Deckを終了";
@@ -251,7 +258,7 @@
 "Tap **Open Settings** below." = "下の「**設定を開く**」をタップします。";
 "Tap Next on your iPhone to change slides" = "iPhoneで「次へ」をタップするとスライドが切り替わります";
 "Tap the **arrows** on either side of it to change slides." = "その両側の**矢印**をタップすると、スライドが切り替わります。";
-"Tap the big blue button." = "大きな青いボタンをタップします。";
+"Tap the big button." = "大きなボタンをタップします。";
 "Tap the time to start or pause. Press and hold to reset." = "時間をタップすると開始または一時停止、長押しするとリセットします。";
 "Tap to change slides" = "タップでスライドを切り替え";
 "Tap to connect" = "タップして接続";
@@ -299,6 +306,7 @@
 "Welcome to Deck" = "Deckへようこそ";
 "When you present:" = "発表するとき:";
 "When you see this, tap **Allow**." = "この画面が表示されたら、「**許可**」をタップします。";
+"White" = "ホワイト";
 "Wireless slide control" = "ワイヤレスでスライド操作";
 "With a Deck USB receiver, Spotlight, Snap to Buttons and the snap haptic don’t work." = "Deck USBレシーバーでは、「スポットライト」、「ボタンにスナップ」、スナップ時の触覚フィードバックは使えません。";
 "Works with your slides" = "いつものスライドで使える";

@@ -12,6 +12,7 @@ struct ContentView: View {
     @State private var showSettings = false
     @State private var crownOffset: Double = 0
     @State private var lastCrownDetent: Int = 0
+    @AppStorage(ButtonColor.storageKey) private var nextButtonColor: ButtonColor = .blue
     @AppStorage("invertCrown") private var invertCrown = false
     @AppStorage("hasSeenWatchTips") private var hasSeenWatchTips = false
     @State private var showControlsAnyway = false
@@ -102,7 +103,7 @@ struct ContentView: View {
                     .font(.system(size: 32, weight: .bold))
                     .frame(width: geometry.size.width * 0.45, height: geometry.size.width * 0.45)
             }
-            .buttonStyle(.watchGlass(tint: .blue))
+            .buttonStyle(.watchGlass(tint: nextButtonColor))
             .modifier(PrimaryGestureShortcut())
 
             Spacer()
@@ -220,7 +221,6 @@ struct ContentView: View {
                 if isTriggered {
                     Image(systemName: gestureManager.isLocked ? "lock.fill" : "hand.wave.fill")
                         .font(.system(size: 16))
-                        .foregroundColor(.yellow)
                         .opacity(strength)
                         .offset(x: 40, y: -10)
                         .transition(.opacity)
@@ -228,11 +228,11 @@ struct ContentView: View {
             }
             .frame(maxWidth: .infinity)
             .frame(height: height)
-            .background(Color.yellow.opacity(isTriggered ? 0.35 * strength : 0), in: Capsule())
+            .background(Color.yellow.opacity(isTriggered ? 0.5 * strength : 0), in: Capsule())
             .animation(.easeOut(duration: 0.2), value: gestureManager.lastGesture)
             .animation(.linear(duration: 0.05), value: gestureManager.lockProgress)
         }
-        .buttonStyle(.watchGlassCapsule(tint: .blue))
+        .buttonStyle(.watchGlassCapsule(tint: gesture == .next ? nextButtonColor : nil))
     }
 
     // MARK: - Shared Components

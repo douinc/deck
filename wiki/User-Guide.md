@@ -171,7 +171,7 @@ The layout changes to Previous on top, Next at the bottom, and a hand icon in be
 | **Invert Gestures** | Swap which direction is Next |
 | **Auto-toggle with Wrist** | Flicks turn on when you raise your wrist and off when you lower it |
 
-Other watch settings: **Invert Crown** swaps the Crown direction, and **Show Tips** replays the first-run cards.
+Other watch settings: **Button Color** sets the color of the Next button, **Invert Crown** swaps the Crown direction, and **Show Tips** replays the first-run cards.
 
 ## Mac app
 

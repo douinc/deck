@@ -27,6 +27,8 @@
 "Back" = "Back";
 "Big Next and Back buttons on your iPhone or Apple Watch" = "Big Next and Back buttons on your iPhone or Apple Watch";
 "Black screen" = "Black screen";
+"Blue" = "Blue";
+"Button Color" = "Button Color";
 "Button Size" = "Button Size";
 "Buttons" = "Buttons";
 "Cancel" = "Cancel";
@@ -39,6 +41,7 @@
 "Click on the slideshow once so it's in front." = "Click on the slideshow once so it's in front.";
 "Click the Deck icon at the top of your Mac's screen, choose Quit, then open Deck again." = "Click the Deck icon at the top of your Mac's screen, choose Quit, then open Deck again.";
 "Clockwise → Next\nCounterclockwise → Previous" = "Clockwise → Next\nCounterclockwise → Previous";
+"Color of the Next button." = "Color of the Next button.";
 "Come back here — this page updates by itself." = "Come back here — this page updates by itself.";
 "Come back here — your controls appear by themselves" = "Come back here — your controls appear by themselves";
 "Come back to Deck. It will find your Mac automatically." = "Come back to Deck. It will find your Mac automatically.";
@@ -105,6 +108,7 @@
 "Get Deck for your Mac" = "Get Deck for your Mac";
 "Get Started" = "Get Started";
 "Got It" = "Got It";
+"Green" = "Green";
 "Hands-free" = "Hands-free";
 "Haptic Alerts" = "Haptic Alerts";
 "Haptics" = "Haptics";
@@ -185,12 +189,14 @@
 "Open Settings" = "Open Settings";
 "Open System Settings" = "Open System Settings";
 "Open your slides and start the slideshow." = "Open your slides and start the slideshow.";
+"Orange" = "Orange";
 "Over %lld min" = "Over %lld min";
 "Pause Deck" = "Pause Deck";
 "Pause timer" = "Pause timer";
 "Paused" = "Paused";
 "Paused · %lld min" = "Paused · %lld min";
 "Permissions" = "Permissions";
+"Pink" = "Pink";
 "Pointer" = "Pointer";
 "Pointer active" = "Pointer active";
 "Pointer Mode" = "Pointer Mode";
@@ -200,6 +206,7 @@
 "Previous" = "Previous";
 "Privacy & Security › Accessibility" = "Privacy & Security › Accessibility";
 "Privacy Policy" = "Privacy Policy";
+"Purple" = "Purple";
 "Put your iPhone and Mac on the same Wi-Fi. Hotel or guest Wi-Fi can block devices — turn on Bluetooth on both and Deck connects without Wi-Fi." = "Put your iPhone and Mac on the same Wi-Fi. Hotel or guest Wi-Fi can block devices — turn on Bluetooth on both and Deck connects without Wi-Fi.";
 "Put your iPhone on the **same Wi-Fi** as this Mac." = "Put your iPhone on the **same Wi-Fi** as this Mac.";
 "Quit Deck" = "Quit Deck";
@@ -251,7 +258,7 @@
 "Tap **Open Settings** below." = "Tap **Open Settings** below.";
 "Tap Next on your iPhone to change slides" = "Tap Next on your iPhone to change slides";
 "Tap the **arrows** on either side of it to change slides." = "Tap the **arrows** on either side of it to change slides.";
-"Tap the big blue button." = "Tap the big blue button.";
+"Tap the big button." = "Tap the big button.";
 "Tap the time to start or pause. Press and hold to reset." = "Tap the time to start or pause. Press and hold to reset.";
 "Tap to change slides" = "Tap to change slides";
 "Tap to connect" = "Tap to connect";
@@ -299,6 +306,7 @@
 "Welcome to Deck" = "Welcome to Deck";
 "When you present:" = "When you present:";
 "When you see this, tap **Allow**." = "When you see this, tap **Allow**.";
+"White" = "White";
 "Wireless slide control" = "Wireless slide control";
 "With a Deck USB receiver, Spotlight, Snap to Buttons and the snap haptic don’t work." = "With a Deck USB receiver, Spotlight, Snap to Buttons and the snap haptic don’t work.";
 "Works with your slides" = "Works with your slides";

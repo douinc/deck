@@ -27,6 +27,8 @@
 "Back" = "Atrás";
 "Big Next and Back buttons on your iPhone or Apple Watch" = "Botones Siguiente y Anterior grandes en tu iPhone o Apple Watch";
 "Black screen" = "Pantalla en negro";
+"Blue" = "Azul";
+"Button Color" = "Color del botón";
 "Button Size" = "Tamaño del botón";
 "Buttons" = "Botones";
 "Cancel" = "Cancelar";
@@ -39,6 +41,7 @@
 "Click on the slideshow once so it's in front." = "Haz clic una vez en la presentación para que quede al frente.";
 "Click the Deck icon at the top of your Mac's screen, choose Quit, then open Deck again." = "Haz clic en el icono de Deck en la parte superior de la pantalla de tu Mac, elige Salir y vuelve a abrir Deck.";
 "Clockwise → Next\nCounterclockwise → Previous" = "Sentido horario → Siguiente\nSentido antihorario → Anterior";
+"Color of the Next button." = "Color del botón Siguiente.";
 "Come back here — this page updates by itself." = "Vuelve aquí: esta página se actualiza sola.";
 "Come back here — your controls appear by themselves" = "Vuelve aquí: los controles aparecen solos";
 "Come back to Deck. It will find your Mac automatically." = "Vuelve a Deck. Encontrará tu Mac automáticamente.";
@@ -105,6 +108,7 @@
 "Get Deck for your Mac" = "Descarga Deck para tu Mac";
 "Get Started" = "Empezar";
 "Got It" = "Entendido";
+"Green" = "Verde";
 "Hands-free" = "Manos libres";
 "Haptic Alerts" = "Alertas con vibración";
 "Haptics" = "Vibración";
@@ -185,12 +189,14 @@
 "Open Settings" = "Abrir Ajustes";
 "Open System Settings" = "Abrir Ajustes del Sistema";
 "Open your slides and start the slideshow." = "Abre tus diapositivas e inicia la presentación.";
+"Orange" = "Naranja";
 "Over %lld min" = "Pasados los %lld min";
 "Pause Deck" = "Pausar Deck";
 "Pause timer" = "Pausar temporizador";
 "Paused" = "En pausa";
 "Paused · %lld min" = "En pausa · %lld min";
 "Permissions" = "Permisos";
+"Pink" = "Rosa";
 "Pointer" = "Puntero";
 "Pointer active" = "Puntero activo";
 "Pointer Mode" = "Modo del puntero";
@@ -200,6 +206,7 @@
 "Previous" = "Anterior";
 "Privacy & Security › Accessibility" = "Privacidad y seguridad › Accesibilidad";
 "Privacy Policy" = "Política de privacidad";
+"Purple" = "Morado";
 "Put your iPhone and Mac on the same Wi-Fi. Hotel or guest Wi-Fi can block devices — turn on Bluetooth on both and Deck connects without Wi-Fi." = "Conecta tu iPhone y tu Mac a la misma red Wi-Fi. La Wi-Fi de hoteles o para invitados puede bloquear dispositivos: activa el Bluetooth en ambos y Deck se conecta sin Wi-Fi.";
 "Put your iPhone on the **same Wi-Fi** as this Mac." = "Conecta tu iPhone a la **misma red Wi-Fi** que tu Mac.";
 "Quit Deck" = "Salir de Deck";
@@ -251,7 +258,7 @@
 "Tap **Open Settings** below." = "Toca **Abrir Ajustes** aquí abajo.";
 "Tap Next on your iPhone to change slides" = "Toca Siguiente en tu iPhone para cambiar de diapositiva";
 "Tap the **arrows** on either side of it to change slides." = "Toca las **flechas** a cada lado para cambiar de diapositiva.";
-"Tap the big blue button." = "Toca el botón azul grande.";
+"Tap the big button." = "Toca el botón grande.";
 "Tap the time to start or pause. Press and hold to reset." = "Toca el tiempo para iniciar o pausar. Mantenlo presionado para ponerlo a cero.";
 "Tap to change slides" = "Toca para cambiar de diapositiva";
 "Tap to connect" = "Toca para conectarte";
@@ -299,6 +306,7 @@
 "Welcome to Deck" = "Te damos la bienvenida a Deck";
 "When you present:" = "Cuando presentes:";
 "When you see this, tap **Allow**." = "Cuando veas esto, toca **Permitir**.";
+"White" = "Blanco";
 "Wireless slide control" = "Control inalámbrico de diapositivas";
 "With a Deck USB receiver, Spotlight, Snap to Buttons and the snap haptic don’t work." = "Con un receptor USB de Deck, Foco, Atraer a botones y la vibración al atraer no funcionan.";
 "Works with your slides" = "Funciona con tus diapositivas";

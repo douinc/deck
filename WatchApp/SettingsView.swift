@@ -24,6 +24,14 @@ struct SettingsView: View {
                     .foregroundColor(.secondary)
             }
 
+            Section {
+                ButtonColorPicker()
+            } footer: {
+                Text("Color of the Next button.")
+                    .font(.system(size: 11))
+                    .foregroundColor(.secondary)
+            }
+
             if gestureMode == "flickWrist" {
                 Section {
                     Toggle(isOn: $gestureManager.gestureLockEnabled) {
@@ -100,6 +108,24 @@ struct SettingsView: View {
             }
         }
         .navigationTitle("Settings")
+    }
+}
+
+private struct ButtonColorPicker: View {
+    @AppStorage(ButtonColor.storageKey) private var color: ButtonColor = .blue
+
+    var body: some View {
+        Picker("Button Color", selection: $color) {
+            ForEach(ButtonColor.allCases) { option in
+                Label {
+                    Text(option.name)
+                } icon: {
+                    Image(systemName: "circle.fill")
+                        .foregroundStyle(option.color)
+                }
+                .tag(option)
+            }
+        }
     }
 }
 

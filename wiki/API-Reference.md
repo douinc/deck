@@ -519,7 +519,7 @@ class ExtendedSessionManager: NSObject, ObservableObject, WKExtendedRuntimeSessi
 | View | Role |
 |------|------|
 | `ContentView` | Double Tap layout or Wrist Flick layout, timer, Crown handling |
-| `SettingsView` | Gesture mode, flick options, Invert Crown, Show Tips |
+| `SettingsView` | Gesture mode, button color, flick options, Invert Crown, Show Tips |
 | `WatchTipsView` | First-run cards |
 | `WatchConnectGuideView` | Shown until the iPhone is connected to a computer |
 | `WatchGlassButtonStyle` | Glass look of the buttons, with a drawn version before watchOS 26 |
@@ -568,6 +568,7 @@ Keychain: `com.dou.clicker-ios.trialStartDate` holds the trial start date.
 | `gestureInverted` | Bool | Swap flick directions |
 | `gestureAutoToggle` | Bool | Flicks follow wrist raise |
 | `invertCrown` | Bool | Swap Crown direction |
+| `nextButtonColor` | String | `blue` (default), `green`, `orange`, `pink`, `purple` or `white` |
 | `hasSeenWatchTips` | Bool | First-run tips dismissed |
 
 ---

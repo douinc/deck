@@ -27,6 +27,8 @@
 "Back" = "返回";
 "Big Next and Back buttons on your iPhone or Apple Watch" = "iPhone 或 Apple Watch 上有大大的“下一张”和“上一张”按钮";
 "Black screen" = "黑屏";
+"Blue" = "蓝色";
+"Button Color" = "按钮颜色";
 "Button Size" = "按钮大小";
 "Buttons" = "按钮";
 "Cancel" = "取消";
@@ -39,6 +41,7 @@
 "Click on the slideshow once so it's in front." = "点按一下放映窗口，让它位于最前面。";
 "Click the Deck icon at the top of your Mac's screen, choose Quit, then open Deck again." = "点按 Mac 屏幕顶部的 Deck 图标，选择“退出 Deck”，然后重新打开 Deck。";
 "Clockwise → Next\nCounterclockwise → Previous" = "顺时针 → 下一张\n逆时针 → 上一张";
+"Color of the Next button." = "“下一张”按钮的颜色。";
 "Come back here — this page updates by itself." = "回到这里，本页会自动更新。";
 "Come back here — your controls appear by themselves" = "回到这里，控制按钮会自动出现";
 "Come back to Deck. It will find your Mac automatically." = "回到 Deck，它会自动找到你的 Mac。";
@@ -105,6 +108,7 @@
 "Get Deck for your Mac" = "在 Mac 上获取 Deck";
 "Get Started" = "开始使用";
 "Got It" = "知道了";
+"Green" = "绿色";
 "Hands-free" = "无需触屏";
 "Haptic Alerts" = "触感提醒";
 "Haptics" = "触感";
@@ -185,12 +189,14 @@
 "Open Settings" = "打开设置";
 "Open System Settings" = "打开系统设置";
 "Open your slides and start the slideshow." = "打开幻灯片并开始放映。";
+"Orange" = "橙色";
 "Over %lld min" = "已超过 %lld 分钟限时";
 "Pause Deck" = "暂停 Deck";
 "Pause timer" = "暂停计时器";
 "Paused" = "已暂停";
 "Paused · %lld min" = "已暂停 · %lld 分钟";
 "Permissions" = "权限";
+"Pink" = "粉色";
 "Pointer" = "指针";
 "Pointer active" = "指针已启用";
 "Pointer Mode" = "指针模式";
@@ -200,6 +206,7 @@
 "Previous" = "上一张";
 "Privacy & Security › Accessibility" = "隐私与安全性 › 辅助功能";
 "Privacy Policy" = "隐私政策";
+"Purple" = "紫色";
 "Put your iPhone and Mac on the same Wi-Fi. Hotel or guest Wi-Fi can block devices — turn on Bluetooth on both and Deck connects without Wi-Fi." = "让 iPhone 和 Mac 连接同一个 Wi-Fi。酒店或访客 Wi-Fi 可能会阻止设备互连，在两台设备上打开蓝牙，Deck 无需 Wi-Fi 也能连接。";
 "Put your iPhone on the **same Wi-Fi** as this Mac." = "让 iPhone 和这台 Mac 连接**同一个 Wi-Fi**。";
 "Quit Deck" = "退出 Deck";
@@ -251,7 +258,7 @@
 "Tap **Open Settings** below." = "轻点下方的**打开设置**。";
 "Tap Next on your iPhone to change slides" = "在 iPhone 上轻点“下一张”即可翻页";
 "Tap the **arrows** on either side of it to change slides." = "轻点它两侧的**箭头**来翻页。";
-"Tap the big blue button." = "轻点蓝色大按钮。";
+"Tap the big button." = "轻点大按钮。";
 "Tap the time to start or pause. Press and hold to reset." = "轻点时间可开始或暂停，按住可重置。";
 "Tap to change slides" = "轻点翻页";
 "Tap to connect" = "轻点以连接";
@@ -299,6 +306,7 @@
 "Welcome to Deck" = "欢迎使用 Deck";
 "When you present:" = "演示时：";
 "When you see this, tap **Allow**." = "看到此提示时，轻点**允许**。";
+"White" = "白色";
 "Wireless slide control" = "无线翻页";
 "With a Deck USB receiver, Spotlight, Snap to Buttons and the snap haptic don’t work." = "使用 Deck USB 接收器时，“聚光灯”、“吸附到按钮”和吸附触感反馈不可用。";
 "Works with your slides" = "兼容你常用的演示软件";
