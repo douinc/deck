@@ -56,50 +56,28 @@ jobs:
                   sleep(2)
               }
 
-              func test0Idle() {
-                  launch(limit: 0, elapsed: 0, extra: ["-previewIdle"])
-                  XCUIDevice.shared.press(.home)
-                  sleep(3)
-                  shot("0-island")
-                  expand()
-                  shot("0-expanded")
-                  XCUIDevice.shared.press(.home)
-                  sleep(1)
-                  pressLock(); pressLock()
-                  allow()
-                  shot("0-lock")
-                  let start = board.buttons["Start timer"].firstMatch
-                  print("IDLE START BUTTON \(start.exists)")
-                  if start.exists { start.tap(); sleep(4); shot("0-lock-started") }
+              func press(_ name: String, until next: String, _ label: String) {
+                  let button = board.buttons[name].firstMatch
+                  guard button.waitForExistence(timeout: 5) else { print("PRESS \(label): no button"); return }
+                  let start = Date()
+                  button.tap()
+                  let ok = board.buttons[next].firstMatch.waitForExistence(timeout: 100)
+                  print("PRESS \(label): \(ok) after \(String(format: "%.1f", Date().timeIntervalSince(start))) s")
               }
 
-              func test1IslandPause() {
-                  launch(limit: 1200, elapsed: 462)
-                  XCUIDevice.shared.press(.home)
-                  sleep(3)
-                  expand()
-                  let pause = board.buttons["Pause timer"].firstMatch
-                  print("ISLAND PAUSE BUTTON \(pause.exists)")
-                  if pause.exists { pause.tap() }
-                  sleep(3)
-                  shot("1-island-paused")
-                  XCUIApplication().activate()
-                  sleep(3)
-                  shot("1-app-after")
-              }
-
-              func test2LockPause() {
-                  launch(limit: 1200, elapsed: 462)
+              func test0Presses() {
+                  launch(limit: 1200, elapsed: 0, extra: ["-previewIdle"])
                   XCUIDevice.shared.press(.home)
                   sleep(2)
                   pressLock(); pressLock()
                   allow()
-                  shot("2-lock")
-                  let pause = board.buttons["Pause timer"].firstMatch
-                  print("LOCK PAUSE BUTTON \(pause.exists)")
-                  if pause.exists { pause.tap() }
-                  sleep(4)
-                  shot("2-lock-paused")
+                  shot("0-lock-idle")
+                  press("Start timer", until: "Pause timer", "1 start")
+                  shot("0-lock-started")
+                  press("Pause timer", until: "Start timer", "2 pause")
+                  shot("0-lock-paused")
+                  press("Start timer", until: "Pause timer", "3 start")
+                  press("Pause timer", until: "Start timer", "4 pause")
               }
           }
           S
@@ -142,7 +120,7 @@ jobs:
           udid=$(xcrun simctl list devices available | grep -E "iPhone 17 Pro \(" | tail -1 | grep -oE '[0-9A-F-]{36}')
           xcodebuild -project Deck.xcodeproj -scheme Tmp -destination "id=$udid" -derivedDataPath build/tmp \
             SWIFT_ACTIVE_COMPILATION_CONDITIONS="DEBUG SCREENSHOT_MODE" test > phone.log 2>&1 || true
-          grep -E "error:|BUTTON|Test Case|warning: .*(LiveActivity|TimerState|WatchTimer)" phone.log | sort -u | head -60
+          grep -E "error:|BUTTON|PRESS |Test Case|warning: .*(LiveActivity|TimerState|WatchTimer)" phone.log | sort -u | head -60
           tail -5 phone.log
           ls -la ~/Library/Logs/DiagnosticReports | tail -10
           for f in $(ls ~/Library/Logs/DiagnosticReports/*.ips 2>/dev/null | grep -i deck | head -2); do head -c 6000 "$f"; done
