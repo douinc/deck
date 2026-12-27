@@ -67,7 +67,7 @@ Haptic alerts, when **Haptic Alerts** is on in Settings:
 | Time's up | One long buzz |
 | Every 30 seconds over time | Two sharp pulses |
 
-On iPhone the timer appears as a Live Activity on the Lock Screen and on supported devices in the Dynamic Island. On Android, allow notifications to see the timer in the background.
+On iPhone the timer appears as a Live Activity on the Lock Screen and on supported devices in the Dynamic Island. It shows the time left, when you will finish and a progress bar. Its buttons change slides and start or pause the timer without unlocking the phone. Before you start the timer, it shows the connected computer and a **Start timer** button. On an always-on display, iOS hides the seconds; the end time stays. On Android, allow notifications to see the timer in the background.
 
 ### Pointer
 
@@ -158,7 +158,7 @@ The watch sends commands through your iPhone, so the iPhone must be connected to
 | **Wrist flick** | Flick forward for Next, backward for Previous. Turn on in Settings → Gesture Mode. |
 | **Digital Crown** | Turn the Crown one notch to move one slide |
 
-**Timer:** tap the time to start or pause, press and hold to reset. The watch timer counts up and is separate from the iPhone's timer.
+**Timer:** tap the time to start or pause, press and hold to reset. It is the same timer as on the iPhone, with the same limit: a ring around Next shows the time used. With your wrist down, the watch shows the time in large digits and when you will finish. It taps your wrist at halfway, when time is up and every 30 seconds after that, if **Haptic Alerts** is on in the iPhone app.
 
 ### Wrist Flick mode
 

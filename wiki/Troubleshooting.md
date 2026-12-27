@@ -149,7 +149,7 @@ Check **Haptic Alerts** in Settings and use **Test Haptic**. Buzzes only fire wh
 
 ### The timer isn't on the Lock Screen
 
-Live Activities must be allowed: Settings → Deck → Live Activities. The activity starts when the iPhone connects to a Mac and ends when it disconnects.
+Live Activities must be allowed: Settings → Deck → Live Activities. The activity starts when the iPhone connects to a computer. It ends when it disconnects, or stays and says "Disconnected" if there is time on the clock.
 
 ## Apple Watch
 

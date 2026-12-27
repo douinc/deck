@@ -4,6 +4,11 @@
 
 - The Apple Watch app has new glass buttons. On watchOS 26 they are Liquid Glass. Only the Next button is colored, also in Wrist Flick mode.
 - Choose the color of the Next button on Apple Watch in Settings → Button Color.
+- The iPhone's Lock Screen and Dynamic Island show the time left, when the talk ends and a progress bar that moves, with overtime in red. Change slides and start or pause the timer there without unlocking the phone. Before the timer starts they show the computer's name and a Start button.
+- The timer is now shared between iPhone and Apple Watch: start, pause or reset it on either one. The watch shows the limit as a ring around Next and taps your wrist at halfway, when time is up and every 30 seconds after that.
+- With your wrist down, the watch shows the time left in large digits, a progress bar and the end time.
+- If the connection drops, the Lock Screen says so and the timer stays.
+- Fixed the Lock Screen's progress bar and colors standing still while the timer ran, and a time limit set before connecting not showing there.
 - The Deck USB case has a second triangular opening, in the middle card, and no longer has a hole over the reset button.
 
 ## v2.4.0

@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 jobs:
-  phone:
+  watch:
     runs-on: macos-26
     timeout-minutes: 45
     steps:
@@ -18,124 +18,30 @@ jobs:
         with:
           persist-credentials: false
       - run: |
-          brew install xcodegen
+          brew install xcodegen uv
           [ -e iPhoneApp/Deck.storekit ] || echo '{}' > iPhoneApp/Deck.storekit
-          mkdir -p shots /tmp/shots TmpTests
-          cat > TmpTests/Shots.swift <<'S'
-          import XCTest
-
-          final class Shots: XCTestCase {
-              let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-
-              func shot(_ name: String) {
-                  try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "/tmp/shots/\(name).png"))
-              }
-
-              func pressLock() {
-                  XCUIDevice.shared.perform(NSSelectorFromString("pressLockButton"))
-                  sleep(3)
-              }
-
-              func launch(limit: Int, elapsed: Int, extra: [String] = []) {
-                  let app = XCUIApplication()
-                  app.launchArguments = ["-previewRemote", "-previewName", "Studio", "-hasCompletedOnboarding", "YES",
-                                         "-hasSeenRemoteTips", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
-                                         "-previewActivity", "-previewLimit", "\(limit)", "-previewElapsed", "\(elapsed)"] + extra
-                  app.launch()
-                  sleep(4)
-                  shot("app-\(limit)")
-              }
-
-              func allow() {
-                  let button = board.buttons["Allow"].firstMatch
-                  if button.waitForExistence(timeout: 3) { button.tap(); sleep(2) }
-              }
-
-              func expand() {
-                  board.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.035)).press(forDuration: 1.5)
-                  sleep(2)
-              }
-
-              func press(_ name: String, until next: String, _ label: String) {
-                  let button = board.buttons[name].firstMatch
-                  guard button.waitForExistence(timeout: 5) else { print("PRESS \(label): no button"); return }
-                  let start = Date()
-                  button.tap()
-                  let ok = board.buttons[next].firstMatch.waitForExistence(timeout: 100)
-                  print("PRESS \(label): \(ok) after \(String(format: "%.1f", Date().timeIntervalSince(start))) s")
-              }
-
-              func test0Presses() {
-                  launch(limit: 1200, elapsed: 0, extra: ["-previewIdle"])
-                  XCUIDevice.shared.press(.home)
-                  sleep(2)
-                  pressLock(); pressLock()
-                  allow()
-                  shot("0-lock-idle")
-                  press("Start timer", until: "Pause timer", "1 start")
-                  shot("0-lock-started")
-                  press("Pause timer", until: "Start timer", "2 pause")
-                  shot("0-lock-paused")
-                  press("Start timer", until: "Pause timer", "3 start")
-                  press("Pause timer", until: "Start timer", "4 pause")
-              }
-          }
-          S
-          python3 - <<'P'
-          s=open('project.yml').read()
-          s=s.replace('\nschemes:\n','''
-            TmpTests:
-              type: bundle.ui-testing
-              platform: iOS
-              sources: [TmpTests]
-              dependencies:
-                - target: DeckiOS
-              settings:
-                base:
-                  PRODUCT_BUNDLE_IDENTIFIER: com.dou.clicker-ios.tmptests
-                  GENERATE_INFOPLIST_FILE: "YES"
-                  IPHONEOS_DEPLOYMENT_TARGET: "18.0"
-                  TEST_TARGET_NAME: DeckiOS
-
-          schemes:
-            Tmp:
-              build:
-                targets:
-                  DeckiOS: all
-                  TmpTests: [test]
-              test:
-                targets: [TmpTests]
-          '''.replace('\n          ','\n'),1)
-          open('project.yml','w').write(s)
-          P
-          python3 - <<'P'
-          p='iPhoneApp/LiveActivityIntents.swift'; s=open(p).read()
-          s=s.replace('import AppIntents','import AppIntents\nimport os',1)
-          s=s.replace('        await LiveActivityAction.handler?','        os_log("DECKDIAG perform in %{public}@ handler set: %{public}d", ProcessInfo.processInfo.processName, await LiveActivityAction.handler != nil)\n        await LiveActivityAction.handler?')
-          open(p,'w').write(s)
-          P
           xcodegen generate
+          mkdir -p shots
       - name: Capture
         run: |
-          udid=$(xcrun simctl list devices available | grep -E "iPhone 17 Pro \(" | tail -1 | grep -oE '[0-9A-F-]{36}')
-          xcodebuild -project Deck.xcodeproj -scheme Tmp -destination "id=$udid" -derivedDataPath build/tmp \
-            SWIFT_ACTIVE_COMPILATION_CONDITIONS="DEBUG SCREENSHOT_MODE" test > phone.log 2>&1 || true
-          grep -E "error:|BUTTON|PRESS |Test Case|warning: .*(LiveActivity|TimerState|WatchTimer)" phone.log | sort -u | head -60
-          tail -5 phone.log
-          ls -la ~/Library/Logs/DiagnosticReports | tail -10
-          for f in $(ls ~/Library/Logs/DiagnosticReports/*.ips 2>/dev/null | grep -i deck | head -2); do head -c 6000 "$f"; done
-          grep -iE "appintents|metadata" phone.log | grep -iE "warning|error|note|extract|skip" | cut -c1-260 | sort -u | head -20
-          find build/tmp/Build/Products -name "*.actionsdata" | head
-          for f in $(find build/tmp/Build/Products -name "*.actionsdata"); do echo "$f"; python3 -c "
-          import json,sys; d=json.load(open('$f'))
-          for k,v in d.get('actions',{}).items(): print(k, v.get('systemProtocols'), v.get('openAppWhenRun'), v.get('authenticationPolicy'))"; done
-          xcrun simctl boot "$udid" || true
-          xcrun simctl spawn "$udid" log show --last 15m --style compact --predicate 'eventMessage CONTAINS "DECKDIAG" OR eventMessage CONTAINS "ToggleTimerIntent"' > sys.log 2>&1 || true
-          wc -l sys.log; cut -c1-420 sys.log | head -60
-          for f in /tmp/shots/*.png; do sips -Z 1300 "$f" --out "shots/$(basename "$f")" >/dev/null; done
+          uv run --script marketing/capture.py --watch || { grep -E "error:|FAILED" build/captures/build.log | sort -u | head -40; exit 1; }
+          cp marketing/appstore/captures/watch.png shots/
+          id=com.dou.clicker-ios.watchkitapp
+          udid=$(xcrun simctl list devices available | grep "Deck Watch Captures" | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl bootstatus "$udid" -b
+          shoot() { # name, launch arguments
+            name=$1; shift
+            xcrun simctl terminate "$udid" $id || true
+            sleep 3
+            xcrun simctl launch "$udid" $id -previewRemote "$@" -AppleLanguages "(en)" -AppleLocale en_US
+            sleep 6
+            xcrun simctl io "$udid" screenshot "shots/$name.png"
+          }
+          for i in 1 2 3; do shoot "always-on-idle-$i" -previewIdle -previewAlwaysOn; done
       - name: Print the images
         if: always()
         run: |
           echo "BEGIN-SHOTS"
           tar cz shots | base64 -b 120
           echo "END-SHOTS"
+

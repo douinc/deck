@@ -16,7 +16,8 @@ What has shipped from this list, and what could come next. Ideas carry a rough c
 | Remote keyboard | Type or dictate with the phone keyboard. Combine modifiers, customize the key strip and hold arrows to repeat. |
 | Left-handed layout | Holding Hand setting |
 | Click to advance | Next Button Left-Clicks setting |
-| Live Activities | Timer on the Lock Screen and in the Dynamic Island |
+| Live Activities | Timer, slide buttons and start/pause on the Lock Screen and in the Dynamic Island |
+| Shared Watch Timer | The watch and the iPhone show and control the same timer |
 | Digital Crown Control | One Crown detent per slide, with Invert Crown |
 | Forward-Only Flick Mode | "No Going Back" in Wrist Flick mode |
 | QR Code Pairing (partly) | The Mac setup guide shows a QR code for the App Store. It does not pair devices. |
@@ -62,9 +63,6 @@ Haptic nudges when you spend too long on one slide relative to the overall budge
 
 ### Stage Display Mode 🟢
 A large, high-contrast landscape timer for a phone resting on the podium.
-
-### Shared Watch Timer 🟡
-The watch timer is separate from the iPhone's. Sync them so the watch shows the same countdown, limit and colors.
 
 ---
 

@@ -262,7 +262,11 @@ The landing page (`index.html`) and App Store panels (`marketing/appstore/rings.
 
 Elapsed time is measured from dates, not counted ticks, so it stays right after the phone sleeps. Alerts look for marks passed since the last tick for the same reason. While `keepScreenOn` is set and the remote is showing, the app disables the idle timer (`FLAG_KEEP_SCREEN_ON` on Android).
 
-Every state change is pushed to `LiveActivityManager`, which updates the `DeckLiveActivity` widget extension on the Lock Screen and Dynamic Island. The Live Activity starts when a Mac connects and ends on disconnect.
+Every state change is pushed to `LiveActivityManager`, which updates the `DeckLiveActivity` widget extension on the Lock Screen, in the Dynamic Island and in the watch's Smart Stack. The Live Activity starts when a receiver connects. Until the timer starts it shows the computer's name and a Start button instead of 00:00. If the link drops while time is on the clock it stays and says "Disconnected".
+
+The system draws the clock and the bar from dates, so they move while the app sleeps. The activity's `staleDate` is the end of the limit, which makes the system redraw it for overtime.
+
+Its buttons are `LiveActivityIntent`s (`LiveActivityIntents.swift`), which the system performs in the app's process. A slide button first checks the link, reconnects for up to 6 s if the phone has slept, and otherwise drops the command.
 
 ### Pointer
 
@@ -397,7 +401,9 @@ The watch has no direct path to the Mac, and Local Network privacy does not appl
 
 `ExtendedSessionManager` holds a `WKExtendedRuntimeSession` (`self-care` background mode) so the app stays in front during a talk, and starts a new session when one expires.
 
-The watch timer is local to the watch and independent of the iPhone's timer.
+iPhone and watch share one timer. Each sends its whole `TimerState` (`Shared/TimerState.swift`) under the key `timer` when something changes, by `sendMessage` if the other is reachable and by `updateApplicationContext` otherwise. The state with the latest `changedAt` wins. Both count from its dates, so no ticks are sent. `WatchTimer` plays the wrist alerts at halfway, at the limit and every 30 seconds over, if Haptic Alerts is on on the iPhone.
+
+In Always On, `WatchGlanceView` replaces the buttons with the time, the progress bar and the end time.
 
 ## Apple app threading
 

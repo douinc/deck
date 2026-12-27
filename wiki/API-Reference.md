@@ -312,18 +312,43 @@ final class TrialTracker {
 struct PresentationAttributes: ActivityAttributes {
     var macName: String
     struct ContentState: Codable, Hashable {
-        var timerStartDate: Date?
-        var accumulatedSeconds: Int
-        var isTimerRunning: Bool
-        var totalDuration: Int?
+        var timer: TimerState
+        var isConnected: Bool
     }
 }
 
 class LiveActivityManager {
     static let shared: LiveActivityManager
-    func startActivity(macName: String)
-    func endActivity()
-    func updateTimerState(startDate: Date?, accumulatedSeconds: Int, isRunning: Bool, totalDuration: Int?)
+    func connected(to macName: String)
+    func connectionLost()          // Stays and says "Disconnected"
+    func endIfIdle()
+    func end()
+    func update(_ timer: TimerState)
+}
+
+// Buttons, performed in the app's process
+struct NextSlideIntent: LiveActivityIntent
+struct PreviousSlideIntent: LiveActivityIntent
+struct ToggleTimerIntent: LiveActivityIntent
+```
+
+### TimerState (`Shared/`)
+
+The timer, shared by the iPhone, its Live Activity and the watch.
+
+```swift
+struct TimerState: Codable, Hashable {
+    var startDate: Date?           // nil while paused
+    var accumulated: TimeInterval  // Time before startDate
+    var limit: TimeInterval?
+    var alerts: Bool
+    var changedAt: Date            // The latest one wins between devices
+
+    var isRunning: Bool
+    var isIdle: Bool               // Not started
+    var endDate: Date?
+    func progress(at date: Date) -> Double?
+    func text(at date: Date) -> String
 }
 ```
 
@@ -467,8 +492,10 @@ final class PreferencesManager: ObservableObject {
 class WatchConnectionManager: NSObject, ObservableObject {
     @Published var isReachable: Bool
     @Published var isConnectedToMac: Bool
+    @Published var macName: String?
 
     func sendCommand(_ command: String)
+    func sendTimer(_ timer: TimerState)
     func nextSlide()
     func previousSlide()
 }
@@ -520,6 +547,7 @@ class ExtendedSessionManager: NSObject, ObservableObject, WKExtendedRuntimeSessi
 |------|------|
 | `ContentView` | Double Tap layout or Wrist Flick layout, timer, Crown handling |
 | `SettingsView` | Gesture mode, button color, flick options, Invert Crown, Show Tips |
+| `WatchGlanceView` | Time, progress and end time while the display is dimmed |
 | `WatchTipsView` | First-run cards |
 | `WatchConnectGuideView` | Shown until the iPhone is connected to a computer |
 | `WatchGlassButtonStyle` | Glass look of the buttons, with a drawn version before watchOS 26 |
