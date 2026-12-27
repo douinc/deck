@@ -721,6 +721,7 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
         self.transport = transport
         isConnected = true
         lastConnectedMacName = name
+        if kind(of: name) == .usb { SavedReceivers.shared.remember(name) }
         statusMessage = transport == .bluetooth ? "Connected to \(name) over Bluetooth" : "Connected to \(name)"
         reconnectTimer?.invalidate()
         reconnectTimer = nil
@@ -740,7 +741,7 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
         lastError = nil
         bluetooth.stopScanning()
         if !wasConnected {
-            LiveActivityManager.shared.startActivity(macName: name)
+            LiveActivityManager.shared.startActivity(macName: SavedReceivers.shared.title(for: name))
         }
     }
 
@@ -855,6 +856,13 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
     /// Left click at the Mac's cursor, with the same haptic as a slide command
     func click() {
         if transmit(PointerMessage.click.wireString) {
+            haptics.play(.command)
+        }
+    }
+
+    /// Right click at the Mac's cursor, with the same haptic as a slide command
+    func rightClick() {
+        if transmit(PointerMessage.rightClick.wireString) {
             haptics.play(.command)
         }
     }

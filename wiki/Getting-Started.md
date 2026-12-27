@@ -83,6 +83,8 @@ Aim mode needs real motion sensors, so test it on a device. Complete onboarding 
 | `-previewRemote` | Open straight into the remote, without a connection |
 | `-previewRemote -previewTyping` | Open the remote with the keyboard visible |
 | `-previewArranging` | Open the remote in Arrange Buttons mode |
+| `-previewRemote -previewSettings` | Open the remote with Settings visible |
+| `-previewReceivers` | Open the list of USB receivers |
 | `-previewLimit <seconds>` | Stage a time limit |
 | `-previewElapsed <seconds>` | Stage elapsed time |
 

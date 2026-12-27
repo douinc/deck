@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.PanTool
 import androidx.compose.material.icons.filled.RemoveCircle
+import androidx.compose.material.icons.filled.Usb
 import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.DropdownMenu
@@ -47,10 +48,12 @@ import com.dou.deck.timer.TimerConfig
 import com.dou.deck.ui.remote.ArcArrangement
 import com.dou.deck.ui.remote.ArcControl
 import com.dou.deck.ui.theme.DeckColors
+import com.dou.deck.ui.remote.TIMER_MAX_MINUTES
+import kotlin.math.roundToInt
 
 /** Remote settings. A port of `RemoteSettingsView`. */
 @Composable
-fun SettingsScreen(onDone: () -> Unit, onCustomizeButtons: () -> Unit, onKeyboardBar: () -> Unit, onSubscription: () -> Unit) {
+fun SettingsScreen(onDone: () -> Unit, onCustomizeButtons: () -> Unit, onKeyboardBar: () -> Unit, onReceivers: () -> Unit, onSubscription: () -> Unit) {
     val app = DeckApplication.instance
     val prefs = app.prefs
     val timer = app.timer
@@ -67,7 +70,7 @@ fun SettingsScreen(onDone: () -> Unit, onCustomizeButtons: () -> Unit, onKeyboar
             stringResource(R.string.buttons),
             stringResource(R.string.buttons_footer)
         ) {
-            val arrangement = ArcArrangement.decode(prefs.arcMainButton, prefs.arcPositions, prefs.arcSizes, prefs.hiddenControls)
+            val arrangement = ArcArrangement.decode(prefs.arcMainButton, prefs.arcPositions, prefs.arcSizes, prefs.hiddenControls, prefs.addedControls)
             var choosing by remember { mutableStateOf(false) }
             Box {
                 SettingsRow(onClick = { choosing = true }) {
@@ -160,24 +163,32 @@ fun SettingsScreen(onDone: () -> Unit, onCustomizeButtons: () -> Unit, onKeyboar
             }
         }
 
+        SettingsSection(footer = stringResource(R.string.usb_receivers_footer)) {
+            SettingsRow(onClick = onReceivers) {
+                Icon(Icons.Filled.Usb, null, tint = DeckColors.Blue)
+                Spacer(Modifier.width(12.dp))
+                Text(stringResource(R.string.usb_receivers), color = Color.White, fontSize = 17.sp, modifier = Modifier.weight(1f))
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = DeckColors.Secondary)
+            }
+        }
+
         SettingsSection(stringResource(R.string.timer), stringResource(R.string.keep_screen_on_stops_your_phone)) {
             ToggleRow(stringResource(R.string.keep_screen_on_setting), prefs.keepScreenOn) { prefs.keepScreenOn = it }
             SettingsDivider()
             ToggleRow(stringResource(R.string.haptic_alerts), config.isEnabled) { on -> timer.updateConfig { it.copy(isEnabled = on) } }
         }
 
-        SettingsSection(stringResource(R.string.interval)) {
-            TimerConfig.presets.forEachIndexed { index, interval ->
-                if (index > 0) SettingsDivider()
-                CheckRow(durationLabel(interval), config.vibrationInterval == interval) { timer.updateConfig { it.copy(vibrationInterval = interval) } }
-            }
-        }
-
-        SettingsSection(stringResource(R.string.duration), stringResource(R.string.set_total_duration_for_progress_tracking)) {
-            TimerConfig.durationPresets.forEachIndexed { index, duration ->
-                if (index > 0) SettingsDivider()
-                CheckRow(durationLabel(duration), config.totalDuration == duration) { timer.updateConfig { it.copy(totalDuration = duration) } }
-            }
+        SettingsSection(footer = stringResource(R.string.set_total_duration_for_progress_tracking)) {
+            // The interval's stops aren't evenly spaced in time, so the slider moves over their positions
+            TimerSliderRow(
+                stringResource(R.string.interval), durationLabel(config.vibrationInterval),
+                TimerConfig.intervals.indexOfLast { it <= config.vibrationInterval }.coerceAtLeast(0), TimerConfig.intervals.lastIndex
+            ) { index -> timer.updateConfig { it.copy(vibrationInterval = TimerConfig.intervals[index]) } }
+            SettingsDivider()
+            TimerSliderRow(
+                stringResource(R.string.duration), durationLabel(config.totalDuration),
+                ((config.totalDuration ?: 0) / TimerConfig.DURATION_STEP.toFloat()).roundToInt(), (TIMER_MAX_MINUTES * 60 / TimerConfig.DURATION_STEP).toInt()
+            ) { stop -> timer.updateConfig { it.copy(totalDuration = if (stop == 0) null else stop * TimerConfig.DURATION_STEP) } }
         }
 
         SettingsSection {

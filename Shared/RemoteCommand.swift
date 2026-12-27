@@ -64,6 +64,7 @@ enum PointerMessage: Equatable {
 
     case move(dx: Double, dy: Double)   // Relative cursor motion in points (y grows downward)
     case click                          // Left click at the current cursor position
+    case rightClick                     // Right click there; receivers up to 2.4.0 ignore it
     case scroll(dx: Double, dy: Double) // Move the content under the cursor by this many points (y grows downward)
     case spotlight(Bool)                // Dim the Mac's screen around the cursor; re-sent as a heartbeat while on
     case snap(Bool)                     // Pull the cursor toward nearby clickable elements; sent as each hold begins
@@ -77,6 +78,8 @@ enum PointerMessage: Equatable {
             return String(format: "\(Self.prefix)m:%.1f,%.1f", dx, dy)
         case .click:
             return "\(Self.prefix)click"
+        case .rightClick:
+            return "\(Self.prefix)rclick"
         case .scroll(let dx, let dy):
             return String(format: "\(Self.prefix)sc:%.1f,%.1f", dx, dy)
         case .spotlight(let on):
@@ -93,6 +96,10 @@ enum PointerMessage: Equatable {
         let body = wireString.dropFirst(Self.prefix.count)
         if body == "click" {
             self = .click
+            return
+        }
+        if body == "rclick" {
+            self = .rightClick
             return
         }
         if body == "spot:1" || body == "spot:0" {

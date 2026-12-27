@@ -63,6 +63,10 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
 import com.dou.deck.protocol.ReceiverKind
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import kotlin.math.roundToInt
 
 /** Where people get the free receiver app for their computer. */
 object DeckLinks {
@@ -274,14 +278,6 @@ fun ToggleRow(title: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     }
 }
 
-@Composable
-fun CheckRow(title: String, checked: Boolean, onClick: () -> Unit) {
-    SettingsRow(onClick = onClick) {
-        Text(title, color = Color.White, fontSize = 17.sp, modifier = Modifier.weight(1f))
-        if (checked) Text("✓", color = DeckColors.Blue, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-    }
-}
-
 /** An iOS-style segmented control. */
 @Composable
 fun <T> SegmentedControl(options: List<T>, selected: T, label: @Composable (T) -> String, onSelect: (T) -> Unit, modifier: Modifier = Modifier) {
@@ -313,6 +309,25 @@ fun SliderRow(value: Float, range: ClosedFloatingPointRange<Float>, minLabel: St
         Text(minLabel, color = DeckColors.Secondary, fontSize = 13.sp)
         Slider(value = value, onValueChange = onChange, valueRange = range, modifier = Modifier.weight(1f).padding(horizontal = 10.dp))
         Text(maxLabel, color = DeckColors.Secondary, fontSize = 13.sp)
+    }
+}
+
+/** A titled slider over whole stops from 0 to `last`, with its current value on the right. */
+@Composable
+fun TimerSliderRow(title: String, label: String, stop: Int, last: Int, onChange: (Int) -> Unit) {
+    Column(Modifier.padding(horizontal = 16.dp).padding(top = 12.dp)) {
+        Row {
+            Text(title, color = Color.White, fontSize = 17.sp, modifier = Modifier.weight(1f))
+            Text(label, color = DeckColors.Secondary, fontSize = 17.sp)
+        }
+        Slider(
+            value = stop.toFloat(), valueRange = 0f..last.toFloat(), steps = last - 1,
+            onValueChange = { if (it.roundToInt() != stop) onChange(it.roundToInt()) },
+            modifier = Modifier.semantics {
+                contentDescription = title
+                stateDescription = label
+            }
+        )
     }
 }
 

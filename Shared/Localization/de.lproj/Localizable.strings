@@ -208,6 +208,15 @@
 "Report an Issue" = "Problem melden";
 "Reset" = "Zurücksetzen";
 "Reset timer" = "Timer zurücksetzen";
+"Right click" = "Rechtsklick";
+"USB Receivers" = "USB-Empfänger";
+"Receiver Name" = "Name des Empfängers";
+"Save" = "Sichern";
+"Forget" = "Entfernen";
+"Nearby" = "In der Nähe";
+"Name your Deck USB receivers, so you can tell them apart." = "Gib deinen Deck-USB-Empfängern Namen, um sie zu unterscheiden.";
+"Receivers appear here once they are plugged in nearby or you have connected to them." = "Hier erscheinen Empfänger, die in der Nähe eingesteckt sind oder mit denen du schon verbunden warst.";
+"Tap a receiver to name it. Names stay on this phone. To tell receivers apart, connect to one: its light turns green." = "Tippe auf einen Empfänger, um ihn zu benennen. Die Namen bleiben auf diesem Telefon. Um Empfänger zu unterscheiden, verbinde dich mit einem: Sein Licht wird grün.";
 "Reset to Default" = "Standard wiederherstellen";
 "Restart App" = "App neu starten";
 "Restart Deck on your Mac" = "Deck auf dem Mac neu starten";

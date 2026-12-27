@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.edit
+import com.dou.deck.connection.SavedReceivers
 import com.dou.deck.protocol.SnapStrength
 import com.dou.deck.protocol.StripKey
 
@@ -64,9 +65,19 @@ class Prefs(context: Context) {
     var stripKeys by stored(prefs.getString(StripKey.STORAGE_KEY, null) ?: StripKey.DEFAULT_STORED) { prefs.edit { putString(StripKey.STORAGE_KEY, it) } }
     var hasSeenRemoteTips by stored(prefs.getBoolean("hasSeenRemoteTips", false)) { prefs.edit { putBoolean("hasSeenRemoteTips", it) } }
 
+    /** The Deck USB receivers this phone knows, with the user's names. */
+    var savedReceivers by stored(SavedReceivers.decode(prefs.getStringSet("savedUSBReceivers", emptySet())!!.toSet())) {
+        prefs.edit { putStringSet("savedUSBReceivers", it.encode()) }
+    }
+
     /** Raw values of the arc buttons hidden in arrange mode. */
     var hiddenControls by stored(prefs.getStringSet("arcHiddenButtons", emptySet())!!.toSet()) {
         prefs.edit { putStringSet("arcHiddenButtons", it) }
+    }
+
+    /** Raw values of the optional arc buttons the user added. */
+    var addedControls by stored(prefs.getStringSet("arcAddedButtons", emptySet())!!.toSet()) {
+        prefs.edit { putStringSet("arcAddedButtons", it) }
     }
 
     /** Arranged button positions, normalized to the arc layout: "id=x,y;id=x,y". */

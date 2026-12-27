@@ -103,15 +103,21 @@ struct ArcLayout {
 
 // MARK: - Arc Controls
 enum ArcControl: String, CaseIterable, Identifiable {
-    case previous, next, pointer, resetTimer, toggleTimer, settings, keyboard, scroll, keepAwake
+    case previous, next, pointer, resetTimer, toggleTimer, settings, keyboard, scroll, keepAwake, rightClick
+    case blackScreen, startSlideshow, endSlideshow
+
+    /// Hidden until the user adds them from the Hidden row in arrange mode
+    static let optional: Set<ArcControl> = [.rightClick, .blackScreen, .startSlideshow, .endSlideshow]
 
     enum Ring {
-        case pocket, inner, outer
+        case base, pocket, inner, outer
 
         /// Distance from the pivot, in units of `ArcLayout.unit`. The pocket
-        /// lies inside the inner row, one golden step toward the thumb's base.
+        /// lies inside the inner row, one golden step toward the thumb's base,
+        /// and the base row one more.
         var radius: CGFloat {
             switch self {
+            case .base: return 0.70 / ArcLayout.phi / ArcLayout.phi
             case .pocket: return 0.70 / ArcLayout.phi
             case .inner: return 0.70
             case .outer: return 1.08
@@ -123,13 +129,16 @@ enum ArcControl: String, CaseIterable, Identifiable {
 
     /// Inner arc holds slide control and the pointer, under the resting thumb;
     /// the outer arc holds timer, screen, settings and the keyboard, a thumb
-    /// stretch away. Scroll tucks into the pocket under the main button.
+    /// stretch away. Scroll and the optional right click tuck into the pocket
+    /// under the main button. The optional slideshow buttons fill the corners
+    /// the others leave free.
     /// `ArcArrangement` swaps the main button into Next's place.
     var ring: Ring {
         switch self {
         case .previous, .next, .pointer: return .inner
-        case .resetTimer, .toggleTimer, .keepAwake, .settings, .keyboard: return .outer
-        case .scroll: return .pocket
+        case .resetTimer, .toggleTimer, .keepAwake, .settings, .keyboard, .startSlideshow, .endSlideshow: return .outer
+        case .scroll, .rightClick: return .pocket
+        case .blackScreen: return .base
         }
     }
 
@@ -155,6 +164,10 @@ enum ArcControl: String, CaseIterable, Identifiable {
         case .keyboard: return "keyboard"
         case .scroll: return "arrow.up.and.down"
         case .keepAwake: return "sun.max.fill"
+        case .rightClick: return "contextualmenu.and.cursorarrow"
+        case .blackScreen: return "eye.slash"
+        case .startSlideshow: return "play.rectangle"
+        case .endSlideshow: return "xmark.rectangle"
         }
     }
 
@@ -169,6 +182,10 @@ enum ArcControl: String, CaseIterable, Identifiable {
         case .keyboard: return String(localized: "Keyboard")
         case .scroll: return String(localized: "Scroll")
         case .keepAwake: return String(localized: "Keep screen on")
+        case .rightClick: return String(localized: "Right click")
+        case .blackScreen: return String(localized: "Black screen")
+        case .startSlideshow: return String(localized: "Start slideshow")
+        case .endSlideshow: return String(localized: "End slideshow")
         }
     }
 
@@ -183,6 +200,10 @@ enum ArcControl: String, CaseIterable, Identifiable {
         case .settings: return 65
         case .keyboard: return 77
         case .scroll: return 36
+        case .rightClick: return 66
+        case .blackScreen: return 20
+        case .startSlideshow: return 17
+        case .endSlideshow: return 6
         }
     }
 }
@@ -200,6 +221,7 @@ struct ArcRemoteView: View {
     @AppStorage(Handedness.storageKey) private var hand: Handedness = .right
     @AppStorage(ArcRemoteView.nextClicksKey) private var nextClicks = false
     @AppStorage(ArcRemoteView.keepScreenOnKey) private var keepScreenOn = true
+    @ObservedObject private var receivers = SavedReceivers.shared
     @StateObject private var pointer = PointerController()
     @StateObject private var keyboard = KeyboardController()
     @StateObject private var scroll = ScrollController()
@@ -293,13 +315,13 @@ struct ArcRemoteView: View {
                 connectionManager.disconnect()
             }
         } message: {
-            Text("Your iPhone will stop controlling \(connectionManager.connectedMacName ?? String(localized: "this Mac")). You can reconnect anytime.")
+            Text("Your iPhone will stop controlling \(connectedTitle ?? String(localized: "this Mac")). You can reconnect anytime.")
         }
         .sheet(isPresented: $showSettings, onDismiss: {
             if arrangeAfterSettings { startArranging() }
             arrangeAfterSettings = false
         }) {
-            RemoteSettingsView(timer: timer, arrangement: $arrangement) { arrangeAfterSettings = true }
+            RemoteSettingsView(connectionManager: connectionManager, timer: timer, arrangement: $arrangement) { arrangeAfterSettings = true }
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
@@ -322,6 +344,9 @@ struct ArcRemoteView: View {
                 timer.elapsedTime = defaults.double(forKey: "previewElapsed")
             }
             // `-previewTyping` opens with the keyboard up
+            if ProcessInfo.processInfo.arguments.contains("-previewSettings") {
+                showSettings = true
+            }
             if ProcessInfo.processInfo.arguments.contains("-previewTyping") {
                 keyboard.open()
             }
@@ -362,10 +387,14 @@ struct ArcRemoteView: View {
         }
     }
 
+    private var connectedTitle: String? {
+        connectionManager.connectedMacName.map(receivers.title(for:))
+    }
+
     private var remote: some View {
         VStack(spacing: 0) {
             StatusBarView(
-                macName: connectionManager.connectedMacName ?? Self.previewName,
+                macName: connectedTitle ?? Self.previewName,
                 onDisconnect: { showDisconnectConfirm = true }
             )
 
@@ -550,6 +579,22 @@ struct ArcRemoteView: View {
                 screenNoticeID += 1
             }
             .accessibilityValue(keepScreenOn ? "On" : "Off")
+        case .rightClick:
+            ArcButton(systemImage: control.systemImage, label: "Right click", diameter: diameter, prominent: prominent) {
+                connectionManager.rightClick()
+            }
+        case .blackScreen:
+            ArcButton(systemImage: control.systemImage, label: "Black screen", diameter: diameter, prominent: prominent) {
+                connectionManager.sendCommand(.blackScreen)
+            }
+        case .startSlideshow:
+            ArcButton(systemImage: control.systemImage, label: "Start slideshow", diameter: diameter, prominent: prominent) {
+                connectionManager.sendCommand(.startPresentation)
+            }
+        case .endSlideshow:
+            ArcButton(systemImage: control.systemImage, label: "End slideshow", diameter: diameter, prominent: prominent) {
+                connectionManager.sendCommand(.endPresentation)
+            }
         }
     }
 

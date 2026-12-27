@@ -67,11 +67,28 @@ class ArcArrangementTest {
 
     @Test
     fun `a layout from before the main button choice keeps Next as main`() {
-        val old = ArcArrangement.decode(main = "", positions = "next=0.5000,0.5000", sizes = "", hidden = setOf("scroll"))
+        val old = ArcArrangement.decode(main = "", positions = "next=0.5000,0.5000", sizes = "", hidden = setOf("scroll"), added = emptySet())
         assertEquals(ArcControl.NEXT, old.main)
-        assertEquals(setOf(ArcControl.SCROLL, ArcControl.KEEP_AWAKE), old.hidden)
+        assertEquals(setOf(ArcControl.SCROLL, ArcControl.KEEP_AWAKE) + ArcControl.OPTIONAL, old.hidden)
         // Someone who never arranged anything gets the new default
-        assertEquals(ArcControl.POINTER, ArcArrangement.decode("", "", "", emptySet()).main)
+        assertEquals(ArcControl.POINTER, ArcArrangement.decode("", "", "", emptySet(), emptySet()).main)
+    }
+
+    @Test
+    fun `an optional button stays hidden until the user adds it, also in a saved layout`() {
+        val fresh = ArcArrangement.decode("", "", "", emptySet(), emptySet())
+        assertEquals(ArcArrangement(), fresh)
+        assertFalse(fresh.isCustomized)
+        assertTrue(ArcControl.RIGHT_CLICK in fresh.hidden)
+
+        val saved = ArcArrangement.decode("next", "next=0.5,0.5", "", setOf("scroll"), emptySet())
+        assertEquals(setOf(ArcControl.SCROLL) + ArcControl.OPTIONAL, saved.hidden)
+
+        val shown = saved.copy(hidden = saved.hidden - ArcControl.RIGHT_CLICK)
+        val reloaded = ArcArrangement.decode(
+            "next", "next=0.5,0.5", "", ArcControl.encodeHidden(shown.hidden), ArcControl.encodeAdded(shown.hidden)
+        )
+        assertEquals(shown, reloaded)
     }
 
     @Test

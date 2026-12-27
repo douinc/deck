@@ -63,6 +63,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dou.deck.DeckApplication
 import com.dou.deck.R
 import com.dou.deck.ble.BlePermissions
 import com.dou.deck.connection.ConnectionManager
@@ -88,7 +89,8 @@ private enum class BlockReason { PERMISSION, BLUETOOTH_OFF, LOCATION_OFF, UNSUPP
  * and exactly the next thing to do. A port of `ConnectionView`.
  */
 @Composable
-fun ConnectionScreen(connection: ConnectionManager, onHelp: () -> Unit) {
+fun ConnectionScreen(connection: ConnectionManager, onHelp: () -> Unit, onReceivers: () -> Unit) {
+    val saved = DeckApplication.instance.prefs.savedReceivers
     val context = LocalContext.current
     val btState = connection.bluetoothState
     val blocked: BlockReason? = when {
@@ -149,8 +151,8 @@ fun ConnectionScreen(connection: ConnectionManager, onHelp: () -> Unit) {
             )
 
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(headline(phase), color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-                Text(subheadline(phase, connection.isSearchTakingLong), color = DeckColors.Secondary, fontSize = 17.sp, textAlign = TextAlign.Center)
+                Text(headline(phase, saved::title), color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                Text(subheadline(phase, connection.isSearchTakingLong, saved::title), color = DeckColors.Secondary, fontSize = 17.sp, textAlign = TextAlign.Center)
             }
 
             when (phase) {
@@ -170,7 +172,13 @@ fun ConnectionScreen(connection: ConnectionManager, onHelp: () -> Unit) {
                 }
                 Phase.Found -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     connection.availableReceivers.forEachIndexed { index, name ->
-                        ReceiverRow(name, connection.receiverKinds[name] ?: ReceiverKind.MAC, isSuggested = index == 0) { connection.connectTo(name) }
+                        ReceiverRow(saved.title(name), name, connection.receiverKinds[name] ?: ReceiverKind.MAC, isSuggested = index == 0) { connection.connectTo(name) }
+                    }
+                    if (connection.availableReceivers.any { connection.receiverKinds[it] == ReceiverKind.USB }) {
+                        Text(
+                            stringResource(R.string.usb_receivers), color = DeckColors.Blue, fontSize = 15.sp, fontWeight = FontWeight.Medium,
+                            modifier = Modifier.align(Alignment.CenterHorizontally).pressable(onReceivers).padding(8.dp)
+                        )
                     }
                 }
                 is Phase.Connecting -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -191,7 +199,7 @@ fun ConnectionScreen(connection: ConnectionManager, onHelp: () -> Unit) {
 }
 
 @Composable
-private fun headline(phase: Phase) = when (phase) {
+private fun headline(phase: Phase, title: (String) -> String) = when (phase) {
     is Phase.Blocked -> when (phase.reason) {
         BlockReason.PERMISSION -> stringResource(R.string.deck_cant_look_for_your_computer)
         BlockReason.BLUETOOTH_OFF -> stringResource(R.string.bluetooth_is_off)
@@ -200,12 +208,12 @@ private fun headline(phase: Phase) = when (phase) {
     }
     Phase.Searching -> stringResource(R.string.looking_for_devices)
     Phase.Found -> stringResource(R.string.tap_a_device_to_connect)
-    is Phase.Connecting -> stringResource(R.string.connecting_to, phase.name)
+    is Phase.Connecting -> stringResource(R.string.connecting_to, title(phase.name))
     is Phase.Failed -> stringResource(R.string.couldnt_connect)
 }
 
 @Composable
-private fun subheadline(phase: Phase, takingLong: Boolean) = when (phase) {
+private fun subheadline(phase: Phase, takingLong: Boolean, title: (String) -> String) = when (phase) {
     is Phase.Blocked -> when (phase.reason) {
         BlockReason.PERMISSION -> stringResource(R.string.deck_needs_the_nearby_devices_permission)
         BlockReason.BLUETOOTH_OFF -> stringResource(R.string.deck_connects_to_your_computer_over)
@@ -216,7 +224,7 @@ private fun subheadline(phase: Phase, takingLong: Boolean) = when (phase) {
     else stringResource(R.string.open_deck_or_plug_in_receiver)
     Phase.Found -> stringResource(R.string.we_found_these_devices_nearby)
     is Phase.Connecting -> stringResource(R.string.this_usually_takes_a_few_seconds)
-    is Phase.Failed -> "${phase.name} didn't answer. This is usually easy to fix:"
+    is Phase.Failed -> "${title(phase.name)} didn't answer. This is usually easy to fix:"
 }
 
 @Composable
@@ -241,7 +249,7 @@ private fun connectingChecklist() = listOf(
 
 /** One tappable receiver. The first gets a gentle pulse so it's obvious what to tap. */
 @Composable
-private fun ReceiverRow(name: String, kind: ReceiverKind, isSuggested: Boolean, onClick: () -> Unit) {
+private fun ReceiverRow(title: String, name: String, kind: ReceiverKind, isSuggested: Boolean, onClick: () -> Unit) {
     val pulse by rememberInfiniteTransition(label = "row").animateFloat(
         0.3f, 0.9f, infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = "pulse"
     )
@@ -258,8 +266,8 @@ private fun ReceiverRow(name: String, kind: ReceiverKind, isSuggested: Boolean, 
         Icon(receiverIcon(kind), null, tint = Color.White, modifier = Modifier.size(28.dp))
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(name, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-            Text(stringResource(R.string.tap_to_connect_over_bluetooth), color = DeckColors.Secondary, fontSize = 12.sp)
+            Text(title, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+            Text(if (title == name) stringResource(R.string.tap_to_connect_over_bluetooth) else name, color = DeckColors.Secondary, fontSize = 12.sp)
         }
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = DeckColors.Secondary)
     }

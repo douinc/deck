@@ -208,6 +208,15 @@
 "Report an Issue" = "문제 신고";
 "Reset" = "재설정";
 "Reset timer" = "타이머 재설정";
+"Right click" = "오른쪽 클릭";
+"USB Receivers" = "USB 수신기";
+"Receiver Name" = "수신기 이름";
+"Save" = "저장";
+"Forget" = "지우기";
+"Nearby" = "근처에 있음";
+"Name your Deck USB receivers, so you can tell them apart." = "Deck USB 수신기마다 이름을 붙여 쉽게 구분하세요.";
+"Receivers appear here once they are plugged in nearby or you have connected to them." = "근처 컴퓨터에 꽂혀 있거나 연결한 적이 있는 수신기가 여기에 표시돼요.";
+"Tap a receiver to name it. Names stay on this phone. To tell receivers apart, connect to one: its light turns green." = "수신기를 탭해 이름을 붙이세요. 이름은 이 휴대폰에만 저장돼요. 어느 수신기인지 모르겠다면 연결해 보세요. 연결된 수신기에 초록불이 켜져요.";
 "Reset to Default" = "기본값으로 재설정";
 "Restart App" = "앱 재시작";
 "Restart Deck on your Mac" = "Mac에서 Deck 재시작";

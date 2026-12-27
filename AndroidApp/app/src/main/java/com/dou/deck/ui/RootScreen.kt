@@ -63,7 +63,7 @@ import com.dou.deck.ui.theme.DeckColors
 import com.dou.deck.ui.theme.glass
 
 /** Screens shown over the main content, like iOS sheets. */
-private enum class Sheet { SETTINGS, KEYBOARD_BAR, HELP, DIAGNOSTICS, PAYWALL }
+private enum class Sheet { SETTINGS, KEYBOARD_BAR, RECEIVERS, HELP, DIAGNOSTICS, PAYWALL }
 
 /** Onboarding first, then the subscription gate around the app. */
 @Composable
@@ -113,7 +113,7 @@ private fun SubscriptionGate() {
                             )
                         } else {
                             Box(Modifier.fillMaxSize().statusBarsPadding()) {
-                                ConnectionScreen(app.connection, onHelp = { push(Sheet.HELP) })
+                                ConnectionScreen(app.connection, onHelp = { push(Sheet.HELP) }, onReceivers = { push(Sheet.RECEIVERS) })
                             }
                         }
                     }
@@ -137,9 +137,11 @@ private fun SubscriptionGate() {
                     arrangeRequested = true
                 },
                 onKeyboardBar = { push(Sheet.KEYBOARD_BAR) },
+                onReceivers = { push(Sheet.RECEIVERS) },
                 onSubscription = { push(Sheet.PAYWALL) }
             )
             Sheet.KEYBOARD_BAR -> StripKeyEditorScreen(onDone = ::pop)
+            Sheet.RECEIVERS -> ReceiversScreen(app.connection, onDone = ::pop)
             Sheet.HELP -> HelpScreen(onDone = ::pop, onDiagnostics = { push(Sheet.DIAGNOSTICS) })
             Sheet.DIAGNOSTICS -> DiagnosticsScreen(app.connection, onDone = ::pop)
             Sheet.PAYWALL -> PaywallScreen(onClose = ::pop)

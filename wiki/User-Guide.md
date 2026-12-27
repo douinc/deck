@@ -76,6 +76,7 @@ The pointer has two modes, chosen under Settings → Pointer.
 - **Aim** (the default): **hold** the pointer button and aim the phone like a laser pointer. Turning right moves the cursor right; tilting up moves it up.
 - **Trackpad**: **hold** the pointer button and slide your thumb across the screen. The cursor follows your thumb; a quick swipe carries it further than a slow one. The phone can stay still, which suits a lectern or a table.
 - **Tap** the pointer button to left-click where the cursor is.
+- **Right click**: add the right-click button in [Arrange Buttons](#arranging-buttons), then tap it to right-click where the cursor is. The computer or USB receiver needs a version of Deck later than 2.4.0; an older one ignores it.
 - **Spotlight** (Settings → Pointer) dims the screen around the cursor while you hold the button. It covers every display and lifts when you let go.
 - **Snap to Buttons** (Settings → Pointer) gently pulls the cursor toward nearby buttons and links in the active window. Keep moving to pull away. Snapping is on by default and requires Deck 2.3 or later on Mac or 2.3.2 or later on Windows. With Mac 2.3.1 or Windows 2.3.2 and later, a ring tightens around the cursor as it approaches a control. iPhone and Android remotes running 2.3.1 or later give a light tap when the cursor snaps into place. With phone app version 2.3.2 or later, adjust that tap or turn it off under Settings → Haptics. If the tap is hard to feel, choose Strong. Choose **Snap Strength** (Light, Medium or Strong) under Snap to Buttons: a stronger snap reaches buttons from farther away and holds the cursor longer. Receivers older than the setting always use Medium.
 - **Pointer Speed** (Settings → Pointer) makes the cursor travel less or more for the same movement.
@@ -111,10 +112,20 @@ The keyboard needs Deck 2.2 or later on the Mac. ⌃, ⌥, ⇧, forward delete, 
 
 1. With the timer stopped, touch and hold any button except Next, Previous, the pointer and scroll for about a second. The buttons start to wobble.
 2. Drag each button to where your thumb wants it. Tap one to select it, then use the slider at the top to resize it, or **Make Main** to make it the large button.
-3. Tap the **−** on a button you don't use to hide it. Hidden buttons wait in the **Hidden** row at the top; tap one to bring it back. Settings can't be hidden.
-4. Tap **Done** or any empty space. **Reset** restores the default arcs, sizes and main button, and shows every button again.
+3. Tap the **−** on a button you don't use to hide it. Hidden buttons wait in the **Hidden** row at the top; tap one to bring it back. Settings can't be hidden. **Right click**, **Black screen**, **Start slideshow** and **End slideshow** start out there: tap one to add it to the remote.
+4. Tap **Done** or any empty space. **Reset** restores the default arcs, sizes and main button, and shows the standard buttons again.
 
 Your layout is saved and mirrors itself when you switch holding hand. Arranging is locked while the timer runs.
+
+### USB receivers
+
+With more than one [[USB-Receiver]], give each a name. Open **USB Receivers** in Settings, or below the list of devices when a receiver is in range.
+
+- Tap a receiver to name it. Clear the name to go back to `Deck USB XXXX`.
+- To find out which one is which, connect to it: its light turns green.
+- To remove one, swipe left on iPhone, or tap it and choose **Forget** on Android. It comes back when you connect to it again.
+
+Names are saved on this phone only. Other phones show the receiver's own name.
 
 ### Settings
 
@@ -133,8 +144,8 @@ Your layout is saved and mirrors itself when you switch holding hand. Arranging 
 | **Haptics → Snap to Buttons** | Off, Light, Medium or Strong: the tap when the cursor snaps onto a button. On Android, how different the levels feel depends on the phone. |
 | **Keep Screen On** | Stops the phone from locking while the remote is open. Same as the sun button. |
 | **Haptic Alerts** | Turn timer buzzes on or off |
-| **Interval** | How often the regular pulse fires |
-| **Duration** | Time limit presets |
+| **Interval** | Slider: how often the regular pulse fires |
+| **Duration** | Slider: time limit in five-minute steps, or no limit at the far left. Drag the timer arc to pick any minute. |
 | **Test Haptic** | Plays the interval pulse |
 
 ### Connecting and help

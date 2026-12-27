@@ -50,7 +50,11 @@ final class PointerService {
             move(dx: dx, dy: dy, onSnap: onSnap)
         case .click:
             stopSnap()
-            click()
+            click(.left)
+            snapService.invalidate()
+        case .rightClick:
+            stopSnap()
+            click(.right)
             snapService.invalidate()
         case .scroll(let dx, let dy):
             stopSnap()
@@ -196,18 +200,19 @@ final class PointerService {
         event?.post(tap: .cghidEventTap)
     }
 
-    private func click() {
+    private func click(_ button: CGMouseButton) {
+        let isRight = button == .right
         let location = cursorLocation
         let source = CGEventSource(stateID: .hidSystemState)
 
-        let down = CGEvent(mouseEventSource: source, mouseType: .leftMouseDown,
-                           mouseCursorPosition: location, mouseButton: .left)
+        let down = CGEvent(mouseEventSource: source, mouseType: isRight ? .rightMouseDown : .leftMouseDown,
+                           mouseCursorPosition: location, mouseButton: button)
         down?.post(tap: .cghidEventTap)
 
         usleep(10000) // 10ms
 
-        let up = CGEvent(mouseEventSource: source, mouseType: .leftMouseUp,
-                         mouseCursorPosition: location, mouseButton: .left)
+        let up = CGEvent(mouseEventSource: source, mouseType: isRight ? .rightMouseUp : .leftMouseUp,
+                         mouseCursorPosition: location, mouseButton: button)
         up?.post(tap: .cghidEventTap)
     }
 

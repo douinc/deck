@@ -124,9 +124,9 @@ static void act(const Message &m) {
       if (x || y) sendReport(REPORT_MOUSE, &report, sizeof(report));
       break;
     }
-    case Kind::Click: {
+    case Kind::Click: case Kind::RightClick: {
       MouseReport report = {};
-      report.buttons = 1;
+      report.buttons = m.kind == Kind::RightClick ? 2 : 1;
       sendReport(REPORT_MOUSE, &report, sizeof(report));
       delay(kKeyHoldMs);
       report.buttons = 0;
