@@ -253,6 +253,21 @@ private struct TimerRing: View {
     }
 }
 
+/// A button's round background. In Always On the first tap only wakes the
+/// screen, so there the button keeps its place but is just a faint symbol.
+private struct ActivityButtonCircle: ViewModifier {
+    @Environment(\.isLuminanceReduced) private var isLuminanceReduced
+    let diameter: CGFloat
+    var isProminent = false
+
+    func body(content: Content) -> some View {
+        content
+            .foregroundStyle(isLuminanceReduced ? .white.opacity(0.3) : isProminent ? .black : .white)
+            .frame(width: diameter, height: diameter)
+            .background(.white.opacity(isLuminanceReduced ? 0 : isProminent ? 0.94 : 0.16), in: Circle())
+    }
+}
+
 private struct SlideButton: View {
     let forward: Bool
     let isConnected: Bool
@@ -275,21 +290,21 @@ private struct SlideButton: View {
     private func label(_ symbol: String) -> some View {
         Image(systemName: symbol)
             .font(.system(size: 20, weight: .semibold))
-            .foregroundStyle(forward ? .black : .white)
-            .frame(width: 52, height: 52)
-            .background(.white.opacity(forward ? 0.94 : 0.16), in: Circle())
+            .modifier(ActivityButtonCircle(diameter: 52, isProminent: forward))
     }
 }
 
 private struct StartButton: View {
+    @Environment(\.isLuminanceReduced) private var isLuminanceReduced
+
     var body: some View {
         Button(intent: ToggleTimerIntent()) {
             Label("Start timer", systemImage: "play.fill")
                 .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(TimerTint.onTrack)
+                .foregroundStyle(isLuminanceReduced ? .white.opacity(0.3) : TimerTint.onTrack)
                 .frame(maxWidth: .infinity)
                 .frame(height: 36)
-                .background(TimerTint.onTrack.opacity(0.16), in: Capsule())
+                .background(TimerTint.onTrack.opacity(isLuminanceReduced ? 0 : 0.16), in: Capsule())
         }
         .buttonStyle(.plain)
     }
@@ -303,9 +318,7 @@ private struct TimerButton: View {
         Button(intent: ToggleTimerIntent()) {
             Image(systemName: isRunning ? "pause.fill" : "play.fill")
                 .font(.system(size: diameter * 0.36, weight: .semibold))
-                .foregroundStyle(.white)
-                .frame(width: diameter, height: diameter)
-                .background(.white.opacity(0.16), in: Circle())
+                .modifier(ActivityButtonCircle(diameter: diameter))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(isRunning ? Text("Pause timer") : Text("Start timer"))

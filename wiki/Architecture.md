@@ -262,7 +262,7 @@ The landing page (`index.html`) and App Store panels (`marketing/appstore/rings.
 
 Elapsed time is measured from dates, not counted ticks, so it stays right after the phone sleeps. Alerts look for marks passed since the last tick for the same reason. While `keepScreenOn` is set and the remote is showing, the app disables the idle timer (`FLAG_KEEP_SCREEN_ON` on Android).
 
-Every state change is pushed to `LiveActivityManager`, which updates the `DeckLiveActivity` widget extension on the Lock Screen, in the Dynamic Island and in the watch's Smart Stack. The Live Activity starts when a receiver connects. Until the timer starts it shows the computer's name and a Start button instead of 00:00. If the link drops while time is on the clock it stays and says "Disconnected".
+Every state change is pushed to `LiveActivityManager`, which updates the `DeckLiveActivity` widget extension on the Lock Screen, in the Dynamic Island and in the watch's Smart Stack. The Live Activity starts when a receiver connects. Until the timer starts it shows the computer's name and a Start button instead of 00:00. In Always On (`isLuminanceReduced`) the buttons keep their place but lose their background, because the first tap only wakes the screen. If the link drops while time is on the clock it stays and says "Disconnected".
 
 The system draws the clock and the bar from dates, so they move while the app sleeps. The activity's `staleDate` is the end of the limit, which makes the system redraw it for overtime.
 

@@ -67,7 +67,7 @@ Haptic alerts, when **Haptic Alerts** is on in Settings:
 | Time's up | One long buzz |
 | Every 30 seconds over time | Two sharp pulses |
 
-On iPhone the timer appears as a Live Activity on the Lock Screen and on supported devices in the Dynamic Island. It shows the time left, when you will finish and a progress bar. Its buttons change slides and start or pause the timer without unlocking the phone. Before you start the timer, it shows the connected computer and a **Start timer** button. On an always-on display, iOS hides the seconds; the end time stays. On Android, allow notifications to see the timer in the background.
+On iPhone the timer appears as a Live Activity on the Lock Screen and on supported devices in the Dynamic Island. It shows the time left, when you will finish and a progress bar. Its buttons change slides and start or pause the timer without unlocking the phone. Before you start the timer, it shows the connected computer and a **Start timer** button. On an always-on display, iOS hides the seconds; the end time stays. The buttons fade there: tap once to wake the screen, then use them. On Android, allow notifications to see the timer in the background.
 
 ### Pointer
 

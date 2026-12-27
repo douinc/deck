@@ -7,6 +7,7 @@
 - The iPhone's Lock Screen and Dynamic Island show the time left, when the talk ends and a progress bar that moves, with overtime in red. Change slides and start or pause the timer there without unlocking the phone. Before the timer starts they show the computer's name and a Start button.
 - The timer is now shared between iPhone and Apple Watch: start, pause or reset it on either one. The watch shows the limit as a ring around Next and taps your wrist at halfway, when time is up and every 30 seconds after that.
 - With your wrist down, the watch shows the time left in large digits, a progress bar and the end time.
+- On an always-on display, the Lock Screen's buttons fade to faint symbols, because the first tap only wakes the screen.
 - If the connection drops, the Lock Screen says so and the timer stays.
 - Fixed the Lock Screen's progress bar and colors standing still while the timer ran, and a time limit set before connecting not showing there.
 - The Deck USB case has a second triangular opening, in the middle card, and no longer has a hole over the reset button.
