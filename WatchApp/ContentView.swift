@@ -67,7 +67,6 @@ struct ContentView: View {
                 }
             }
         }
-        .background { WatchGlow() }
         .focusable()
         .digitalCrownRotation(
             $crownOffset,

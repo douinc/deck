@@ -62,24 +62,6 @@ private struct WatchGlass<S: InsettableShape>: ViewModifier {
     }
 }
 
-// MARK: - Glow
-/// Soft light behind the slide buttons. Glass shows what is behind it, and on
-/// a black screen there is nothing to show.
-struct WatchGlow: View {
-    @Environment(\.isLuminanceReduced) private var isLuminanceReduced
-
-    var body: some View {
-        GeometryReader { geometry in
-            RadialGradient(colors: [.blue.opacity(0.45), .indigo.opacity(0.16), .clear],
-                           center: .center, startRadius: 0, endRadius: geometry.size.width * 0.6)
-        }
-        .opacity(isLuminanceReduced ? 0 : 1)
-        .ignoresSafeArea()
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
-}
-
 // MARK: - Text Buttons
 extension View {
     /// The system's button with a title, in glass where there is one
