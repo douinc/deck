@@ -6,19 +6,33 @@ import SwiftUI
 struct WatchGlanceView: View {
     let timer: TimerState
     let isConnected: Bool
+    /// The computer the iPhone controls, if known
+    let macName: String?
     let date: Date
     let width: CGFloat
 
     var body: some View {
         VStack(spacing: 6) {
-            Text(timer.text(at: date))
-                .font(.system(size: width * 0.3, weight: .medium, design: .rounded))
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .foregroundStyle(timer.textColor(at: date))
+            if timer.isIdle {
+                Image(systemName: "desktopcomputer")
+                    .font(.system(size: width * 0.17, weight: .medium))
+                    .foregroundStyle(isConnected ? .white : .secondary)
+                if isConnected, let macName {
+                    Text(verbatim: macName)
+                        .font(.system(size: width * 0.13, weight: .semibold, design: .rounded))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                }
+            } else {
+                Text(timer.text(at: date))
+                    .font(.system(size: width * 0.3, weight: .medium, design: .rounded))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .foregroundStyle(timer.textColor(at: date))
+            }
 
-            if let progress = timer.progress(at: date) {
+            if !timer.isIdle, let progress = timer.progress(at: date) {
                 Capsule()
                     .fill(.white.opacity(0.2))
                     .overlay(alignment: .leading) {

@@ -455,6 +455,7 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
 
         do {
             var context: [String: Any] = ["connectedToMac": isConnected]
+            if let connectedMacName { context["macName"] = connectedMacName }
             if let timer = timerState?()?.encoded { context[TimerState.messageKey] = timer }
             try watchSession.updateApplicationContext(context)
             if watchSession.isReachable {

@@ -343,7 +343,7 @@ struct ArcRemoteView: View {
             // `-previewActivity` starts the timer and shows the Live Activity
             if ProcessInfo.processInfo.arguments.contains("-previewActivity") {
                 LiveActivityManager.shared.connected(to: Self.previewName ?? "Studio")
-                timer.start()
+                if !ProcessInfo.processInfo.arguments.contains("-previewIdle") { timer.start() }
             }
             #endif
         }

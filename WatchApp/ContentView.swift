@@ -21,6 +21,7 @@ struct ContentView: View {
         if Self.previewRemote {
             controls.onAppear {
                 connectionManager.isConnectedToMac = true
+                connectionManager.macName = "Studio"
                 timer.preview(Self.previewTimer)
             }
         } else if !hasSeenWatchTips {
@@ -45,6 +46,7 @@ struct ContentView: View {
     /// `-previewElapsed <seconds>` and `-previewLimit <seconds>` run the timer
     private static var previewTimer: TimerState {
         let defaults = UserDefaults.standard
+        if ProcessInfo.processInfo.arguments.contains("-previewIdle") { return TimerState() }
         var state = TimerState(accumulated: 462)
         if defaults.double(forKey: "previewLimit") > 0 {
             state = TimerState(startDate: .now, accumulated: defaults.double(forKey: "previewElapsed"),
@@ -67,6 +69,7 @@ struct ContentView: View {
             GeometryReader { geometry in
                 if isLuminanceReduced || Self.previewAlwaysOn {
                     WatchGlanceView(timer: timer.state, isConnected: connectionManager.isConnectedToMac,
+                                    macName: connectionManager.macName,
                                     date: context.date, width: geometry.size.width)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else if isFlickMode {
@@ -121,7 +124,7 @@ struct ContentView: View {
             .buttonStyle(.watchGlass(tint: nextButtonColor))
             .overlay {
                 // Time left, around the button the eye goes to anyway
-                if let progress = timer.state.progress(at: date) {
+                if !timer.state.isIdle, let progress = timer.state.progress(at: date) {
                     Circle()
                         .trim(from: 0, to: progress >= 1 ? 1 : 1 - progress)
                         .stroke(TimerTint.color(progress: progress), style: StrokeStyle(lineWidth: 4, lineCap: .round))
@@ -253,13 +256,23 @@ struct ContentView: View {
 
     private func timerView(date: Date) -> some View {
         VStack(spacing: 2) {
-            Text(timer.state.text(at: date))
-                .font(.system(size: 20, weight: .medium, design: .monospaced))
-                .foregroundColor(timerColor(at: date))
+            if timer.state.isIdle {
+                Label("Start", systemImage: "play.fill")
+                    .labelStyle(.titleAndIcon)
+                    .font(.system(size: 16, weight: .semibold, design: .rounded))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .frame(height: 24)
+            } else {
+                Text(timer.state.text(at: date))
+                    .font(.system(size: 20, weight: .medium, design: .monospaced))
+                    .foregroundColor(timerColor(at: date))
+            }
 
             WatchTimerCaption(timer: timer.state, isConnected: connectionManager.isConnectedToMac, date: date)
                 .font(.system(size: 10))
         }
+        .contentShape(Rectangle())
         .onTapGesture {
             timer.toggle()
         }

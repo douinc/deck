@@ -21,6 +21,9 @@ struct TimerState: Codable, Hashable {
 
     var isRunning: Bool { startDate != nil }
 
+    /// Nothing on the clock yet, so 00:00 would tell nobody anything
+    var isIdle: Bool { !isRunning && accumulated == 0 }
+
     func elapsed(at date: Date) -> TimeInterval {
         guard let startDate else { return accumulated }
         return accumulated + max(0, date.timeIntervalSince(startDate))

@@ -20,29 +20,43 @@ struct PresentationLiveActivity: Widget {
                 }
                 DynamicIslandExpandedRegion(.center) {
                     VStack(spacing: 0) {
-                        TimerClock(timer: state.timer)
-                            .font(.system(size: 34, weight: .light, design: .rounded))
-                            .foregroundStyle(color)
-                            .multilineTextAlignment(.center)
+                        if state.timer.isIdle {
+                            ComputerName(name: context.attributes.macName, size: 20)
+                        } else {
+                            TimerClock(timer: state.timer)
+                                .font(.system(size: 34, weight: .light, design: .rounded))
+                                .foregroundStyle(color)
+                                .multilineTextAlignment(.center)
+                        }
                         ActivityCaption(state: state)
                             .font(.caption2)
                     }
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    HStack(spacing: 12) {
-                        TimerButton(isRunning: state.timer.isRunning, diameter: 32)
-                        TimerBar(timer: state.timer)
+                    if state.timer.isIdle {
+                        StartButton()
+                    } else {
+                        HStack(spacing: 12) {
+                            TimerButton(isRunning: state.timer.isRunning, diameter: 32)
+                            TimerBar(timer: state.timer)
+                        }
                     }
                 }
             } compactLeading: {
                 TimerRing(state: state)
             } compactTrailing: {
-                TimerClock(timer: state.timer)
-                    .font(.system(.caption, design: .rounded, weight: .medium))
-                    .foregroundStyle(color)
-                    .multilineTextAlignment(.trailing)
-                    // A running clock asks for far more width than it needs
-                    .frame(width: 48, alignment: .trailing)
+                if state.timer.isIdle {
+                    Circle()
+                        .fill(state.isConnected ? .green : TimerTint.over)
+                        .frame(width: 8, height: 8)
+                } else {
+                    TimerClock(timer: state.timer)
+                        .font(.system(.caption, design: .rounded, weight: .medium))
+                        .foregroundStyle(color)
+                        .multilineTextAlignment(.trailing)
+                        // A running clock asks for far more width than it needs
+                        .frame(width: 48, alignment: .trailing)
+                }
             } minimal: {
                 TimerRing(state: state)
             }
@@ -64,7 +78,11 @@ private struct ActivityContentView: View {
         switch family {
         case .small:
             VStack(alignment: .leading, spacing: 4) {
-                clock(size: 32)
+                if state.timer.isIdle {
+                    ComputerName(name: macName, size: 20)
+                } else {
+                    clock(size: 32)
+                }
                 ActivityCaption(state: state)
                     .font(.caption2)
                 TimerBar(timer: state.timer)
@@ -73,16 +91,27 @@ private struct ActivityContentView: View {
         default:
             VStack(spacing: 12) {
                 HStack(spacing: 12) {
-                    TimerButton(isRunning: state.timer.isRunning, diameter: 44)
+                    if !state.timer.isIdle {
+                        TimerButton(isRunning: state.timer.isRunning, diameter: 44)
+                    }
                     VStack(alignment: .leading, spacing: 0) {
-                        clock(size: 40)
+                        if state.timer.isIdle {
+                            ComputerName(name: macName, size: 22)
+                        } else {
+                            clock(size: 40)
+                        }
                         ActivityCaption(state: state, macName: macName)
                             .font(.caption)
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     SlideButton(forward: false, isConnected: state.isConnected)
                     SlideButton(forward: true, isConnected: state.isConnected)
                 }
-                TimerBar(timer: state.timer)
+                if state.timer.isIdle {
+                    StartButton()
+                } else {
+                    TimerBar(timer: state.timer)
+                }
             }
             .padding(16)
         }
@@ -133,6 +162,8 @@ private struct ActivityCaption: View {
         Group {
             if !state.isConnected {
                 Text("Disconnected").foregroundStyle(TimerTint.over)
+            } else if state.timer.isIdle && state.timer.limit == nil {
+                Text("Connected")
             } else if let limit = state.timer.limit {
                 let minutes = Int(limit) / 60
                 if state.timer.isOver(at: .now) {
@@ -158,12 +189,25 @@ private struct ActivityCaption: View {
     }
 }
 
-/// How much of the time is used. Nothing without a limit.
+/// What the remote controls, in place of a clock that hasn't started
+private struct ComputerName: View {
+    let name: String
+    let size: CGFloat
+
+    var body: some View {
+        Text(verbatim: name)
+            .font(.system(size: size, weight: .semibold, design: .rounded))
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+    }
+}
+
+/// How much of the time is used. Nothing without a limit or before the start.
 private struct TimerBar: View {
     let timer: TimerState
 
     var body: some View {
-        if let progress = timer.progress(at: .now) {
+        if !timer.isIdle, let progress = timer.progress(at: .now) {
             Group {
                 if let zero = timer.zeroDate, let end = timer.endDate, end > .now {
                     ProgressView(timerInterval: zero...end, countsDown: false) { } currentValueLabel: { }
@@ -187,6 +231,10 @@ private struct TimerRing: View {
             if !state.isConnected {
                 Image(systemName: "wifi.exclamationmark")
                     .foregroundStyle(TimerTint.over)
+            } else if timer.isIdle {
+                Image(systemName: "desktopcomputer")
+                    .font(.system(size: 13))
+                    .foregroundStyle(.white)
             } else if let progress = timer.progress(at: .now) {
                 if let zero = timer.zeroDate, let end = timer.endDate, end > .now {
                     ProgressView(timerInterval: zero...end, countsDown: true) { } currentValueLabel: { }
@@ -230,6 +278,20 @@ private struct SlideButton: View {
             .foregroundStyle(forward ? .black : .white)
             .frame(width: 52, height: 52)
             .background(.white.opacity(forward ? 0.94 : 0.16), in: Circle())
+    }
+}
+
+private struct StartButton: View {
+    var body: some View {
+        Button(intent: ToggleTimerIntent()) {
+            Label("Start timer", systemImage: "play.fill")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(TimerTint.onTrack)
+                .frame(maxWidth: .infinity)
+                .frame(height: 36)
+                .background(TimerTint.onTrack.opacity(0.16), in: Capsule())
+        }
+        .buttonStyle(.plain)
     }
 }
 

@@ -7,6 +7,7 @@ class WatchConnectionManager: NSObject, ObservableObject {
     // MARK: - Published Properties
     @Published var isReachable = false
     @Published var isConnectedToMac = false
+    @Published var macName: String?
 
     /// The timer in what the iPhone sends
     var onTimer: ((TimerState) -> Void)?
@@ -84,6 +85,9 @@ class WatchConnectionManager: NSObject, ObservableObject {
         DispatchQueue.main.async {
             if let connected = message["connectedToMac"] as? Bool {
                 self.isConnectedToMac = connected
+            }
+            if let name = message["macName"] as? String {
+                self.macName = name
             }
             if let timer = TimerState.decode(message) {
                 self.onTimer?(timer)

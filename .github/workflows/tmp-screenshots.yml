@@ -37,6 +37,8 @@ jobs:
             sleep 6
             xcrun simctl io "$udid" screenshot "shots/$name.png"
           }
+          shoot idle -previewIdle
+          shoot always-on-idle -previewIdle -previewAlwaysOn
           shoot over -previewLimit 1200 -previewElapsed 1230
           shoot over-2 -previewLimit 1200 -previewElapsed 1230
           shoot always-on-over -previewAlwaysOn -previewLimit 1200 -previewElapsed 1230
@@ -74,11 +76,11 @@ jobs:
                   sleep(3)
               }
 
-              func launch(limit: Int, elapsed: Int) {
+              func launch(limit: Int, elapsed: Int, extra: [String] = []) {
                   let app = XCUIApplication()
                   app.launchArguments = ["-previewRemote", "-previewName", "Studio", "-hasCompletedOnboarding", "YES",
                                          "-hasSeenRemoteTips", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
-                                         "-previewActivity", "-previewLimit", "\(limit)", "-previewElapsed", "\(elapsed)"]
+                                         "-previewActivity", "-previewLimit", "\(limit)", "-previewElapsed", "\(elapsed)"] + extra
                   app.launch()
                   sleep(4)
                   shot("app-\(limit)")
@@ -92,6 +94,23 @@ jobs:
               func expand() {
                   board.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.035)).press(forDuration: 1.5)
                   sleep(2)
+              }
+
+              func test0Idle() {
+                  launch(limit: 0, elapsed: 0, extra: ["-previewIdle"])
+                  XCUIDevice.shared.press(.home)
+                  sleep(3)
+                  shot("0-island")
+                  expand()
+                  shot("0-expanded")
+                  XCUIDevice.shared.press(.home)
+                  sleep(1)
+                  pressLock(); pressLock()
+                  allow()
+                  shot("0-lock")
+                  let start = board.buttons["Start timer"].firstMatch
+                  print("IDLE START BUTTON \(start.exists)")
+                  if start.exists { start.tap(); sleep(4); shot("0-lock-started") }
               }
 
               func test1IslandPause() {
