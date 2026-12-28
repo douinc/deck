@@ -4,13 +4,17 @@ import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.CancelPresentation
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material.icons.filled.Mouse
 import androidx.compose.material.icons.filled.NearMe
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Slideshow
 import androidx.compose.material.icons.filled.SwapVert
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -122,10 +126,16 @@ enum class ArcControl(val raw: String, @param:StringRes val label: Int, val ring
     KEEP_AWAKE("keepAwake", R.string.keep_screen_on, Ring.OUTER, 53.0),
     SETTINGS("settings", R.string.settings, Ring.OUTER, 65.0),
     KEYBOARD("keyboard", R.string.keyboard, Ring.OUTER, 77.0),
-    SCROLL("scroll", R.string.scroll, Ring.POCKET, 36.0);
+    SCROLL("scroll", R.string.scroll, Ring.POCKET, 36.0),
+    RIGHT_CLICK("rightClick", R.string.right_click, Ring.POCKET, 66.0),
+    BLACK_SCREEN("blackScreen", R.string.black_screen, Ring.BASE, 20.0),
+    START_SLIDESHOW("startSlideshow", R.string.start_slideshow, Ring.OUTER, 17.0),
+    END_SLIDESHOW("endSlideshow", R.string.end_slideshow, Ring.OUTER, 6.0);
 
     /** `radius`: distance from the pivot, in units of [ArcLayout.unit]. */
     enum class Ring(val radius: Float) {
+        /** One golden step inside the pocket. */
+        BASE(0.70f / ArcLayout.PHI / ArcLayout.PHI),
         /** Inside the inner row, one golden step toward the thumb's base. */
         POCKET(0.70f / ArcLayout.PHI),
         INNER(0.70f),
@@ -156,15 +166,29 @@ enum class ArcControl(val raw: String, @param:StringRes val label: Int, val ring
             SETTINGS -> Icons.Filled.Settings
             KEYBOARD -> Icons.Filled.Keyboard
             SCROLL -> Icons.Filled.SwapVert
+            RIGHT_CLICK -> Icons.Filled.Mouse
+            BLACK_SCREEN -> Icons.Filled.VisibilityOff
+            START_SLIDESHOW -> Icons.Filled.Slideshow
+            END_SLIDESHOW -> Icons.Filled.CancelPresentation
         }
 
     companion object {
+        /** Hidden until the user adds them from the Hidden row in arrange mode. */
+        val OPTIONAL: Set<ArcControl> = setOf(RIGHT_CLICK, BLACK_SCREEN, START_SLIDESHOW, END_SLIDESHOW)
+
         fun from(raw: String) = entries.firstOrNull { it.raw == raw }
 
         fun decodeHidden(stored: Set<String>): Set<ArcControl> =
             stored.mapNotNull { from(it) }.filter { it.isRemovable }.toSet()
 
         fun encodeHidden(hidden: Set<ArcControl>): Set<String> = hidden.map { it.raw }.toSet()
+
+        /**
+         * The optional buttons that are shown. Stored apart from the hidden
+         * ones, so an optional button that is new in an update stays out of a
+         * saved layout.
+         */
+        fun encodeAdded(hidden: Set<ArcControl>): Set<String> = (OPTIONAL - hidden).map { it.raw }.toSet()
 
         /** "id=x,y;id=x,y", normalized positions (see ArcLayout.normalized). */
         fun decodePositions(stored: String): Map<ArcControl, Offset> {
@@ -208,7 +232,8 @@ data class ArcArrangement(
     val positions: Map<ArcControl, Offset> = emptyMap(),
     /** Size relative to the button's normal size; absent means 1. */
     val sizes: Map<ArcControl, Float> = emptyMap(),
-    val hidden: Set<ArcControl> = emptySet()
+    /** Optional buttons start here, until the user adds them. */
+    val hidden: Set<ArcControl> = ArcControl.OPTIONAL
 ) {
     val isCustomized: Boolean get() = this != ArcArrangement()
 
@@ -258,20 +283,22 @@ data class ArcArrangement(
         prefs.arcPositions = ArcControl.encodePositions(positions)
         prefs.arcSizes = ArcControl.encodeSizes(sizes)
         prefs.hiddenControls = ArcControl.encodeHidden(hidden)
+        prefs.addedControls = ArcControl.encodeAdded(hidden)
     }
 
     companion object {
         /** From easy to tuck away but still a comfortable target, up to one that fills the thumb's reach. */
         val SIZE_RANGE = 0.7f..1.6f
 
-        fun load(prefs: Prefs) = decode(prefs.arcMainButton, prefs.arcPositions, prefs.arcSizes, prefs.hiddenControls)
+        fun load(prefs: Prefs) =
+            decode(prefs.arcMainButton, prefs.arcPositions, prefs.arcSizes, prefs.hiddenControls, prefs.addedControls)
 
-        fun decode(main: String, positions: String, sizes: String, hidden: Set<String>): ArcArrangement {
+        fun decode(main: String, positions: String, sizes: String, hidden: Set<String>, added: Set<String>): ArcArrangement {
             val stored = ArcArrangement(
                 ArcControl.from(main) ?: ArcControl.POINTER,
                 ArcControl.decodePositions(positions),
                 ArcControl.decodeSizes(sizes),
-                ArcControl.decodeHidden(hidden)
+                ArcControl.decodeHidden(hidden) + ArcControl.OPTIONAL.filter { it.raw !in added }
             )
             // Arranged before there was a choice of main button: keep that
             // layout as it was, with the newer button waiting under Hidden.

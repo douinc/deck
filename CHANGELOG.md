@@ -1,7 +1,20 @@
 # Changelog
 
-## Unreleased
+## v2.4.2
 
+- The Apple Watch app has new glass buttons. On watchOS 26 they are Liquid Glass. Only the Next button is colored, also in Wrist Flick mode.
+- Choose the color of the Next button on Apple Watch in Settings → Button Color.
+- The iPhone's Lock Screen and Dynamic Island show the time left, when the talk ends and a progress bar that moves, with overtime in red. Change slides and start or pause the timer right there. Before the timer starts they show the computer's name and a Start button.
+- The timer is now shared between iPhone and Apple Watch: start, pause or reset it on either one. The watch shows the limit as a ring around Next and taps your wrist at halfway, when time is up and every 30 seconds after that.
+- With your wrist down, the watch shows the time left in large digits, a progress bar and the end time.
+- On an always-on display, the Lock Screen's buttons fade to faint symbols, because the first tap only wakes the screen.
+- If the connection drops, the Lock Screen says so and the timer stays.
+- Fixed the Lock Screen's progress bar and colors standing still while the timer ran, and a time limit set before connecting not showing there.
+- Add more buttons to the iPhone and Android remote: right click, black screen, start slideshow and end slideshow. Open Arrange Buttons and tap one in the **Hidden** row. Right click needs this version on the Mac, Windows PC or USB receiver too.
+- Name your Deck USB receivers on iPhone and Android, and pick an emoji or photo as the icon, so several are easy to tell apart: Settings → **USB Receivers**. Without an icon of its own, a receiver now shows the Deck logo, which its case is shaped after. Works with receivers you already have.
+- In Settings on iPhone and Android, set the timer's interval and duration with sliders instead of long lists. The duration can be any five-minute step up to 90 minutes.
+- Before the timer starts with no limit set, the iPhone and Android remote shows the time of day instead of 00:00.
+- `just flash-usb` waits for the board to restart, and reports a failed update as an error.
 - The Deck USB case has a second triangular opening, in the middle card, and no longer has a hole over the reset button.
 
 ## v2.4.0

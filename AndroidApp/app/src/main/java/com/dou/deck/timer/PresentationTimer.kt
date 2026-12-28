@@ -20,10 +20,10 @@ data class TimerConfig(
     val isEnabled: Boolean = true
 ) {
     companion object {
-        /** Choices for the interval, in seconds. */
-        val presets: List<Long> = listOf(30, 60, 120, 300, 600)
-        /** Choices for the limit, in seconds; null is no limit. */
-        val durationPresets: List<Long?> = listOf(null, 300, 600, 900, 1200, 1800, 2700, 3600, 5400)
+        /** The stops of the interval slider, in seconds. */
+        val intervals: List<Long> = listOf(30, 60, 120, 300, 600)
+        /** The duration slider stops every five minutes; zero is no limit. */
+        const val DURATION_STEP = 300L
     }
 }
 

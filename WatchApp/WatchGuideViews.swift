@@ -37,6 +37,7 @@ struct WatchConnectGuideView: View {
                 }
 
                 Button("Show Controls", action: onShowControls)
+                    .watchGlassTextButton()
                     .font(.system(size: 14))
                     .padding(.top, 4)
             }
@@ -81,7 +82,7 @@ struct WatchTipsView: View {
     private var tips: [Tip] {
         var list = [
             Tip(icon: "chevron.right.circle.fill", title: "Next slide",
-                text: "Tap the big blue button."),
+                text: "Tap the big button."),
         ]
         if gestureMode == "doubleTap" {
             list.append(Tip(icon: "hand.tap.fill", title: "Hands-free",
@@ -111,6 +112,7 @@ struct WatchTipsView: View {
                 Text("You're ready!")
                     .font(.system(size: 16, weight: .semibold))
                 Button("Start", action: onDone)
+                    .watchGlassTextButton(prominent: true)
             }
         }
         .tabViewStyle(.verticalPage)
@@ -118,6 +120,7 @@ struct WatchTipsView: View {
 }
 
 private struct TipCard: View {
+    @AppStorage(ButtonColor.storageKey) private var color: ButtonColor = .blue
     let icon: String
     let title: LocalizedStringKey
     let text: LocalizedStringKey
@@ -126,7 +129,7 @@ private struct TipCard: View {
         VStack(spacing: 8) {
             Image(systemName: icon)
                 .font(.system(size: 32))
-                .foregroundColor(.blue)
+                .foregroundColor(color.color)
             Text(title)
                 .font(.system(size: 16, weight: .semibold))
             Text(text)

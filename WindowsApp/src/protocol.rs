@@ -70,6 +70,8 @@ pub enum PointerMessage {
     Move { dx: f64, dy: f64 },
     /// Left click at the cursor.
     Click,
+    /// Right click at the cursor.
+    RightClick,
     /// Move the content under the cursor by (dx, dy) points, y down (natural).
     Scroll { dx: f64, dy: f64 },
     /// Spotlight on/off; "on" is re-sent every 0.5 s while held.
@@ -257,6 +259,7 @@ pub fn parse(wire: &str) -> Option<Message> {
 fn parse_pointer(body: &str) -> Option<PointerMessage> {
     match body {
         "click" => return Some(PointerMessage::Click),
+        "rclick" => return Some(PointerMessage::RightClick),
         "spot:1" => return Some(PointerMessage::Spotlight(true)),
         "spot:0" => return Some(PointerMessage::Spotlight(false)),
         "snap:1" => return Some(PointerMessage::Snap(true)),
@@ -396,6 +399,7 @@ mod tests {
         assert_eq!(ptr("ptr:m:12,-7"), Some(PointerMessage::Move { dx: 12.0, dy: -7.0 }));
         assert_eq!(ptr("ptr:sc:0.0,-4.2"), Some(PointerMessage::Scroll { dx: 0.0, dy: -4.2 }));
         assert_eq!(ptr("ptr:click"), Some(PointerMessage::Click));
+        assert_eq!(ptr("ptr:rclick"), Some(PointerMessage::RightClick));
         assert_eq!(ptr("ptr:spot:1"), Some(PointerMessage::Spotlight(true)));
         assert_eq!(ptr("ptr:spot:0"), Some(PointerMessage::Spotlight(false)));
         assert_eq!(ptr("ptr:snap:1"), Some(PointerMessage::Snap(true)));

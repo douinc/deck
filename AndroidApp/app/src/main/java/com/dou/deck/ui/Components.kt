@@ -59,10 +59,19 @@ import com.dou.deck.R
 import com.dou.deck.ui.theme.DeckBackground
 import com.dou.deck.ui.theme.DeckColors
 import com.dou.deck.ui.theme.glass
-import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
 import com.dou.deck.protocol.ReceiverKind
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import kotlin.math.roundToInt
+import androidx.compose.foundation.Image
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
+import com.dou.deck.DeckApplication
+import com.dou.deck.connection.SavedReceivers
 
 /** Where people get the free receiver app for their computer. */
 object DeckLinks {
@@ -158,9 +167,9 @@ fun ChecklistCard(items: List<ChecklistItem>, modifier: Modifier = Modifier) {
 enum class LinkState { IDLE, SEARCHING, CONNECTING, CONNECTED, FAILED }
 
 @Composable
-fun DevicePairIllustration(state: LinkState, receiver: ReceiverKind = ReceiverKind.MAC) {
+fun DevicePairIllustration(state: LinkState, receiver: ReceiverKind = ReceiverKind.MAC, receiverName: String? = null) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-        DeviceBadge(rememberVectorPainter(Icons.Filled.PhoneAndroid), highlighted = true)
+        DeviceBadge(highlighted = true) { Icon(Icons.Filled.PhoneAndroid, null, tint = it, modifier = Modifier.size(44.dp)) }
         Box(Modifier.width(56.dp), contentAlignment = Alignment.Center) {
             when (state) {
                 LinkState.IDLE -> Icon(Icons.Filled.MoreHoriz, null, tint = DeckColors.Tertiary, modifier = Modifier.size(36.dp))
@@ -178,27 +187,44 @@ fun DevicePairIllustration(state: LinkState, receiver: ReceiverKind = ReceiverKi
                 LinkState.FAILED -> Icon(Icons.Filled.Cancel, null, tint = DeckColors.Orange, modifier = Modifier.size(32.dp))
             }
         }
-        DeviceBadge(receiverIcon(receiver), highlighted = state == LinkState.CONNECTED || state == LinkState.CONNECTING)
+        DeviceBadge(highlighted = state == LinkState.CONNECTED || state == LinkState.CONNECTING) { ReceiverIcon(receiver, 44.dp, receiverName, it) }
     }
 }
 
-/** The icon for one kind of receiver. */
+/**
+ * The icon for a receiver. A USB receiver looks like the Deck logo, which its
+ * case is shaped after, unless the user picked an icon for this `name`.
+ */
 @Composable
-fun receiverIcon(kind: ReceiverKind): Painter = when (kind) {
-    ReceiverKind.MAC -> rememberVectorPainter(Icons.Filled.Laptop)
-    ReceiverKind.WINDOWS -> painterResource(R.drawable.receiver_windows)
-    ReceiverKind.USB -> painterResource(R.drawable.receiver_usb)
+fun ReceiverIcon(kind: ReceiverKind, size: Dp, name: String? = null, tint: Color = Color.White) {
+    val modifier = Modifier.size(size)
+    when (kind) {
+        ReceiverKind.MAC -> Icon(Icons.Filled.Laptop, null, tint = tint, modifier = modifier)
+        ReceiverKind.WINDOWS -> Icon(painterResource(R.drawable.receiver_windows), null, tint = tint, modifier = modifier)
+        ReceiverKind.USB -> {
+            val icon = name?.let { DeckApplication.instance.prefs.savedReceivers.icons[it] }
+            val photo = remember(icon) { icon?.let(ReceiverPhoto::decode) }
+            when {
+                photo != null -> Image(photo, null, modifier.clip(RoundedCornerShape(percent = 24)), contentScale = ContentScale.Crop)
+                icon == null || icon.startsWith(SavedReceivers.PHOTO) -> Image(painterResource(R.drawable.deck_logo), null, modifier)
+                else -> Box(modifier, contentAlignment = Alignment.Center) {
+                    // Sized in dp, so a large font setting doesn't cut it off
+                    Text(icon, fontSize = with(LocalDensity.current) { (size * 0.76f).toSp() }, maxLines = 1, softWrap = false)
+                }
+            }
+        }
+    }
 }
 
 @Composable
-private fun DeviceBadge(icon: Painter, highlighted: Boolean) {
+private fun DeviceBadge(highlighted: Boolean, icon: @Composable (tint: Color) -> Unit) {
     Box(
         Modifier
             .size(96.dp)
             .glass(CircleShape, fill = 0.08f, edge = if (highlighted) 0.35f else 0.08f),
         contentAlignment = Alignment.Center
     ) {
-        Icon(icon, null, tint = if (highlighted) Color.White else DeckColors.Secondary, modifier = Modifier.size(44.dp))
+        icon(if (highlighted) Color.White else DeckColors.Secondary)
     }
 }
 
@@ -274,14 +300,6 @@ fun ToggleRow(title: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     }
 }
 
-@Composable
-fun CheckRow(title: String, checked: Boolean, onClick: () -> Unit) {
-    SettingsRow(onClick = onClick) {
-        Text(title, color = Color.White, fontSize = 17.sp, modifier = Modifier.weight(1f))
-        if (checked) Text("✓", color = DeckColors.Blue, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-    }
-}
-
 /** An iOS-style segmented control. */
 @Composable
 fun <T> SegmentedControl(options: List<T>, selected: T, label: @Composable (T) -> String, onSelect: (T) -> Unit, modifier: Modifier = Modifier) {
@@ -313,6 +331,25 @@ fun SliderRow(value: Float, range: ClosedFloatingPointRange<Float>, minLabel: St
         Text(minLabel, color = DeckColors.Secondary, fontSize = 13.sp)
         Slider(value = value, onValueChange = onChange, valueRange = range, modifier = Modifier.weight(1f).padding(horizontal = 10.dp))
         Text(maxLabel, color = DeckColors.Secondary, fontSize = 13.sp)
+    }
+}
+
+/** A titled slider over whole stops from 0 to `last`, with its current value on the right. */
+@Composable
+fun TimerSliderRow(title: String, label: String, stop: Int, last: Int, onChange: (Int) -> Unit) {
+    Column(Modifier.padding(horizontal = 16.dp).padding(top = 12.dp)) {
+        Row {
+            Text(title, color = Color.White, fontSize = 17.sp, modifier = Modifier.weight(1f))
+            Text(label, color = DeckColors.Secondary, fontSize = 17.sp)
+        }
+        Slider(
+            value = stop.toFloat(), valueRange = 0f..last.toFloat(), steps = last - 1,
+            onValueChange = { if (it.roundToInt() != stop) onChange(it.roundToInt()) },
+            modifier = Modifier.semantics {
+                contentDescription = title
+                stateDescription = label
+            }
+        )
     }
 }
 

@@ -46,9 +46,10 @@ APPLE WATCH
 - Faça o toque duplo com os dedos no Apple Watch Series 9 ou posterior, ou Ultra 2 ou posterior.
 - Gire o pulso, com a opção “Só Avançar” para ignorar giros para trás.
 - Gire a Digital Crown para percorrer os slides.
+- Um só timer no iPhone e no relógio, com toques no pulso na metade e no fim do tempo.
 
 DO SEU JEITO
-Escolha o botão principal sob o polegar. Redimensione, mova ou oculte os outros. O Deck está disponível em oito idiomas.
+Escolha o botão principal sob o polegar. Redimensione, mova ou oculte os outros. Adicione botões de clique direito, tela preta e de iniciar e encerrar apresentação. O Deck está disponível em oito idiomas.
 
 MONTE SEU RECEPTOR USB
 Não pode instalar nada no computador? Monte o Deck USB com uma pequena placa Bluetooth. Ele é reconhecido como teclado e mouse, e o firmware e a caixa para impressão 3D são de código aberto. Holofote e Encaixar nos Botões precisam do app para Mac ou Windows.
@@ -101,7 +102,7 @@ CONTROLE O TEMPO
 Ajuste o timer para até 90 minutos. Vibrações leves mostram quanto tempo passou sem você olhar o relógio.
 
 DO SEU JEITO
-Escolha o botão principal sob o polegar. Redimensione, mova ou oculte os outros. O Deck está disponível em oito idiomas.
+Escolha o botão principal sob o polegar. Redimensione, mova ou oculte os outros. Adicione botões de clique direito, tela preta e de iniciar e encerrar apresentação. O Deck está disponível em oito idiomas.
 
 MONTE SEU RECEPTOR USB
 Não pode instalar nada no computador? Monte o Deck USB com uma pequena placa Bluetooth. Ele é reconhecido como teclado e mouse, e o firmware e a caixa para impressão 3D são de código aberto. Holofote e Encaixar nos Botões precisam do app para Mac ou Windows.

@@ -5,13 +5,8 @@ struct PresentationAttributes: ActivityAttributes {
     var macName: String
 
     struct ContentState: Codable, Hashable {
-        /// When the current timer run started (nil if paused/stopped)
-        var timerStartDate: Date?
-        /// Seconds accumulated from previous runs before the current one
-        var accumulatedSeconds: Int
-        /// Whether the timer is currently running
-        var isTimerRunning: Bool
-        /// Total presentation duration in seconds (nil = no limit)
-        var totalDuration: Int?
+        var timer: TimerState
+        /// False while the link to the computer is down
+        var isConnected: Bool
     }
 }

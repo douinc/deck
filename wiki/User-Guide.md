@@ -43,9 +43,9 @@ The first time you connect, a tips card explains these controls.
 
 ### Timer
 
-- **Set a limit:** with the timer stopped, slide your thumb along the timer arc. It moves in 1-minute steps up to 90 minutes and catches lightly on every fifth one. Slide to zero for no limit. Presets from 5 to 90 minutes are also in Settings.
+- **Set a limit:** with the timer stopped, slide your thumb along the timer arc. It moves in 1-minute steps up to 90 minutes and catches lightly on every fifth one. Slide to zero for no limit. Settings has a slider for it too.
 - **With a limit** the readout counts down, then counts up the overrun with a `+`.
-- **With no limit** the readout shows elapsed time and the arc sweeps once a minute.
+- **With no limit** the readout shows the time of day until you start, then elapsed time, and the arc sweeps once a minute.
 - The arc cannot be changed while the timer is running, so a stray thumb can't alter it mid-talk.
 - **Keep the screen on:** the sun button on the outer arc keeps the phone from locking for as long as the remote is open. It is on by default. If you turn it off and the phone locks, buzzes may come late and the computer may disconnect.
 
@@ -67,7 +67,7 @@ Haptic alerts, when **Haptic Alerts** is on in Settings:
 | Time's up | One long buzz |
 | Every 30 seconds over time | Two sharp pulses |
 
-On iPhone the timer appears as a Live Activity on the Lock Screen and on supported devices in the Dynamic Island. On Android, allow notifications to see the timer in the background.
+On iPhone the timer appears as a Live Activity on the Lock Screen and on supported devices in the Dynamic Island. It shows the time left, when you will finish and a progress bar. Its buttons change slides and start or pause the timer. If iOS asks, unlock the phone first. Before you start the timer, it shows the connected computer and a **Start timer** button. On an always-on display, iOS hides the seconds; the end time stays. The buttons fade there: tap once to wake the screen, then use them. On Android, allow notifications to see the timer in the background.
 
 ### Pointer
 
@@ -76,6 +76,7 @@ The pointer has two modes, chosen under Settings → Pointer.
 - **Aim** (the default): **hold** the pointer button and aim the phone like a laser pointer. Turning right moves the cursor right; tilting up moves it up.
 - **Trackpad**: **hold** the pointer button and slide your thumb across the screen. The cursor follows your thumb; a quick swipe carries it further than a slow one. The phone can stay still, which suits a lectern or a table.
 - **Tap** the pointer button to left-click where the cursor is.
+- **Right click**: add the right-click button in [Arrange Buttons](#arranging-buttons), then tap it to right-click where the cursor is. The computer or USB receiver needs Deck 2.4.2 or later; an older one ignores it.
 - **Spotlight** (Settings → Pointer) dims the screen around the cursor while you hold the button. It covers every display and lifts when you let go.
 - **Snap to Buttons** (Settings → Pointer) gently pulls the cursor toward nearby buttons and links in the active window. Keep moving to pull away. Snapping is on by default and requires Deck 2.3 or later on Mac or 2.3.2 or later on Windows. With Mac 2.3.1 or Windows 2.3.2 and later, a ring tightens around the cursor as it approaches a control. iPhone and Android remotes running 2.3.1 or later give a light tap when the cursor snaps into place. With phone app version 2.3.2 or later, adjust that tap or turn it off under Settings → Haptics. If the tap is hard to feel, choose Strong. Choose **Snap Strength** (Light, Medium or Strong) under Snap to Buttons: a stronger snap reaches buttons from farther away and holds the cursor longer. Receivers older than the setting always use Medium.
 - **Pointer Speed** (Settings → Pointer) makes the cursor travel less or more for the same movement.
@@ -111,10 +112,21 @@ The keyboard needs Deck 2.2 or later on the Mac. ⌃, ⌥, ⇧, forward delete, 
 
 1. With the timer stopped, touch and hold any button except Next, Previous, the pointer and scroll for about a second. The buttons start to wobble.
 2. Drag each button to where your thumb wants it. Tap one to select it, then use the slider at the top to resize it, or **Make Main** to make it the large button.
-3. Tap the **−** on a button you don't use to hide it. Hidden buttons wait in the **Hidden** row at the top; tap one to bring it back. Settings can't be hidden.
-4. Tap **Done** or any empty space. **Reset** restores the default arcs, sizes and main button, and shows every button again.
+3. Tap the **−** on a button you don't use to hide it. Hidden buttons wait in the **Hidden** row at the top; tap one to bring it back. Settings can't be hidden. **Right click**, **Black screen**, **Start slideshow** and **End slideshow** start out there: tap one to add it to the remote.
+4. Tap **Done** or any empty space. **Reset** restores the default arcs, sizes and main button, and shows the standard buttons again.
 
 Your layout is saved and mirrors itself when you switch holding hand. Arranging is locked while the timer runs.
+
+### USB receivers
+
+With more than one [[USB-Receiver]], give each a name and an icon. Open **USB Receivers** in Settings, or on the connection screen once you have connected to a receiver or one is in range. Receivers you have used stay in the list while they are unplugged.
+
+- Tap a receiver to change its name. Clear the name to go back to `Deck USB XXXX`.
+- Under **Icon**, pick an emoji, tap **+** for any other, or choose a photo. The Deck logo brings the usual icon back.
+- To find out which one is which, connect to it: its light turns green.
+- To remove one, tap it and choose **Forget**. On iPhone you can also swipe left. It comes back when you connect to it again.
+
+Names and icons are saved on this phone only. Other phones show the receiver's own name and the Deck logo.
 
 ### Settings
 
@@ -133,8 +145,8 @@ Your layout is saved and mirrors itself when you switch holding hand. Arranging 
 | **Haptics → Snap to Buttons** | Off, Light, Medium or Strong: the tap when the cursor snaps onto a button. On Android, how different the levels feel depends on the phone. |
 | **Keep Screen On** | Stops the phone from locking while the remote is open. Same as the sun button. |
 | **Haptic Alerts** | Turn timer buzzes on or off |
-| **Interval** | How often the regular pulse fires |
-| **Duration** | Time limit presets |
+| **Interval** | Slider: how often the regular pulse fires |
+| **Duration** | Slider: time limit in five-minute steps, or no limit at the far left. Drag the timer arc to pick any minute. |
 | **Test Haptic** | Plays the interval pulse |
 
 ### Connecting and help
@@ -158,7 +170,7 @@ The watch sends commands through your iPhone, so the iPhone must be connected to
 | **Wrist flick** | Flick forward for Next, backward for Previous. Turn on in Settings → Gesture Mode. |
 | **Digital Crown** | Turn the Crown one notch to move one slide |
 
-**Timer:** tap the time to start or pause, press and hold to reset. The watch timer counts up and is separate from the iPhone's timer.
+**Timer:** tap the time to start or pause, press and hold to reset. It is the same timer as on the iPhone, with the same limit: a ring around Next shows the time used. With your wrist down, the watch shows the time in large digits and when you will finish. It taps your wrist at halfway, when time is up and every 30 seconds after that, if **Haptic Alerts** is on in the iPhone app.
 
 ### Wrist Flick mode
 
@@ -171,7 +183,7 @@ The layout changes to Previous on top, Next at the bottom, and a hand icon in be
 | **Invert Gestures** | Swap which direction is Next |
 | **Auto-toggle with Wrist** | Flicks turn on when you raise your wrist and off when you lower it |
 
-Other watch settings: **Invert Crown** swaps the Crown direction, and **Show Tips** replays the first-run cards.
+Other watch settings: **Button Color** sets the color of the Next button, **Invert Crown** swaps the Crown direction, and **Show Tips** replays the first-run cards.
 
 ## Mac app
 

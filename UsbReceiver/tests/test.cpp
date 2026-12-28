@@ -57,6 +57,7 @@ int main() {
   CHECK(m.kind == Kind::Scroll && near(m.dx, -12) && near(m.dy, 0.25f));
   CHECK(near(p("ptr:m:99999999999999999999999999999999999999999999,0").dx, 30000));
   CHECK(p("ptr:click").kind == Kind::Click);
+  CHECK(p("ptr:rclick").kind == Kind::RightClick);
   for (const char *s : {"ptr:spot:1", "ptr:snap:1", "ptr:pull:strong", "kbd:s:1", "kbd:s:0"})
     CHECK(p(s).kind == Kind::Unsupported);
 

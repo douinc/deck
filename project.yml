@@ -31,7 +31,7 @@ targets:
       path: MacApp/Info.plist
       properties:
         CFBundleName: Deck
-        CFBundleShortVersionString: "2.4.0"
+        CFBundleShortVersionString: "2.4.2"
         LSUIElement: true
         NSBonjourServices:
           - _clickerremote._tcp
@@ -49,7 +49,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.dou.clicker-mac
         PRODUCT_NAME: Deck
         MACOSX_DEPLOYMENT_TARGET: "14.0"
-        MARKETING_VERSION: "2.4.0"
+        MARKETING_VERSION: "2.4.2"
         CURRENT_PROJECT_VERSION: "1"
         CODE_SIGN_STYLE: Automatic
         CODE_SIGN_ENTITLEMENTS: MacApp/DeckMac.entitlements
@@ -86,7 +86,7 @@ targets:
         CADisableMinimumFrameDurationOnPhone: true  # Allows 120 Hz, for fresher thumb positions
         ITSAppUsesNonExemptEncryption: false  # Only iOS's own encryption; revisit if Deck adds its own
         CFBundleName: Deck
-        CFBundleShortVersionString: "2.4.0"
+        CFBundleShortVersionString: "2.4.2"
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
@@ -101,7 +101,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.dou.clicker-ios
         PRODUCT_NAME: Deck
         IPHONEOS_DEPLOYMENT_TARGET: "18.0"
-        MARKETING_VERSION: "2.4.0"
+        MARKETING_VERSION: "2.4.2"
         CURRENT_PROJECT_VERSION: "1"
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: HD35YQ72U4
@@ -123,12 +123,15 @@ targets:
     sources:
       - path: LiveActivityWidget
       - path: iPhoneApp/PresentationAttributes.swift
+      - path: iPhoneApp/LiveActivityIntents.swift
+      - path: Shared/TimerState.swift
+      - path: Shared/TimerTint.swift
       - path: Shared/Localization
     info:
       path: LiveActivityWidget/Info.plist
       properties:
         CFBundleDisplayName: Deck
-        CFBundleShortVersionString: "2.4.0"
+        CFBundleShortVersionString: "2.4.2"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
@@ -136,7 +139,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.dou.clicker-ios.LiveActivity
         PRODUCT_NAME: DeckLiveActivity
         IPHONEOS_DEPLOYMENT_TARGET: "18.0"
-        MARKETING_VERSION: "2.4.0"
+        MARKETING_VERSION: "2.4.2"
         CURRENT_PROJECT_VERSION: "1"
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: HD35YQ72U4
@@ -158,9 +161,10 @@ targets:
       path: WatchApp/Info.plist
       properties:
         CFBundleName: Deck
-        CFBundleShortVersionString: "2.4.0"
+        CFBundleShortVersionString: "2.4.2"
         WKApplication: true
         WKCompanionAppBundleIdentifier: com.dou.clicker-ios
+        WKSupportsLiveActivityLaunchAttributeTypes: []  # Tapping the iPhone's Live Activity opens the watch app
         WKBackgroundModes:
           - self-care
         NSMotionUsageDescription: "Deck uses motion sensors to detect wrist gestures for hands-free slide control during presentations."
@@ -174,7 +178,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.dou.clicker-ios.watchkitapp
         PRODUCT_NAME: DeckWatch
         WATCHOS_DEPLOYMENT_TARGET: "10.0"
-        MARKETING_VERSION: "2.4.0"
+        MARKETING_VERSION: "2.4.2"
         CURRENT_PROJECT_VERSION: "1"
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: HD35YQ72U4

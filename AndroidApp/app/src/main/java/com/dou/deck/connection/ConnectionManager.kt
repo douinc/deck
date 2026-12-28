@@ -376,6 +376,11 @@ class ConnectionManager(context: Context, private val haptics: Haptics) {
         if (bluetooth.send(PointerMessage.Click.wireString)) haptics.impact()
     }
 
+    /** Right click at the receiver's cursor. */
+    fun rightClick() {
+        if (bluetooth.send(PointerMessage.RightClick.wireString)) haptics.impact()
+    }
+
     fun nextSlide() = sendCommand(RemoteCommand.NEXT_SLIDE)
     fun previousSlide() = sendCommand(RemoteCommand.PREVIOUS_SLIDE)
 

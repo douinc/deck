@@ -179,6 +179,7 @@ The current remote only sends `next`, `previous` and `keepalive`. `start`, `end`
 |--------|---------|----------|
 | `ptr:m:<dx>,<dy>` | Relative cursor motion in points, y growing downward | `.reliable`. With `.unreliable` the cursor froze on Personal Hotspot and client-isolated networks |
 | `ptr:click` | Left click at the cursor | `.reliable` |
+| `ptr:rclick` | Right click at the cursor | `.reliable` |
 | `ptr:sc:<dx>,<dy>` | Scroll so the content under the cursor moves by this many points, y growing downward | `.reliable` |
 | `ptr:spot:1` / `ptr:spot:0` | Spotlight on / off | `.reliable` |
 | `ptr:snap:1` / `ptr:snap:0` | Snap to Buttons on / off, sent as each hold begins | `.reliable` |
@@ -235,20 +236,22 @@ graph TD
 
 | Ring | Radius (× unit) | Holds |
 |------|-----------------|-------|
-| Pocket | inner / φ ≈ 0.43 | Scroll (36°), in the notch under the main button |
+| Pocket | inner / φ ≈ 0.43 | Scroll (36°), in the notch under the main button; the optional Right click (66°) |
+| Base | pocket / φ ≈ 0.27 | The optional Black screen (20°) |
 | Inner | 0.70 | Previous (23°), the main button (49°), and Next or Pointer (75°) |
-| Outer | 1.08 | Reset timer (29°), Start/Pause (41°), Keep screen on (53°), Settings (65°), Keyboard (77°) |
+| Outer | 1.08 | Reset timer (29°), Start/Pause (41°), Keep screen on (53°), Settings (65°), Keyboard (77°); the optional Start slideshow (17°) and End slideshow (6°) |
 | Timer | outer + (outer − inner) / φ ≈ 1.315 | Timer arc with one tick per 3 minutes, longer every 15 |
 | Readout | one more golden step out | Time and caption |
 
 `unit` is the screen width, capped at 55% of the height so the arcs fit short screens. Angles are measured at the pivot from the bottom edge. Switching `Handedness` mirrors the pivot to the other corner.
 
-`ArcArrangement` holds what the user can change: the main button (`arcMainButton`), sizes (`arcButtonSizes`, 0.7 to 1.6 times the default), positions (`arcButtonPositions`) and hidden buttons (`arcHiddenButtons`). Android stores the same four under the same names.
+`ArcArrangement` holds what the user can change: the main button (`arcMainButton`), sizes (`arcButtonSizes`, 0.7 to 1.6 times the default), positions (`arcButtonPositions`) hidden buttons (`arcHiddenButtons`) and added optional buttons (`arcAddedButtons`). Android stores the same five under the same names.
 
 - The main button is Pointer unless the user picks another. It takes Next's slot in the middle of the inner row, and Next takes the slot the main button left empty. In a layout with moved buttons, only the two that trade places move.
 - A layout saved before there was a main button (positions but no `arcMainButton`) keeps Next as the main button and starts with the keep-screen-on button hidden, so nothing lands on a button the user placed.
 - Next and Previous act on touch-down (`actsOnPress`), which saves the length of the tap. Like the held buttons, they can't start arrange mode.
-- In arrange mode a tap selects a button to resize or make main. Any button except Settings can be hidden (the minus badge) and put back from the Hidden row. Reset clears all four.
+- In arrange mode a tap selects a button to resize or make main. Any button except Settings can be hidden (the minus badge) and put back from the Hidden row. Reset clears all of it.
+- Buttons in `ArcControl.optional` (Right click, Black screen, Start slideshow, End slideshow) start hidden, in new and saved layouts alike, until the user adds them from the Hidden row.
 
 Custom button positions are stored normalized (distance from the pivot in units, x across and y up), so a saved layout mirrors with the holding hand and scales to other screen sizes.
 
@@ -262,7 +265,11 @@ The landing page (`index.html`) and App Store panels (`marketing/appstore/rings.
 
 Elapsed time is measured from dates, not counted ticks, so it stays right after the phone sleeps. Alerts look for marks passed since the last tick for the same reason. While `keepScreenOn` is set and the remote is showing, the app disables the idle timer (`FLAG_KEEP_SCREEN_ON` on Android).
 
-Every state change is pushed to `LiveActivityManager`, which updates the `DeckLiveActivity` widget extension on the Lock Screen and Dynamic Island. The Live Activity starts when a Mac connects and ends on disconnect.
+Every state change is pushed to `LiveActivityManager`, which updates the `DeckLiveActivity` widget extension on the Lock Screen, in the Dynamic Island and in the watch's Smart Stack. The Live Activity starts when a receiver connects. Until the timer starts it shows the computer's name and a Start button instead of 00:00. In Always On (`isLuminanceReduced`) the buttons keep their place but lose their background, because the first tap only wakes the screen. If the link drops while time is on the clock it stays and says "Disconnected".
+
+The system draws the clock and the bar from dates, so they move while the app sleeps. The activity's `staleDate` is the end of the limit, which makes the system redraw it for overtime.
+
+Its buttons are `LiveActivityIntent`s (`LiveActivityIntents.swift`), which the system performs in the app's process. A slide button first checks the link, reconnects for up to 6 s if the phone has slept, and otherwise drops the command.
 
 ### Pointer
 
@@ -390,14 +397,16 @@ The watch has no direct path to the Mac, and Local Network privacy does not appl
 
 | Method | Implementation |
 |--------|----------------|
-| Buttons | Plain SwiftUI buttons |
+| Buttons | SwiftUI buttons in `WatchGlassButtonStyle`: Liquid Glass on watchOS 26, a drawn lookalike on earlier versions |
 | Double tap | `.handGestureShortcut(.primaryAction)` on the Next button (watchOS 11+). In Wrist Flick mode the shortcut moves to the flick on/off toggle. |
 | Wrist flick | `GestureManager` reads `rotationRate.x` at 50 Hz. Above 3.0 rad/s triggers, with a 0.8 s cooldown or a 3 s lock. |
 | Digital Crown | `.digitalCrownRotation`; each whole detent sends one command |
 
 `ExtendedSessionManager` holds a `WKExtendedRuntimeSession` (`self-care` background mode) so the app stays in front during a talk, and starts a new session when one expires.
 
-The watch timer is local to the watch and independent of the iPhone's timer.
+iPhone and watch share one timer. Each sends its whole `TimerState` (`Shared/TimerState.swift`) under the key `timer` when something changes, by `sendMessage` if the other is reachable and by `updateApplicationContext` otherwise. The state with the latest `changedAt` wins. Both count from its dates, so no ticks are sent. `WatchTimer` plays the wrist alerts at halfway, at the limit and every 30 seconds over, if Haptic Alerts is on on the iPhone.
+
+In Always On, `WatchGlanceView` replaces the buttons with the time, the progress bar and the end time.
 
 ## Apple app threading
 

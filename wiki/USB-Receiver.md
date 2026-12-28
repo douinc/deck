@@ -1,6 +1,6 @@
 # USB Receiver
 
-`UsbReceiver/` is firmware that turns a Seeed XIAO nRF52840 (or Sense) into a Deck receiver. The board plugs into a computer as a standard USB keyboard and mouse, so nothing is installed there and no Accessibility permission is needed. The phone connects to it over Bluetooth LE like any other receiver ([[Protocol]]) and lists it as `Deck USB XXXX`.
+`UsbReceiver/` is firmware that turns a Seeed XIAO nRF52840 (or Sense) into a Deck receiver. The board plugs into a computer as a standard USB keyboard and mouse, so nothing is installed there and no Accessibility permission is needed. The phone connects to it over Bluetooth LE like any other receiver ([[Protocol]]) and lists it as `Deck USB XXXX`. The last four characters come from the chip, so they never change; the phone apps can show a [name of your own](User-Guide#usb-receivers) instead.
 
 The firmware and the [case](#case) are open source under the repository's [MIT license](https://github.com/douinc/deck/blob/main/LICENSE).
 

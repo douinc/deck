@@ -46,9 +46,10 @@ APPLE WATCH
 - Tippe auf der Apple Watch Series 9 oder neuer bzw. Ultra 2 oder neuer doppelt mit den Fingern.
 - Drehe das Handgelenk. Mit „Nur vorwärts“ werden Bewegungen nach hinten ignoriert.
 - Drehe die Digital Crown, um durch die Folien zu gehen.
+- Ein gemeinsamer Timer auf iPhone und Uhr, der dich zur Halbzeit und am Ende am Handgelenk antippt.
 
 GANZ NACH DEINER HAND
-Wähle die Haupttaste unter deinem Daumen. Ändere die Größe der anderen Tasten, verschiebe sie oder blende sie aus. Deck gibt es in acht Sprachen.
+Wähle die Haupttaste unter deinem Daumen. Ändere die Größe der anderen Tasten, verschiebe sie oder blende sie aus. Füge Tasten für Rechtsklick, schwarzen Bildschirm sowie Präsentation starten und beenden hinzu. Deck gibt es in acht Sprachen.
 
 USB-EMPFÄNGER SELBST BAUEN
 Auf dem Computer darf nichts installiert werden? Baue Deck USB aus einer kleinen Bluetooth-Platine. Der Computer erkennt es als Tastatur und Maus; Firmware und 3D-druckbares Gehäuse sind Open Source. Spotlight und An Buttons einrasten benötigen die App für Mac oder Windows.
@@ -101,7 +102,7 @@ ZEIT IM GRIFF
 Stelle den Timer auf bis zu 90 Minuten. Sanfte Vibrationen zeigen dir, wie viel Zeit vergangen ist, ohne dass du auf die Uhr schaust.
 
 GANZ NACH DEINER HAND
-Wähle die Haupttaste unter deinem Daumen. Ändere die Größe der anderen Tasten, verschiebe sie oder blende sie aus. Deck gibt es in acht Sprachen.
+Wähle die Haupttaste unter deinem Daumen. Ändere die Größe der anderen Tasten, verschiebe sie oder blende sie aus. Füge Tasten für Rechtsklick, schwarzen Bildschirm sowie Präsentation starten und beenden hinzu. Deck gibt es in acht Sprachen.
 
 USB-EMPFÄNGER SELBST BAUEN
 Auf dem Computer darf nichts installiert werden? Baue Deck USB aus einer kleinen Bluetooth-Platine. Der Computer erkennt es als Tastatur und Maus; Firmware und 3D-druckbares Gehäuse sind Open Source. Spotlight und An Buttons einrasten benötigen die App für Mac oder Windows.

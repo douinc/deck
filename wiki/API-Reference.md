@@ -43,6 +43,7 @@ enum RemoteCommand: String, Codable {
 enum PointerMessage: Equatable {
     case move(dx: Double, dy: Double)   // Points; y grows downward
     case click                          // Left click at the cursor
+    case rightClick                     // Right click at the cursor
     case scroll(dx: Double, dy: Double) // Move the content under the cursor; y grows downward
     case spotlight(Bool)                // Dim the Mac's screen around the cursor
     case snap(Bool)                     // Pull the cursor toward nearby clickable elements
@@ -141,6 +142,7 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
     func nextSlide()
     func previousSlide()
     func click()
+    func rightClick()
 }
 ```
 
@@ -312,18 +314,43 @@ final class TrialTracker {
 struct PresentationAttributes: ActivityAttributes {
     var macName: String
     struct ContentState: Codable, Hashable {
-        var timerStartDate: Date?
-        var accumulatedSeconds: Int
-        var isTimerRunning: Bool
-        var totalDuration: Int?
+        var timer: TimerState
+        var isConnected: Bool
     }
 }
 
 class LiveActivityManager {
     static let shared: LiveActivityManager
-    func startActivity(macName: String)
-    func endActivity()
-    func updateTimerState(startDate: Date?, accumulatedSeconds: Int, isRunning: Bool, totalDuration: Int?)
+    func connected(to macName: String)
+    func connectionLost()          // Stays and says "Disconnected"
+    func endIfIdle()
+    func end()
+    func update(_ timer: TimerState)
+}
+
+// Buttons, performed in the app's process
+struct NextSlideIntent: LiveActivityIntent
+struct PreviousSlideIntent: LiveActivityIntent
+struct ToggleTimerIntent: LiveActivityIntent
+```
+
+### TimerState (`Shared/`)
+
+The timer, shared by the iPhone, its Live Activity and the watch.
+
+```swift
+struct TimerState: Codable, Hashable {
+    var startDate: Date?           // nil while paused
+    var accumulated: TimeInterval  // Time before startDate
+    var limit: TimeInterval?
+    var alerts: Bool
+    var changedAt: Date            // The latest one wins between devices
+
+    var isRunning: Bool
+    var isIdle: Bool               // Not started
+    var endDate: Date?
+    func progress(at date: Date) -> Double?
+    func text(at date: Date) -> String
 }
 ```
 
@@ -467,8 +494,10 @@ final class PreferencesManager: ObservableObject {
 class WatchConnectionManager: NSObject, ObservableObject {
     @Published var isReachable: Bool
     @Published var isConnectedToMac: Bool
+    @Published var macName: String?
 
     func sendCommand(_ command: String)
+    func sendTimer(_ timer: TimerState)
     func nextSlide()
     func previousSlide()
 }
@@ -519,9 +548,11 @@ class ExtendedSessionManager: NSObject, ObservableObject, WKExtendedRuntimeSessi
 | View | Role |
 |------|------|
 | `ContentView` | Double Tap layout or Wrist Flick layout, timer, Crown handling |
-| `SettingsView` | Gesture mode, flick options, Invert Crown, Show Tips |
+| `SettingsView` | Gesture mode, button color, flick options, Invert Crown, Show Tips |
+| `WatchGlanceView` | Time, progress and end time while the display is dimmed |
 | `WatchTipsView` | First-run cards |
 | `WatchConnectGuideView` | Shown until the iPhone is connected to a computer |
+| `WatchGlassButtonStyle` | Glass look of the buttons, with a drawn version before watchOS 26 |
 
 ---
 
@@ -544,6 +575,9 @@ class ExtendedSessionManager: NSObject, ObservableObject, WKExtendedRuntimeSessi
 | `pointerSnapHapticStrength` | String | Snap haptic, same values. Each level is one step firmer than the control haptic's (Light is a selection tick) |
 | `pointerMode` | String | `aim` (default) or `trackpad` |
 | `arcHiddenButtons` | [String] | Buttons hidden in Arrange mode |
+| `savedUSBReceivers` | Dictionary | Known USB receivers: nickname (may be empty) by receiver name. Android: a string set |
+| `savedUSBReceiverIcons` | Dictionary | Icons picked for USB receivers, by receiver name: an emoji, or the JPEG data of a small photo. Android: a string set |
+| `arcAddedButtons` | [String] | Optional buttons (`rightClick`, `blackScreen`, `startSlideshow`, `endSlideshow`) added in Arrange mode |
 | `DeckCachedPeerIDData`, `DeckCachedPeerIDName` | Data, String | Persistent `MCPeerID` |
 
 Keychain: `com.dou.clicker-ios.trialStartDate` holds the trial start date.
@@ -567,6 +601,7 @@ Keychain: `com.dou.clicker-ios.trialStartDate` holds the trial start date.
 | `gestureInverted` | Bool | Swap flick directions |
 | `gestureAutoToggle` | Bool | Flicks follow wrist raise |
 | `invertCrown` | Bool | Swap Crown direction |
+| `nextButtonColor` | String | `blue` (default), `green`, `orange`, `pink`, `purple` or `white` |
 | `hasSeenWatchTips` | Bool | First-run tips dismissed |
 
 ---

@@ -83,6 +83,7 @@ An unknown string is ignored. That is how old receivers stay compatible with new
 |---|---|
 | `ptr:m:<dx>,<dy>` | Move the cursor by (dx, dy) points, y down. One decimal place, e.g. `ptr:m:3.5,-1.0`. If one decimal doesn't fit the packet, send whole numbers. |
 | `ptr:click` | Left click at the cursor |
+| `ptr:rclick` | Right (secondary) click at the cursor. Receivers up to 2.4.0 ignore it. |
 | `ptr:sc:<dx>,<dy>` | Scroll so the content under the cursor moves by (dx, dy) points, y down (natural scrolling: positive dy moves content down) |
 | `ptr:spot:1` / `ptr:spot:0` | Spotlight on/off (Mac and Windows): dim every display except a circle around the cursor. While held the remote re-sends `ptr:spot:1` every 0.5 s; the receiver lifts the spotlight on its own after 2 s without any pointer traffic. |
 | `ptr:snap:1` / `ptr:snap:0` | Snap to buttons (Mac and Windows). Windows support starts in 2.3.2. Sent as each hold begins. Receivers that can't find clickable elements ignore it. |
