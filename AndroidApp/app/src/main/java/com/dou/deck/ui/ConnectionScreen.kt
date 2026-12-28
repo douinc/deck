@@ -135,19 +135,21 @@ fun ConnectionScreen(connection: ConnectionManager, onHelp: () -> Unit, onReceiv
             verticalArrangement = Arrangement.spacedBy(28.dp)
         ) {
             Spacer(Modifier.size(4.dp))
+            // The receiver in question, or a laptop while there is none or a choice
+            val shownReceiver = when (phase) {
+                is Phase.Connecting -> phase.name
+                is Phase.Failed -> phase.name
+                Phase.Found -> connection.availableReceivers.singleOrNull()
+                else -> null
+            }
             DevicePairIllustration(
                 when (phase) {
                     is Phase.Blocked, is Phase.Failed -> LinkState.FAILED
                     Phase.Searching, Phase.Found -> LinkState.SEARCHING
                     is Phase.Connecting -> LinkState.CONNECTING
                 },
-                // The receiver in question, or a laptop while there is none or a choice
-                receiver = when (phase) {
-                    is Phase.Connecting -> phase.name
-                    is Phase.Failed -> phase.name
-                    Phase.Found -> connection.availableReceivers.singleOrNull()
-                    else -> null
-                }?.let { connection.receiverKinds[it] } ?: ReceiverKind.MAC
+                receiver = shownReceiver?.let { connection.receiverKinds[it] } ?: ReceiverKind.MAC,
+                receiverName = shownReceiver
             )
 
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -174,12 +176,6 @@ fun ConnectionScreen(connection: ConnectionManager, onHelp: () -> Unit, onReceiv
                     connection.availableReceivers.forEachIndexed { index, name ->
                         ReceiverRow(saved.title(name), name, connection.receiverKinds[name] ?: ReceiverKind.MAC, isSuggested = index == 0) { connection.connectTo(name) }
                     }
-                    if (connection.availableReceivers.any { connection.receiverKinds[it] == ReceiverKind.USB }) {
-                        Text(
-                            stringResource(R.string.usb_receivers), color = DeckColors.Blue, fontSize = 15.sp, fontWeight = FontWeight.Medium,
-                            modifier = Modifier.align(Alignment.CenterHorizontally).pressable(onReceivers).padding(8.dp)
-                        )
-                    }
                 }
                 is Phase.Connecting -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(28.dp))
@@ -193,6 +189,15 @@ fun ConnectionScreen(connection: ConnectionManager, onHelp: () -> Unit, onReceiv
                     ChecklistCard(connectingChecklist())
                     PrimaryButton(stringResource(R.string.try_again), icon = Icons.Filled.Refresh) { connection.retryFailedConnection() }
                 }
+            }
+
+            // Receivers used before can be changed while they're out of range too
+            val usbInRange = connection.availableReceivers.any { connection.receiverKinds[it] == ReceiverKind.USB }
+            if (phase !is Phase.Connecting && (saved.nicknames.isNotEmpty() || usbInRange)) {
+                Text(
+                    stringResource(R.string.usb_receivers), color = DeckColors.Blue, fontSize = 15.sp, fontWeight = FontWeight.Medium,
+                    modifier = Modifier.pressable(onReceivers).padding(8.dp)
+                )
             }
         }
     }
@@ -263,7 +268,7 @@ private fun ReceiverRow(title: String, name: String, kind: ReceiverKind, isSugge
             .padding(horizontal = 20.dp, vertical = 18.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(receiverIcon(kind), null, tint = Color.White, modifier = Modifier.size(28.dp))
+        ReceiverIcon(kind, 32.dp, name)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(title, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)

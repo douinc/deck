@@ -178,6 +178,7 @@ struct DevicePairIllustration: View {
     enum LinkState { case idle, searching, connecting, connected, failed }
     let state: LinkState
     var receiver: ReceiverKind = .mac
+    var receiverName: String?
 
     var body: some View {
         HStack(spacing: 18) {
@@ -187,7 +188,7 @@ struct DevicePairIllustration: View {
             link
                 .frame(width: 56)
             deviceBadge(highlighted: state == .connected || state == .connecting) {
-                ReceiverIcon(kind: receiver, size: 54)
+                ReceiverIcon(kind: receiver, size: 54, name: receiverName)
             }
         }
         .padding(.vertical, 8)

@@ -547,6 +547,7 @@ class ExtendedSessionManager: NSObject, ObservableObject, WKExtendedRuntimeSessi
 | `pointerMode` | String | `aim` (default) or `trackpad` |
 | `arcHiddenButtons` | [String] | Buttons hidden in Arrange mode |
 | `savedUSBReceivers` | Dictionary | Known USB receivers: nickname (may be empty) by receiver name. Android: a string set |
+| `savedUSBReceiverIcons` | Dictionary | Icons picked for USB receivers, by receiver name: an emoji, or the JPEG data of a small photo. Android: a string set |
 | `arcAddedButtons` | [String] | Optional buttons (`rightClick`, `blackScreen`, `startSlideshow`, `endSlideshow`) added in Arrange mode |
 | `DeckCachedPeerIDData`, `DeckCachedPeerIDName` | Data, String | Persistent `MCPeerID` |
 

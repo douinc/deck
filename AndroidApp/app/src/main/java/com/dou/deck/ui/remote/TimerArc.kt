@@ -1,5 +1,6 @@
 package com.dou.deck.ui.remote
 
+import android.text.format.DateFormat
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -22,6 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -34,7 +37,10 @@ import androidx.compose.ui.unit.sp
 import com.dou.deck.R
 import com.dou.deck.timer.PresentationTimer
 import com.dou.deck.ui.theme.DeckColors
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlinx.coroutines.delay
 import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.math.roundToInt
@@ -202,6 +208,20 @@ internal fun snapMinutes(minutes: Double): Int {
     return if (abs(minutes - five) < 0.8) five else minutes.roundToInt()
 }
 
+/** The time in the phone's 12- or 24-hour format, without AM or PM to fit the timer's space. */
+@Composable
+private fun clockText(): String {
+    val context = LocalContext.current
+    val now by produceState(LocalTime.now()) {
+        while (true) {
+            delay(60_000 - System.currentTimeMillis() % 60_000)
+            value = LocalTime.now()
+        }
+    }
+    val pattern = if (DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm"
+    return now.format(DateTimeFormatter.ofPattern(pattern, Locale.ROOT))
+}
+
 /** The big time readout beside the arcs. A port of `TimerReadout`. */
 @Composable
 fun TimerReadout(
@@ -217,7 +237,10 @@ fun TimerReadout(
     notice: String? = null
 ) {
     val total = timer.config.totalDuration
+    // With no limit and nothing timed yet, 00:00 would say nothing: show the time of day
+    val showsClock = pickingMinutes == null && total == null && !timer.isRunning && timer.elapsedTime <= 0
     val timeText = when {
+        showsClock -> clockText()
         pickingMinutes != null -> String.format(Locale.ROOT, "%02d:00", pickingMinutes)
         total == null -> timer.formattedTime
         else -> {
@@ -246,6 +269,7 @@ fun TimerReadout(
         else -> stringResource(R.string.slide_the_arc_to_set_a)
     }
     val timeColor = when {
+        showsClock -> Color.White.copy(alpha = 0.75f)
         pickingMinutes != null -> Color.White
         total != null && timer.elapsedTime >= total -> DeckColors.Over
         total != null && timer.elapsedTime >= total * 0.9 -> DeckColors.Urgent

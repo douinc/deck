@@ -45,7 +45,7 @@ The first time you connect, a tips card explains these controls.
 
 - **Set a limit:** with the timer stopped, slide your thumb along the timer arc. It moves in 1-minute steps up to 90 minutes and catches lightly on every fifth one. Slide to zero for no limit. Presets from 5 to 90 minutes are also in Settings.
 - **With a limit** the readout counts down, then counts up the overrun with a `+`.
-- **With no limit** the readout shows elapsed time and the arc sweeps once a minute.
+- **With no limit** the readout shows the time of day until you start, then elapsed time, and the arc sweeps once a minute.
 - The arc cannot be changed while the timer is running, so a stray thumb can't alter it mid-talk.
 - **Keep the screen on:** the sun button on the outer arc keeps the phone from locking for as long as the remote is open. It is on by default. If you turn it off and the phone locks, buzzes may come late and the computer may disconnect.
 
@@ -119,13 +119,14 @@ Your layout is saved and mirrors itself when you switch holding hand. Arranging 
 
 ### USB receivers
 
-With more than one [[USB-Receiver]], give each a name. Open **USB Receivers** in Settings, or below the list of devices when a receiver is in range.
+With more than one [[USB-Receiver]], give each a name and an icon. Open **USB Receivers** in Settings, or on the connection screen once you have connected to a receiver or one is in range. Receivers you have used stay in the list while they are unplugged.
 
-- Tap a receiver to name it. Clear the name to go back to `Deck USB XXXX`.
+- Tap a receiver to change its name. Clear the name to go back to `Deck USB XXXX`.
+- Under **Icon**, pick an emoji, tap **+** for any other, or choose a photo. The Deck logo brings the usual icon back.
 - To find out which one is which, connect to it: its light turns green.
-- To remove one, swipe left on iPhone, or tap it and choose **Forget** on Android. It comes back when you connect to it again.
+- To remove one, tap it and choose **Forget**. On iPhone you can also swipe left. It comes back when you connect to it again.
 
-Names are saved on this phone only. Other phones show the receiver's own name.
+Names and icons are saved on this phone only. Other phones show the receiver's own name and the Deck logo.
 
 ### Settings
 

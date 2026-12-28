@@ -1333,12 +1333,16 @@ struct TimerReadout: View {
 
     var body: some View {
         VStack(alignment: alignTrailing ? .trailing : .leading, spacing: 0) {
-            Text(timeText)
-                .font(.system(size: timeSize, weight: .thin, design: .rounded))
-                .monospacedDigit()
-                .foregroundStyle(timeColor)
-                .contentTransition(.numericText())
-                .animation(.default, value: timeText)
+            // Updates on the minute, for the clock; the timer redraws it by itself
+            TimelineView(.everyMinute) { _ in
+                let text = showsClock ? Self.clock(.now) : timeText
+                Text(text)
+                    .font(.system(size: timeSize, weight: .thin, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(showsClock ? .white.opacity(0.75) : timeColor)
+                    .contentTransition(.numericText())
+                    .animation(.default, value: text)
+            }
 
             Text(caption)
                 // Three golden steps below the time
@@ -1348,6 +1352,16 @@ struct TimerReadout: View {
         }
         .opacity(timer.isRunning || pointerActive || scrolling || typing || notice != nil || pickingMinutes != nil ? 1 : 0.6)
         .accessibilityElement(children: .combine)
+    }
+
+    /// With no limit and nothing timed yet, 00:00 would say nothing: show the time of day
+    private var showsClock: Bool {
+        pickingMinutes == nil && timer.config.totalDuration == nil && !timer.isRunning && timer.elapsedTime == 0
+    }
+
+    /// The time in the phone's 12- or 24-hour format, without AM or PM to fit the timer's space
+    private static func clock(_ date: Date) -> String {
+        date.formatted(.dateTime.hour(.defaultDigits(amPM: .omitted)).minute())
     }
 
     private var timeText: String {

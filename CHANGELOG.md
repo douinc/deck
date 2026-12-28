@@ -3,8 +3,9 @@
 ## Unreleased
 
 - Add more buttons to the iPhone and Android remote: right click, black screen, start slideshow and end slideshow. Open Arrange Buttons and tap one in the **Hidden** row. Right click needs this version on the Mac, Windows PC or USB receiver too.
-- Name your Deck USB receivers on iPhone and Android, so several are easy to tell apart: Settings → **USB Receivers**. Works with receivers you already have.
+- Name your Deck USB receivers on iPhone and Android, and pick an emoji or photo as the icon, so several are easy to tell apart: Settings → **USB Receivers**. Without an icon of its own, a receiver now shows the Deck logo, which its case is shaped after. Works with receivers you already have.
 - In Settings on iPhone and Android, set the timer's interval and duration with sliders instead of long lists. The duration can be any five-minute step up to 90 minutes.
+- Before the timer starts with no limit set, the iPhone and Android remote shows the time of day instead of 00:00.
 - `just flash-usb` waits for the board to restart, and reports a failed update as an error.
 - The Deck USB case has a second triangular opening, in the middle card, and no longer has a hole over the reset button.
 

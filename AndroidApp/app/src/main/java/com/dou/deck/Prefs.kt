@@ -65,9 +65,17 @@ class Prefs(context: Context) {
     var stripKeys by stored(prefs.getString(StripKey.STORAGE_KEY, null) ?: StripKey.DEFAULT_STORED) { prefs.edit { putString(StripKey.STORAGE_KEY, it) } }
     var hasSeenRemoteTips by stored(prefs.getBoolean("hasSeenRemoteTips", false)) { prefs.edit { putBoolean("hasSeenRemoteTips", it) } }
 
-    /** The Deck USB receivers this phone knows, with the user's names. */
-    var savedReceivers by stored(SavedReceivers.decode(prefs.getStringSet("savedUSBReceivers", emptySet())!!.toSet())) {
-        prefs.edit { putStringSet("savedUSBReceivers", it.encode()) }
+    /** The Deck USB receivers this phone knows, with the user's names and icons. */
+    var savedReceivers by stored(
+        SavedReceivers.decode(
+            prefs.getStringSet("savedUSBReceivers", emptySet())!!.toSet(),
+            prefs.getStringSet("savedUSBReceiverIcons", emptySet())!!.toSet()
+        )
+    ) {
+        prefs.edit {
+            putStringSet("savedUSBReceivers", it.encodeNicknames())
+            putStringSet("savedUSBReceiverIcons", it.encodeIcons())
+        }
     }
 
     /** Raw values of the arc buttons hidden in arrange mode. */

@@ -214,7 +214,8 @@ struct ConnectionView: View {
 
             ScrollView {
                 VStack(spacing: 28) {
-                    DevicePairIllustration(state: illustrationState, receiver: illustratedKind)
+                    DevicePairIllustration(state: illustrationState, receiver: illustratedReceiver.map(connectionManager.kind(of:)) ?? .mac,
+                                            receiverName: illustratedReceiver)
                         .padding(.top, 32)
 
                     VStack(spacing: 10) {
@@ -232,6 +233,15 @@ struct ConnectionView: View {
                     .animation(.easeInOut(duration: 0.2), value: phase)
 
                     actionArea
+
+                    if showsReceiversLink {
+                        Button { showReceivers = true } label: {
+                            Label("USB Receivers", systemImage: "cable.connector")
+                                .font(.subheadline.weight(.medium))
+                                .padding(8)
+                        }
+                        .foregroundStyle(.blue)
+                    }
                 }
                 .padding(.horizontal, 24)
                 .padding(.bottom, 32)
@@ -270,13 +280,19 @@ struct ConnectionView: View {
         }
     }
 
-    /// The receiver in question, or a Mac while there is none or a choice.
-    private var illustratedKind: ReceiverKind {
+    /// The receiver in question, or nil (shown as a Mac) while there is none or a choice.
+    private var illustratedReceiver: String? {
         switch phase {
-        case .connecting(let name), .failed(let name): return connectionManager.kind(of: name)
-        case .found where connectionManager.availableMacs.count == 1: return connectionManager.availableMacs[0].kind
-        default: return .mac
+        case .connecting(let name), .failed(let name): return name
+        case .found where connectionManager.availableMacs.count == 1: return connectionManager.availableMacs[0].displayName
+        default: return nil
         }
+    }
+
+    /// Receivers used before can be changed while they're out of range too
+    private var showsReceiversLink: Bool {
+        if case .connecting = phase { return false }
+        return !receivers.nicknames.isEmpty || connectionManager.availableMacs.contains { $0.kind == .usb }
     }
 
     private var headline: LocalizedStringKey {
@@ -328,18 +344,10 @@ struct ConnectionView: View {
         case .found:
             VStack(spacing: 12) {
                 ForEach(Array(connectionManager.availableMacs.enumerated()), id: \.element.displayName) { index, mac in
-                    MacRow(name: receivers.title(for: mac.displayName), detail: receivers.title(for: mac.displayName) == mac.displayName ? nil : mac.displayName,
+                    MacRow(receiverName: mac.displayName, name: receivers.title(for: mac.displayName), detail: receivers.title(for: mac.displayName) == mac.displayName ? nil : mac.displayName,
                            kind: mac.kind, viaBluetooth: !mac.onWiFi, isSuggested: index == 0) {
                         connectionManager.connectTo(mac)
                     }
-                }
-                if connectionManager.availableMacs.contains(where: { $0.kind == .usb }) {
-                    Button { showReceivers = true } label: {
-                        Label("USB Receivers", systemImage: "cable.connector")
-                            .font(.subheadline.weight(.medium))
-                            .padding(8)
-                    }
-                    .foregroundStyle(.blue)
                 }
             }
 
@@ -395,6 +403,7 @@ struct ConnectionView: View {
 
 /// One tappable Mac. The first one gets a gentle pulse so it's obvious what to tap.
 private struct MacRow: View {
+    let receiverName: String
     let name: String
     /// The receiver's own name, when `name` is the user's
     var detail: String?
@@ -408,7 +417,7 @@ private struct MacRow: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 14) {
-                ReceiverIcon(kind: kind, size: 32)
+                ReceiverIcon(kind: kind, size: 32, name: receiverName)
                     .frame(width: 36)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(name)

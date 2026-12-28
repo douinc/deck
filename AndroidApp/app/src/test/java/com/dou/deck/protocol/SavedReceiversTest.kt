@@ -25,8 +25,16 @@ class SavedReceiversTest {
 
     @Test
     fun `names survive storage`() {
-        val saved = SavedReceivers().naming(hall, "대강당 = A; B").remembering(lab)
-        assertEquals(saved, SavedReceivers.decode(saved.encode()))
-        assertEquals(SavedReceivers(), SavedReceivers.decode(setOf("broken")))
+        val saved = SavedReceivers().naming(hall, "대강당 = A; B").withIcon(lab, "🎤")
+        assertEquals(saved, SavedReceivers.decode(saved.encodeNicknames(), saved.encodeIcons()))
+        assertEquals(SavedReceivers(), SavedReceivers.decode(setOf("broken"), setOf("broken")))
+    }
+
+    @Test
+    fun `an icon keeps the receiver and leaves with it`() {
+        val saved = SavedReceivers().withIcon(hall, "🎤")
+        assertEquals(mapOf(hall to ""), saved.nicknames)
+        assertEquals(emptyMap<String, String>(), saved.withIcon(hall, null).icons)
+        assertEquals(SavedReceivers(), saved.forgetting(hall))
     }
 }
