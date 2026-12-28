@@ -128,7 +128,7 @@ def build(browser, folder, size, video_size, tmp):
             page.evaluate(f"t=>window.{animate}(t)", k / 30)
             Path(pattern % k).write_bytes(page.screenshot(type="jpeg", quality=95))
         clip = tmp / f"{folder}-{scene}.mp4"
-        encode("-framerate", 30, "-i", pattern, "-vf", f"scale={video_size[0]}:{video_size[1]}:flags=lanczos",
+        encode("-framerate", 30, "-i", pattern, "-vf", f"scale={video_size[0]}:{video_size[1]}:flags=lanczos,setsar=1",  # App Store Connect rejects non-square pixels
                "-c:v", "libx264", "-preset", "veryfast", "-crf", 16, "-pix_fmt", "yuv420p", clip)
         clips.append(clip)
     page.close()
