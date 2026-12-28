@@ -461,11 +461,28 @@ build-usb:
 flash-usb: build-usb
     #!/usr/bin/env bash
     set -euo pipefail
-    port=${USB_RECEIVER_PORT:-$(arduino-cli board list | awk '/xiaonRF52840/ && /^\/dev/ {print $1; exit}')}
+    find_port() { arduino-cli board list | awk '/xiaonRF52840/ && /^\/dev/ {print $1; exit}'; }
+    port=${USB_RECEIVER_PORT:-$(find_port)}
     if [ -z "$port" ]; then echo "❌ No board found. Plug it in, or set USB_RECEIVER_PORT."; exit 1; fi
-    # A 1200 baud touch reboots the running firmware into the bootloader
+    if [ ! -e "$port" ]; then echo "❌ $port doesn't exist"; exit 1; fi
+    # A 1200 baud touch reboots the running firmware into the bootloader. The port goes away
+    # and comes back, maybe under another name. It stays if the bootloader was already running.
+    stty -f "$port" 1200 || true
+    for _ in {1..30}; do [ -e "$port" ] || break; sleep 0.1; done
+    for _ in {1..100}; do [ -e "$port" ] && break; sleep 0.1; done
+    if [ ! -e "$port" ]; then port=$(find_port); fi
+    if [ -z "$port" ]; then echo "❌ The board didn't come back. Double-tap its reset button and try again."; exit 1; fi
+    sleep 1
+    # adafruit-nrfutil exits with 0 even when it fails, so look for its last line
+    log=$(mktemp)
+    trap 'rm -f "$log"' EXIT
     {{ usb_tools }}/bin/adafruit-nrfutil dfu serial -pkg build/usb-receiver/UsbReceiver.ino.zip \
-        -p "$port" -b 115200 --singlebank --touch 1200
+        -p "$port" -b 115200 --singlebank 2>&1 | tee "$log" || true
+    if ! grep -q "Device programmed" "$log"; then
+        echo "❌ Not flashed. Double-tap the board's reset button and run this again."
+        exit 1
+    fi
+    echo "✅ Flashed"
 
 # Rebuild the USB receiver's printed case (STLs, 3MF, landing page model) from UsbReceiver/case/build.py.
 # The preview image needs Blender and is skipped without it.

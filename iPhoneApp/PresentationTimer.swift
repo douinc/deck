@@ -8,27 +8,16 @@ struct TimerConfig: Equatable {
     var totalDuration: TimeInterval?     // Optional: total presentation time (for halfway/end alerts)
     var isEnabled: Bool = true
     
-    static let presets: [(name: String, interval: TimeInterval)] = [
-        (String(localized: "30 sec"), 30),
-        (minutes(1), 60),
-        (minutes(2), 120),
-        (minutes(5), 300),
-        (minutes(10), 600),
-    ]
-    
-    static let durationPresets: [(name: String, duration: TimeInterval?)] = [
-        (String(localized: "No limit"), nil),
-        (minutes(5), 300),
-        (minutes(10), 600),
-        (minutes(15), 900),
-        (minutes(20), 1200),
-        (minutes(30), 1800),
-        (minutes(45), 2700),
-        (minutes(60), 3600),
-        (minutes(90), 5400),
-    ]
+    /// The stops of the interval slider, in seconds
+    static let intervals: [TimeInterval] = [30, 60, 120, 300, 600]
 
-    private static func minutes(_ count: Int) -> String { String(localized: "\(count) min") }
+    /// The duration slider stops every five minutes, up to the timer arc's limit
+    static let durationStep: TimeInterval = 300
+
+    static func label(_ seconds: TimeInterval?) -> String {
+        guard let seconds else { return String(localized: "No limit") }
+        return seconds < 60 ? String(localized: "30 sec") : String(localized: "\(Int(seconds) / 60) min")
+    }
 }
 
 // MARK: - Presentation Timer

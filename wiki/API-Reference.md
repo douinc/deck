@@ -43,6 +43,7 @@ enum RemoteCommand: String, Codable {
 enum PointerMessage: Equatable {
     case move(dx: Double, dy: Double)   // Points; y grows downward
     case click                          // Left click at the cursor
+    case rightClick                     // Right click at the cursor
     case scroll(dx: Double, dy: Double) // Move the content under the cursor; y grows downward
     case spotlight(Bool)                // Dim the Mac's screen around the cursor
     case snap(Bool)                     // Pull the cursor toward nearby clickable elements
@@ -141,6 +142,7 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
     func nextSlide()
     func previousSlide()
     func click()
+    func rightClick()
 }
 ```
 
@@ -573,6 +575,9 @@ class ExtendedSessionManager: NSObject, ObservableObject, WKExtendedRuntimeSessi
 | `pointerSnapHapticStrength` | String | Snap haptic, same values. Each level is one step firmer than the control haptic's (Light is a selection tick) |
 | `pointerMode` | String | `aim` (default) or `trackpad` |
 | `arcHiddenButtons` | [String] | Buttons hidden in Arrange mode |
+| `savedUSBReceivers` | Dictionary | Known USB receivers: nickname (may be empty) by receiver name. Android: a string set |
+| `savedUSBReceiverIcons` | Dictionary | Icons picked for USB receivers, by receiver name: an emoji, or the JPEG data of a small photo. Android: a string set |
+| `arcAddedButtons` | [String] | Optional buttons (`rightClick`, `blackScreen`, `startSlideshow`, `endSlideshow`) added in Arrange mode |
 | `DeckCachedPeerIDData`, `DeckCachedPeerIDName` | Data, String | Persistent `MCPeerID` |
 
 Keychain: `com.dou.clicker-ios.trialStartDate` holds the trial start date.

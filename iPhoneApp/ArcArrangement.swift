@@ -11,7 +11,8 @@ struct ArcArrangement: Equatable {
     var positions: [ArcControl: CGPoint] = [:]
     /// Size relative to the button's normal size; absent means 1
     private(set) var sizes: [ArcControl: Double] = [:]
-    var hidden: Set<ArcControl> = []
+    /// Optional buttons start here, until the user adds them
+    var hidden: Set<ArcControl> = ArcControl.optional
 
     /// Small enough to tuck away but still a comfortable target, up to a button
     /// that fills the thumb's reach
@@ -19,6 +20,9 @@ struct ArcArrangement: Equatable {
 
     static let positionsKey = "arcButtonPositions"
     static let hiddenKey = "arcHiddenButtons"
+    /// Optional buttons the user added. Kept apart from the hidden ones, so an
+    /// optional button that is new in an update stays out of a saved layout.
+    static let addedKey = "arcAddedButtons"
     static let mainKey = "arcMainButton"
     static let sizesKey = "arcButtonSizes"
 
@@ -85,7 +89,9 @@ struct ArcArrangement: Equatable {
             arrangement.setSize(value, of: control)
         }
         let storedHidden = defaults.stringArray(forKey: hiddenKey) ?? []
+        let added = Set((defaults.stringArray(forKey: addedKey) ?? []).compactMap(ArcControl.init(rawValue:)))
         arrangement.hidden = Set(storedHidden.compactMap(ArcControl.init(rawValue:)).filter(\.isRemovable))
+            .union(ArcControl.optional.subtracting(added))
 
         if let stored = defaults.string(forKey: mainKey) {
             arrangement.main = ArcControl(rawValue: stored) ?? .pointer
@@ -105,5 +111,6 @@ struct ArcArrangement: Equatable {
                      forKey: Self.positionsKey)
         defaults.set(Dictionary(uniqueKeysWithValues: sizes.map { ($0.key.rawValue, $0.value) }), forKey: Self.sizesKey)
         defaults.set(hidden.map(\.rawValue).sorted(), forKey: Self.hiddenKey)
+        defaults.set(ArcControl.optional.subtracting(hidden).map(\.rawValue).sorted(), forKey: Self.addedKey)
     }
 }

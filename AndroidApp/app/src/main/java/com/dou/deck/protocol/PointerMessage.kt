@@ -23,6 +23,8 @@ sealed class PointerMessage {
     data class Move(val dx: Double, val dy: Double) : PointerMessage()
     /** Left click at the cursor. */
     data object Click : PointerMessage()
+    /** Right click at the cursor. Receivers up to 2.4.0 ignore it. */
+    data object RightClick : PointerMessage()
     /** Move the content under the cursor by this many points, y grows downward. */
     data class Scroll(val dx: Double, val dy: Double) : PointerMessage()
     /** Dim the receiver's screens around the cursor; re-sent as a heartbeat while on. */
@@ -36,6 +38,7 @@ sealed class PointerMessage {
         get() = when (this) {
             is Move -> "${PREFIX}m:${format1(dx)},${format1(dy)}"
             Click -> "${PREFIX}click"
+            RightClick -> "${PREFIX}rclick"
             is Scroll -> "${PREFIX}sc:${format1(dx)},${format1(dy)}"
             is Spotlight -> "${PREFIX}spot:${if (on) 1 else 0}"
             is Snap -> "${PREFIX}snap:${if (on) 1 else 0}"
@@ -72,6 +75,7 @@ sealed class PointerMessage {
             val body = wire.substring(PREFIX.length)
             when (body) {
                 "click" -> return Click
+                "rclick" -> return RightClick
                 "spot:1" -> return Spotlight(true)
                 "spot:0" -> return Spotlight(false)
                 "snap:1" -> return Snap(true)

@@ -3,6 +3,7 @@ package com.dou.deck
 import android.app.Application
 import com.dou.deck.billing.SubscriptionManager
 import com.dou.deck.connection.ConnectionManager
+import com.dou.deck.protocol.ReceiverKind
 import com.dou.deck.timer.Haptics
 import com.dou.deck.timer.PresentationTimer
 import com.dou.deck.timer.PresentingNotification
@@ -26,7 +27,12 @@ class DeckApplication : Application() {
         subscriptions = SubscriptionManager(this)
         notification = PresentingNotification(this)
 
-        connection.onLinkChanged = { _, _ -> refreshNotification() }
+        connection.onLinkChanged = { _, name ->
+            if (name != null && connection.receiverKinds[name] == ReceiverKind.USB) {
+                prefs.savedReceivers = prefs.savedReceivers.remembering(name)
+            }
+            refreshNotification()
+        }
         timer.onStateChanged = { refreshNotification() }
 
         // Returning users: start looking right away. First launch waits for
@@ -39,7 +45,10 @@ class DeckApplication : Application() {
         get() = getSystemService(android.hardware.SensorManager::class.java)
             ?.getDefaultSensor(android.hardware.Sensor.TYPE_GYROSCOPE) != null
 
-    fun refreshNotification() = notification.update(connection.connectedName, timer)
+    /** The connected receiver, by the name the user gave it. */
+    val connectedTitle: String? get() = connection.connectedName?.let(prefs.savedReceivers::title)
+
+    fun refreshNotification() = notification.update(connectedTitle, timer)
 
     companion object {
         lateinit var instance: DeckApplication

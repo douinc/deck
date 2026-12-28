@@ -16,7 +16,7 @@ android {
         targetSdk = 36
         // Every Play upload needs a higher code; CI passes its run number
         versionCode = System.getenv("ANDROID_VERSION_CODE")?.toIntOrNull() ?: 1
-        versionName = "2.4.0"
+        versionName = "2.4.2"
     }
 
     // Upload key for Play (Play App Signing holds the app signing key).
@@ -99,6 +99,7 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.compose.ui.tooling.preview)
+    implementation(libs.androidx.emoji2.emojipicker)
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     implementation(libs.billing.ktx)

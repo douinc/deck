@@ -164,7 +164,11 @@ impl Worker {
             PointerMessage::Move { dx, dy } => self.move_by(dx, dy),
             PointerMessage::Click => {
                 self.stop_motion();
-                click();
+                click(false);
+            }
+            PointerMessage::RightClick => {
+                self.stop_motion();
+                click(true);
             }
             PointerMessage::Scroll { dx, dy } => {
                 self.stop_motion();
@@ -482,12 +486,12 @@ fn move_to((x, y): (i32, i32)) {
     }
 }
 
-/// A primary-button click at the cursor. `SendInput` buttons are physical,
-/// so with swapped buttons the primary one is the right button.
-fn click() {
+/// A primary or secondary click at the cursor. `SendInput` buttons are
+/// physical, so with swapped buttons the primary one is the right button.
+fn click(secondary: bool) {
     let swapped = unsafe { GetSystemMetrics(SM_SWAPBUTTON) } != 0;
     let (down, up) =
-        if swapped { (MOUSEEVENTF_RIGHTDOWN, MOUSEEVENTF_RIGHTUP) } else { (MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_LEFTUP) };
+        if swapped != secondary { (MOUSEEVENTF_RIGHTDOWN, MOUSEEVENTF_RIGHTUP) } else { (MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_LEFTUP) };
     send(&[mouse(0, 0, 0, down)]);
     thread::sleep(CLICK_HOLD);
     send(&[mouse(0, 0, 0, up)]);

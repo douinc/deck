@@ -455,7 +455,7 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
 
         do {
             var context: [String: Any] = ["connectedToMac": isConnected]
-            if let connectedMacName { context["macName"] = connectedMacName }
+            if let connectedMacName { context["macName"] = SavedReceivers.shared.title(for: connectedMacName) }
             if let timer = timerState?()?.encoded { context[TimerState.messageKey] = timer }
             try watchSession.updateApplicationContext(context)
             if watchSession.isReachable {
@@ -751,6 +751,7 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
         self.transport = transport
         isConnected = true
         lastConnectedMacName = name
+        if kind(of: name) == .usb { SavedReceivers.shared.remember(name) }
         statusMessage = transport == .bluetooth ? "Connected to \(name) over Bluetooth" : "Connected to \(name)"
         reconnectTimer?.invalidate()
         reconnectTimer = nil
@@ -770,7 +771,7 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
         lastError = nil
         bluetooth.stopScanning()
         if !wasConnected {
-            LiveActivityManager.shared.connected(to: name)
+            LiveActivityManager.shared.connected(to: SavedReceivers.shared.title(for: name))
         }
     }
 
@@ -919,6 +920,13 @@ class iPhoneConnectionManager: NSObject, ObservableObject {
     /// Left click at the Mac's cursor, with the same haptic as a slide command
     func click() {
         if transmit(PointerMessage.click.wireString) {
+            haptics.play(.command)
+        }
+    }
+
+    /// Right click at the Mac's cursor, with the same haptic as a slide command
+    func rightClick() {
+        if transmit(PointerMessage.rightClick.wireString) {
             haptics.play(.command)
         }
     }

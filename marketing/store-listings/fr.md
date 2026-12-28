@@ -46,9 +46,10 @@ APPLE WATCH
 - Touchez deux fois vos doigts sur Apple Watch Series 9 ou ultérieure, ou Ultra 2 ou ultérieure.
 - Donnez un coup de poignet. L’option « Pas de retour en arrière » ignore les mouvements vers l’arrière.
 - Tournez la Digital Crown pour parcourir les diapositives.
+- Un même minuteur sur l’iPhone et la montre, avec des vibrations au poignet à la moitié et à la fin du temps.
 
 À VOTRE FAÇON
-Choisissez le bouton principal sous votre pouce. Redimensionnez, déplacez ou masquez les autres. Deck est disponible en huit langues.
+Choisissez le bouton principal sous votre pouce. Redimensionnez, déplacez ou masquez les autres. Ajoutez des boutons pour le clic droit, l’écran noir et pour lancer ou arrêter le diaporama. Deck est disponible en huit langues.
 
 FABRIQUEZ VOTRE RÉCEPTEUR USB
 Impossible d’installer une app sur l’ordinateur ? Fabriquez Deck USB avec une petite carte Bluetooth. Il est reconnu comme un clavier et une souris ; le firmware et le boîtier à imprimer en 3D sont open source. Projecteur et Aimanter aux boutons nécessitent l’app pour Mac ou Windows.
@@ -101,7 +102,7 @@ GÉREZ VOTRE TEMPS
 Réglez un minuteur jusqu’à 90 minutes. De légères vibrations vous indiquent où vous en êtes sans regarder l’heure.
 
 À VOTRE FAÇON
-Choisissez le bouton principal sous votre pouce. Redimensionnez, déplacez ou masquez les autres. Deck est disponible en huit langues.
+Choisissez le bouton principal sous votre pouce. Redimensionnez, déplacez ou masquez les autres. Ajoutez des boutons pour le clic droit, l’écran noir et pour lancer ou arrêter le diaporama. Deck est disponible en huit langues.
 
 FABRIQUEZ VOTRE RÉCEPTEUR USB
 Impossible d’installer une app sur l’ordinateur ? Fabriquez Deck USB avec une petite carte Bluetooth. Il est reconnu comme un clavier et une souris ; le firmware et le boîtier à imprimer en 3D sont open source. Projecteur et Aimanter aux boutons nécessitent l’app pour Mac ou Windows.

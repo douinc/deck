@@ -90,6 +90,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import com.dou.deck.DeckApplication
 import com.dou.deck.Handedness
 import com.dou.deck.R
+import com.dou.deck.protocol.RemoteCommand
 import com.dou.deck.protocol.PointerMessage
 import com.dou.deck.remote.KeyboardController
 import com.dou.deck.remote.PointerController
@@ -226,7 +227,7 @@ fun ArcRemoteScreen(onOpenSettings: () -> Unit, arrangeRequested: Boolean, onArr
     ) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             StatusBar(
-                connection.connectedName ?: stringResource(R.string.connected),
+                app.connectedTitle ?: stringResource(R.string.connected),
                 Modifier.onSizeChanged { statusBarHeight = it.height }
             ) { showDisconnect = true }
 
@@ -463,7 +464,7 @@ fun ArcRemoteScreen(onOpenSettings: () -> Unit, arrangeRequested: Boolean, onArr
         AlertDialog(
             onDismissRequest = { showDisconnect = false },
             title = { Text(stringResource(R.string.disconnect_question)) },
-            text = { Text(stringResource(R.string.your_phone_will_stop_controlling_you, connection.connectedName ?: stringResource(R.string.this_computer))) },
+            text = { Text(stringResource(R.string.your_phone_will_stop_controlling_you, app.connectedTitle ?: stringResource(R.string.this_computer))) },
             confirmButton = {
                 TextButton(onClick = {
                     showDisconnect = false
@@ -543,6 +544,22 @@ private fun ControlBody(
             tint = if (app.prefs.keepScreenOn) DeckColors.WrapUp else Color.White,
             prominent = prominent, enabled = interactive, canArrange = allowArrange, onArrange = onArrange
         ) { onToggleScreen() }
+        ArcControl.RIGHT_CLICK -> ArcButton(
+            control.icon, stringResource(R.string.right_click), diameter,
+            prominent = prominent, enabled = interactive, canArrange = allowArrange, onArrange = onArrange
+        ) { connection.rightClick() }
+        ArcControl.BLACK_SCREEN -> ArcButton(
+            control.icon, stringResource(control.label), diameter,
+            prominent = prominent, enabled = interactive, canArrange = allowArrange, onArrange = onArrange
+        ) { connection.sendCommand(RemoteCommand.BLACK_SCREEN) }
+        ArcControl.START_SLIDESHOW -> ArcButton(
+            control.icon, stringResource(control.label), diameter,
+            prominent = prominent, enabled = interactive, canArrange = allowArrange, onArrange = onArrange
+        ) { connection.sendCommand(RemoteCommand.START_PRESENTATION) }
+        ArcControl.END_SLIDESHOW -> ArcButton(
+            control.icon, stringResource(control.label), diameter,
+            prominent = prominent, enabled = interactive, canArrange = allowArrange, onArrange = onArrange
+        ) { connection.sendCommand(RemoteCommand.END_PRESENTATION) }
     }
 }
 

@@ -86,7 +86,7 @@ For Bluetooth connections, turn on Bluetooth on both devices. The Windows adapte
 | Type or dictate | Tap **Keyboard** to type directly into the focused field. Use the microphone on your phone’s keyboard for iPhone Dictation or Android voice typing. Tap the pencil to compose before sending. |
 | Use shortcuts | Tap a modifier and then a key. Try **Ctrl → A** on Windows or **⌘ → A** on Mac to select all. Customize the key strip or hold the arrow pad to repeat. |
 | Track time | Set a limit up to 90 minutes or count up. The sun button keeps the phone's screen on. Follow the timer on the iPhone Lock Screen or in an Android notification. |
-| Arrange controls | Stop the timer, then hold a button such as Settings to move, resize or hide controls, or to pick a different main button. Switch hands to mirror the layout. |
+| Arrange controls | Stop the timer, then hold a button such as Settings to move, resize or hide controls, or to pick a different main button. The **Hidden** row also has right click, black screen, and start and end slideshow. Switch hands to mirror the layout. |
 
 ### On Apple Watch
 
@@ -96,7 +96,7 @@ For Bluetooth connections, turn on Bluetooth on both devices. The Windows adapte
 | **Double tap** | Tap your index finger and thumb together twice for the next slide. Needs Apple Watch Series 9 or later, or Ultra 2, on watchOS 11, with your wrist raised. |
 | **Wrist flick** | Flick forward for next, backward for previous. Options: a 3-second gesture lock, forward-only "No Going Back", inverted directions, and auto-toggle with wrist raise. |
 | **Digital Crown** | Turn the Crown one notch to move one slide. The direction can be inverted. |
-| **Timer** | Tap the time to start or pause. Press and hold to reset. |
+| **Timer** | Shared with the iPhone. Tap the time to start or pause. Press and hold to reset. |
 
 ### On Mac
 

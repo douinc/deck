@@ -46,9 +46,10 @@ APPLE WATCH
 - Haz un doble toque con los dedos en el Apple Watch Series 9 o posterior, o Ultra 2 o posterior.
 - Gira la muñeca, con la opción «Sin retroceso» para ignorar los giros hacia atrás.
 - Gira la corona Digital Crown para recorrer las diapositivas.
+- Un mismo temporizador en el iPhone y el reloj, con toques en la muñeca a la mitad y al acabar el tiempo.
 
 A TU MANERA
-Elige el botón principal bajo el pulgar. Cambia el tamaño de los demás, muévelos u ocúltalos. Deck está disponible en ocho idiomas.
+Elige el botón principal bajo el pulgar. Cambia el tamaño de los demás, muévelos u ocúltalos. Añade botones de clic derecho, pantalla en negro e iniciar y terminar presentación. Deck está disponible en ocho idiomas.
 
 CREA TU PROPIO RECEPTOR USB
 ¿No puedes instalar nada en el ordenador? Crea Deck USB con una pequeña placa Bluetooth. Se conecta como teclado y ratón, y el firmware y la carcasa para imprimir en 3D son de código abierto. Foco y Atraer a botones necesitan la app para Mac o Windows.
@@ -101,7 +102,7 @@ CONTROLA EL TIEMPO
 Programa un temporizador de hasta 90 minutos. Unas vibraciones suaves te indican cómo va el tiempo sin mirar el reloj.
 
 A TU MANERA
-Elige el botón principal bajo el pulgar. Cambia el tamaño de los demás, muévelos u ocúltalos. Deck está disponible en ocho idiomas.
+Elige el botón principal bajo el pulgar. Cambia el tamaño de los demás, muévelos u ocúltalos. Añade botones de clic derecho, pantalla en negro e iniciar y terminar presentación. Deck está disponible en ocho idiomas.
 
 CREA TU PROPIO RECEPTOR USB
 ¿No puedes instalar nada en el ordenador? Crea Deck USB con una pequeña placa Bluetooth. Se conecta como teclado y ratón, y el firmware y la carcasa para imprimir en 3D son de código abierto. Foco y Atraer a botones necesitan la app para Mac o Windows.

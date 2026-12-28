@@ -18,7 +18,7 @@ static const uint32_t kMaxDelete = 500;         // One message can't wipe a docu
 
 enum class Kind : uint8_t {
   None, Next, Previous, Start, End, Black, Keepalive, Hello,
-  Move, Click, Scroll,
+  Move, Click, RightClick, Scroll,
   // Valid messages a USB mouse and keyboard has no way to act on
   // (spotlight, snap, keyboard session).
   Unsupported,
@@ -152,6 +152,7 @@ inline Message parse(const char *data, size_t len) {
   else if (s.is("keepalive")) m.kind = Kind::Keepalive;
   else if (s.take("hello:")) m.kind = s.n ? Kind::Hello : Kind::None;
   else if (s.is("ptr:click")) m.kind = Kind::Click;
+  else if (s.is("ptr:rclick")) m.kind = Kind::RightClick;
   else if (s.take("ptr:m:")) m.kind = parsePair(s, m) ? Kind::Move : Kind::None;
   else if (s.take("ptr:sc:")) m.kind = parsePair(s, m) ? Kind::Scroll : Kind::None;
   else if (s.starts("ptr:")) m.kind = Kind::Unsupported;

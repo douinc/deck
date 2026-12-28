@@ -46,9 +46,10 @@ APPLE WATCH
 - Double tap your fingers on Apple Watch Series 9 or later, or Ultra 2 or later.
 - Flick your wrist, with a "No Going Back" option that ignores backward flicks.
 - Turn the Digital Crown to move through slides.
+- One timer on your iPhone and watch, with taps on your wrist at halfway and when time is up.
 
 MAKE IT YOURS
-Choose the main button under your thumb. Resize, move or hide the others. Deck is available in eight languages.
+Choose the main button under your thumb. Resize, move or hide the others. Add right click, black screen, and start and end slideshow buttons. Deck is available in eight languages.
 
 BUILD YOUR OWN USB RECEIVER
 Can't install anything on the computer? Make Deck USB from a small Bluetooth board. It plugs in as a keyboard and mouse, and the firmware and 3D-printable case are open source. Spotlight and Snap to Buttons need the Mac or Windows app.
@@ -101,7 +102,7 @@ TIME YOUR TALK
 Set a timer for up to 90 minutes. Gentle vibrations tell you where the minutes go without checking a clock.
 
 MAKE IT YOURS
-Choose the main button under your thumb. Resize, move or hide the others. Deck is available in eight languages.
+Choose the main button under your thumb. Resize, move or hide the others. Add right click, black screen, and start and end slideshow buttons. Deck is available in eight languages.
 
 BUILD YOUR OWN USB RECEIVER
 Can't install anything on the computer? Make Deck USB from a small Bluetooth board. It plugs in as a keyboard and mouse, and the firmware and 3D-printable case are open source. Spotlight and Snap to Buttons need the Mac or Windows app.

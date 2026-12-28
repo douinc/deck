@@ -176,8 +176,19 @@ struct ContentView: View {
 /// do. Troubleshooting appears on its own when something takes too long.
 struct ConnectionView: View {
     @ObservedObject var connectionManager: iPhoneConnectionManager
+    @ObservedObject private var receivers = SavedReceivers.shared
     @State private var showHelp = false
+    @State private var showReceivers = ConnectionView.previewReceivers
     @State private var isConnectingSlow = false
+
+    /// Debug builds can open straight into the list of USB receivers (`-previewReceivers`)
+    private static var previewReceivers: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.arguments.contains("-previewReceivers")
+        #else
+        false
+        #endif
+    }
 
     private enum Phase: Equatable {
         case denied
@@ -225,7 +236,8 @@ struct ConnectionView: View {
 
             ScrollView {
                 VStack(spacing: 28) {
-                    DevicePairIllustration(state: illustrationState, receiver: illustratedKind)
+                    DevicePairIllustration(state: illustrationState, receiver: illustratedReceiver.map(connectionManager.kind(of:)) ?? .mac,
+                                            receiverName: illustratedReceiver)
                         .padding(.top, 32)
 
                     VStack(spacing: 10) {
@@ -243,6 +255,15 @@ struct ConnectionView: View {
                     .animation(.easeInOut(duration: 0.2), value: phase)
 
                     actionArea
+
+                    if showsReceiversLink {
+                        Button { showReceivers = true } label: {
+                            Label("USB Receivers", systemImage: "cable.connector")
+                                .font(.subheadline.weight(.medium))
+                                .padding(8)
+                        }
+                        .foregroundStyle(.blue)
+                    }
                 }
                 .padding(.horizontal, 24)
                 .padding(.bottom, 32)
@@ -251,6 +272,16 @@ struct ConnectionView: View {
         }
         .sheet(isPresented: $showHelp) {
             HelpSheet(connectionManager: connectionManager)
+        }
+        .sheet(isPresented: $showReceivers) {
+            NavigationStack {
+                ReceiversView(connectionManager: connectionManager)
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button("Done") { showReceivers = false }
+                        }
+                    }
+            }
         }
         // If connecting stalls, nudge the user toward the usual culprit (the Mac).
         .task(id: connectionManager.connectingMacName) {
@@ -271,13 +302,19 @@ struct ConnectionView: View {
         }
     }
 
-    /// The receiver in question, or a Mac while there is none or a choice.
-    private var illustratedKind: ReceiverKind {
+    /// The receiver in question, or nil (shown as a Mac) while there is none or a choice.
+    private var illustratedReceiver: String? {
         switch phase {
-        case .connecting(let name), .failed(let name): return connectionManager.kind(of: name)
-        case .found where connectionManager.availableMacs.count == 1: return connectionManager.availableMacs[0].kind
-        default: return .mac
+        case .connecting(let name), .failed(let name): return name
+        case .found where connectionManager.availableMacs.count == 1: return connectionManager.availableMacs[0].displayName
+        default: return nil
         }
+    }
+
+    /// Receivers used before can be changed while they're out of range too
+    private var showsReceiversLink: Bool {
+        if case .connecting = phase { return false }
+        return !receivers.nicknames.isEmpty || connectionManager.availableMacs.contains { $0.kind == .usb }
     }
 
     private var headline: LocalizedStringKey {
@@ -285,7 +322,7 @@ struct ConnectionView: View {
         case .denied: return "Deck can't look for devices"
         case .searching: return "Looking for devices…"
         case .found: return "Tap a device to connect"
-        case .connecting(let name): return "Connecting to \(name)…"
+        case .connecting(let name): return "Connecting to \(receivers.title(for: name))…"
         case .failed: return "Couldn't connect"
         }
     }
@@ -303,7 +340,7 @@ struct ConnectionView: View {
         case .connecting:
             return "This usually takes a few seconds."
         case .failed(let name):
-            return "\(name) didn't answer. This is usually easy to fix:"
+            return "\(receivers.title(for: name)) didn't answer. This is usually easy to fix:"
         }
     }
 
@@ -329,7 +366,8 @@ struct ConnectionView: View {
         case .found:
             VStack(spacing: 12) {
                 ForEach(Array(connectionManager.availableMacs.enumerated()), id: \.element.displayName) { index, mac in
-                    MacRow(name: mac.displayName, kind: mac.kind, viaBluetooth: !mac.onWiFi, isSuggested: index == 0) {
+                    MacRow(receiverName: mac.displayName, name: receivers.title(for: mac.displayName), detail: receivers.title(for: mac.displayName) == mac.displayName ? nil : mac.displayName,
+                           kind: mac.kind, viaBluetooth: !mac.onWiFi, isSuggested: index == 0) {
                         connectionManager.connectTo(mac)
                     }
                 }
@@ -387,7 +425,10 @@ struct ConnectionView: View {
 
 /// One tappable Mac. The first one gets a gentle pulse so it's obvious what to tap.
 private struct MacRow: View {
+    let receiverName: String
     let name: String
+    /// The receiver's own name, when `name` is the user's
+    var detail: String?
     let kind: ReceiverKind
     /// True when only Bluetooth can reach this Mac (no shared Wi-Fi).
     var viaBluetooth = false
@@ -398,12 +439,18 @@ private struct MacRow: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 14) {
-                ReceiverIcon(kind: kind, size: 32)
+                ReceiverIcon(kind: kind, size: 32, name: receiverName)
                     .frame(width: 36)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(name)
                         .font(.body.weight(.semibold))
-                    Text(viaBluetooth ? "Tap to connect over Bluetooth" : "Tap to connect")
+                    Group {
+                        if let detail {
+                            Text(verbatim: detail)
+                        } else {
+                            Text(viaBluetooth ? "Tap to connect over Bluetooth" : "Tap to connect")
+                        }
+                    }
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -720,7 +767,32 @@ struct StatusBarView: View {
 }
 
 // MARK: - Remote Settings View
+/// A titled slider with its current value on the right
+private struct TimerSlider: View {
+    let title: LocalizedStringKey
+    let label: String
+    @Binding var value: Double
+    let range: ClosedRange<Double>
+    let step: Double
+
+    var body: some View {
+        VStack(spacing: 4) {
+            HStack {
+                Text(title)
+                Spacer()
+                Text(verbatim: label)
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+            }
+            .accessibilityHidden(true)
+            Slider(value: $value, in: range, step: step) { Text(title) }
+                .accessibilityValue(Text(verbatim: label))
+        }
+    }
+}
+
 struct RemoteSettingsView: View {
+    let connectionManager: iPhoneConnectionManager
     @ObservedObject var timer: PresentationTimer
     @Binding var arrangement: ArcArrangement
     /// Called when the user asks to arrange the buttons, just before the sheet closes
@@ -746,6 +818,26 @@ struct RemoteSettingsView: View {
             + Text("Spotlight dims the screen around the cursor while you hold. Snap to Buttons pulls the cursor onto nearby buttons and links. Keep moving to pull away. A stronger snap reaches farther and holds longer.")
             + Text(verbatim: "\n\n")
             + Text("With a Deck USB receiver, Spotlight, Snap to Buttons and the snap haptic don’t work.")
+    }
+
+    /// Position on the interval slider, whose stops aren't evenly spaced in time
+    private var intervalIndex: Binding<Double> {
+        Binding {
+            Double(TimerConfig.intervals.lastIndex { $0 <= timer.config.vibrationInterval } ?? 0)
+        } set: {
+            let interval = TimerConfig.intervals[Int($0.rounded())]
+            if timer.config.vibrationInterval != interval { timer.config.vibrationInterval = interval }
+        }
+    }
+
+    /// Seconds, zero for no limit
+    private var duration: Binding<Double> {
+        Binding {
+            timer.config.totalDuration ?? 0
+        } set: {
+            let total = $0 < TimerConfig.durationStep ? nil : $0.rounded()
+            if timer.config.totalDuration != total { timer.config.totalDuration = total }
+        }
     }
 
     var body: some View {
@@ -863,6 +955,17 @@ struct RemoteSettingsView: View {
                     Text("Choose the keys in the strip above the iPhone keyboard and their order.")
                 }
 
+                // USB receivers
+                Section {
+                    NavigationLink {
+                        ReceiversView(connectionManager: connectionManager)
+                    } label: {
+                        Label("USB Receivers", systemImage: "cable.connector")
+                    }
+                } footer: {
+                    Text("Name your Deck USB receivers, so you can tell them apart.")
+                }
+
                 // Screen and vibration toggles
                 Section {
                     Toggle("Keep Screen On", isOn: $keepScreenOn)
@@ -873,44 +976,12 @@ struct RemoteSettingsView: View {
                     Text("Keep Screen On stops your iPhone from locking while the remote is open. If it locks, haptic alerts wait and your Mac may disconnect. Haptic Alerts buzz at intervals during your presentation.")
                 }
 
-                // Vibration Interval
-                Section("Interval") {
-                    ForEach(TimerConfig.presets, id: \.interval) { preset in
-                        Button {
-                            timer.config.vibrationInterval = preset.interval
-                        } label: {
-                            HStack {
-                                Text(preset.name)
-                                    .foregroundStyle(.primary)
-                                Spacer()
-                                if timer.config.vibrationInterval == preset.interval {
-                                    Image(systemName: "checkmark")
-                                        .foregroundStyle(.blue)
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // Duration
+                // Interval and duration
                 Section {
-                    ForEach(TimerConfig.durationPresets, id: \.name) { preset in
-                        Button {
-                            timer.config.totalDuration = preset.duration
-                        } label: {
-                            HStack {
-                                Text(preset.name)
-                                    .foregroundStyle(.primary)
-                                Spacer()
-                                if timer.config.totalDuration == preset.duration {
-                                    Image(systemName: "checkmark")
-                                        .foregroundStyle(.blue)
-                                }
-                            }
-                        }
-                    }
-                } header: {
-                    Text("Duration")
+                    TimerSlider(title: "Interval", label: TimerConfig.label(timer.config.vibrationInterval),
+                                value: intervalIndex, range: 0...Double(TimerConfig.intervals.count - 1), step: 1)
+                    TimerSlider(title: "Duration", label: TimerConfig.label(timer.config.totalDuration),
+                                value: duration, range: 0...TimeInterval(TimerArc.maxMinutes * 60), step: TimerConfig.durationStep)
                 } footer: {
                     Text("Set total duration for progress tracking and overtime alerts")
                 }
