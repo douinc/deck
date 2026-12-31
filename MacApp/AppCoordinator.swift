@@ -18,6 +18,8 @@ final class AppCoordinator: ObservableObject {
     let keystrokeService: KeystrokeService
     let connectionManager: MacConnectionManager
     let updateChecker = UpdateChecker()
+    let remoteControl = RemoteControlService.shared
+    private lazy var computerDock = ComputerDockController(service: remoteControl)
 
     // MARK: - View Models
 
@@ -79,6 +81,9 @@ final class AppCoordinator: ObservableObject {
         // received commands can be turned into keystrokes, and the menu bar
         // already prompts for it.
         startListening()
+
+        remoteControl.start()
+        computerDock.start()
 
         // Watch for Accessibility being turned on — from the setup guide, the
         // menu bar "Fix" item, or System Settings directly — and relaunch Deck

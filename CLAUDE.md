@@ -140,10 +140,13 @@ brew trust douinc/tap
 
 ### Bluetooth LE fallback (Mac↔iPhone)
 - For networks where MultipeerConnectivity can't connect (client-isolated Wi-Fi, no Wi-Fi)
-- Mac is the peripheral (`MacApp/Services/BluetoothPeripheralTransport.swift`), iPhone is the central (`iPhoneApp/BluetoothCentralTransport.swift`); UUIDs in `Shared/BluetoothConfig.swift`
+- Mac is the peripheral (`MacApp/Services/BluetoothPeripheralTransport.swift`), iPhone is the central (`Shared/BluetoothCentralTransport.swift`); UUIDs in `Shared/BluetoothConfig.swift`
 - Carries the same wire strings as the MCSession data channel
 - Wi-Fi is always tried first; the iPhone switches to Bluetooth if the invitation hasn't connected after 5s or fails
 - Requires `NSBluetoothAlwaysUsageDescription` in both targets (`project.yml`)
+
+### Controlling another computer (Mac as remote)
+- `MacApp/RemoteControl/`: a dock on the screen's edge sends the Mac's keyboard and trackpad to any receiver over Bluetooth LE. See `wiki/Control-Other-Computers.md`
 
 ### Remote keyboard (iPhone→Mac)
 - The iPhone's system keyboard types on the Mac: `iPhoneApp/KeyboardController.swift` diffs a hidden text field and sends `KeyboardMessage` (`kbd:` strings in `Shared/RemoteCommand.swift`): "backspace N, type this", special keys and shortcuts with any of ⌃ ⌥ ⇧ ⌘ (a ⌘-only message keeps the 2.2.0 wire form)

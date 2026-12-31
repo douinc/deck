@@ -76,6 +76,31 @@ final class KeyboardLayoutService {
         }
     }
 
+    /// What a key types on the Mac's Latin layout, whatever input method is
+    /// active. Nil for keys that don't type anything.
+    func text(for keyCode: UInt16, shift: Bool, capsLock: Bool) -> String? {
+        guard let source = TISCopyCurrentASCIICapableKeyboardLayoutInputSource()?.takeRetainedValue(),
+              let raw = TISGetInputSourceProperty(source, kTISPropertyUnicodeKeyLayoutData) else { return nil }
+        let data = Unmanaged<CFData>.fromOpaque(raw).takeUnretainedValue() as Data
+
+        return data.withUnsafeBytes { buffer -> String? in
+            guard let layout = buffer.baseAddress?.assumingMemoryBound(to: UCKeyboardLayout.self) else { return nil }
+            var deadKeys: UInt32 = 0
+            var length = 0
+            var characters = [UniChar](repeating: 0, count: 4)
+            let modifiers = (shift ? shiftKey : 0) | (capsLock ? alphaLock : 0)
+            let status = UCKeyTranslate(
+                layout, keyCode, UInt16(kUCKeyActionDown), UInt32(modifiers >> 8), UInt32(LMGetKbdType()),
+                OptionBits(1 << kUCKeyTranslateNoDeadKeysBit),
+                &deadKeys, characters.count, &length, &characters
+            )
+            guard status == noErr, length > 0 else { return nil }
+            let text = String(utf16CodeUnits: characters, count: length)
+            // Function keys translate to control characters
+            return text.unicodeScalars.allSatisfy { $0.value >= 0x20 && $0.value != 0x7F } ? text : nil
+        }
+    }
+
     private static let ansiKeyCodes: [String: UInt16] = [
         "a": 0, "s": 1, "d": 2, "f": 3, "h": 4, "g": 5, "z": 6, "x": 7, "c": 8, "v": 9,
         "b": 11, "q": 12, "w": 13, "e": 14, "r": 15, "y": 16, "t": 17,

@@ -5,6 +5,7 @@ import SwiftUI
 struct MenuBarView: View {
     @ObservedObject var viewModel: MenuBarViewModel
     @ObservedObject var preferences: PreferencesManager
+    @ObservedObject var remoteControl: RemoteControlService
     @State private var showDebugWindow = false
 
     var body: some View {
@@ -58,6 +59,8 @@ struct MenuBarView: View {
                     viewModel.startListening()
                 }
             }
+
+            Toggle("Control Other Computers", isOn: $remoteControl.isEnabled)
 
             Button("Setup Guide…") {
                 AppCoordinator.shared.showSetupGuide()
