@@ -39,6 +39,7 @@
 "Change slides from your iPhone or Apple Watch" = "用 iPhone 或 Apple Watch 翻页";
 "Change slides on this Mac by tapping your iPhone." = "轻点 iPhone，就能给这台 Mac 上的幻灯片翻页。";
 "Change slides on your Mac from anywhere in the room. Works with Keynote, PowerPoint, Google Slides and more." = "在房间任何位置给 Mac 上的幻灯片翻页。支持 Keynote、PowerPoint、Google Slides 等。";
+"Check for Updates…" = "检查更新…";
 "Choose how strong taps feel for buttons, keys and pointer gestures. Adjust the tap when the cursor snaps to a button or link separately. These settings leave timer alerts unchanged." = "选择按钮、按键和指针手势的触感强度。光标吸附到按钮或链接时的触感可单独调整。这些设置不影响计时器提醒。";
 "Choose the keys in the strip above the iPhone keyboard and their order." = "选择 iPhone 键盘上方显示的按键及其顺序。";
 "Click **Open System Settings** below." = "点按下方的**打开系统设置**。";
@@ -229,6 +230,7 @@
 "Report an Issue" = "报告问题";
 "Reset" = "重置";
 "Reset timer" = "重置计时器";
+"Restart to Update (v%@)" = "重新启动以更新 (v%@)";
 "Right click" = "右键点按";
 "Tap shift 5 times to return to your Mac" = "连按 5 次 shift 返回 Mac";
 "Turn on Bluetooth to control another computer." = "要控制其他电脑，请打开蓝牙。";

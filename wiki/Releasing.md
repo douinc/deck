@@ -70,6 +70,7 @@ The website goes live when `main` changes, and describes the new version as the 
 2. Tag that commit on `main` as `v{version}` and push the tag. It also builds the Windows app, which creates the GitHub release and attaches `Deck.exe`.
 3. `just release-apple` builds the tag on DOU's Mac: it uploads the iPhone and Watch apps to App Store Connect and downloads the notarized DMG into `build/`. Without access to that Mac, use `just release-mac` and `just release-ios`. Then add the DMG and the notes to the GitHub release (`gh release upload`, `gh release edit`), or create the release if the Windows build hasn't yet.
 4. `just update-tap` updates Homebrew.
-5. Download the Android bundle from the tag's workflow run.
-6. In App Store Connect and Play Console, add the new build, What's New text (at most 500 characters for Google Play), screenshots, preview video and store texts. Submit for review.
-7. Upload the film to YouTube if it changed. A new upload has a new address: update it in `index.html`, `README.md` and [[Building]].
+5. `just publish-updates` signs the DMG and `Deck.exe` in the release and offers them to every installed copy of Deck for Mac and Windows. Do this last, once both files are there. It needs the `douinc.deck` update key in your keychain ([[Building]]).
+6. Download the Android bundle from the tag's workflow run.
+7. In App Store Connect and Play Console, add the new build, What's New text (at most 500 characters for Google Play), screenshots, preview video and store texts. Submit for review.
+8. Upload the film to YouTube if it changed. A new upload has a new address: update it in `index.html`, `README.md` and [[Building]].

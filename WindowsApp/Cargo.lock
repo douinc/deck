@@ -20,11 +20,18 @@ checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
 
 [[package]]
 name = "deck-windows"
-version = "2.5.0"
+version = "2.5.1"
 dependencies = [
+ "ed25519-compact",
  "embed-resource",
  "windows",
 ]
+
+[[package]]
+name = "ed25519-compact"
+version = "2.8.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "635a2c55660028df17abb43c09bcf7b7e04cad40f7cd4c6faf2f5edc8b0b7843"
 
 [[package]]
 name = "embed-resource"

@@ -39,6 +39,7 @@
 "Change slides from your iPhone or Apple Watch" = "iPhoneやApple Watchでスライドを切り替え";
 "Change slides on this Mac by tapping your iPhone." = "iPhoneをタップして、このMacのスライドを切り替えられます。";
 "Change slides on your Mac from anywhere in the room. Works with Keynote, PowerPoint, Google Slides and more." = "部屋のどこからでもMacのスライドを切り替えられます。Keynote、PowerPoint、Google Slidesなどに対応しています。";
+"Check for Updates…" = "アップデートを確認…";
 "Choose how strong taps feel for buttons, keys and pointer gestures. Adjust the tap when the cursor snaps to a button or link separately. These settings leave timer alerts unchanged." = "ボタン、キー、ポインター操作の振動の強さを選びます。カーソルがボタンやリンクにスナップしたときの振動は別に調整できます。タイマーの通知には影響しません。";
 "Choose the keys in the strip above the iPhone keyboard and their order." = "iPhoneのキーボードの上のバーに表示するキーと順番を選びます。";
 "Click **Open System Settings** below." = "下の「**システム設定を開く**」をクリックします。";
@@ -229,6 +230,7 @@
 "Report an Issue" = "問題を報告";
 "Reset" = "リセット";
 "Reset timer" = "タイマーをリセット";
+"Restart to Update (v%@)" = "再起動してアップデート(v%@)";
 "Right click" = "右クリック";
 "Tap shift 5 times to return to your Mac" = "shiftを5回押してMacに戻る";
 "Turn on Bluetooth to control another computer." = "ほかのコンピュータを操作するには、Bluetoothをオンにしてください。";

@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.5.1
+
+- Deck for Mac and Windows now updates itself. It checks once a day and prepares the new version in the background. Deck never restarts on its own: the new version opens the next time you start Deck, or right away with **Restart to Update** in its menu.
+- On Mac, you can also choose **Check for Updates…** in the menu bar menu.
+- Install this version yourself once; the ones after it arrive on their own. Deck from the Microsoft Store is updated by the Store.
+
 ## v2.5.0
 
 - Control another computer with your Mac's keyboard and trackpad, through a Deck USB receiver or Deck on that computer. Turn on **Control Other Computers** in the Mac's menu bar for a dock on the edge of the screen: click a computer or press ⌃⌥1 to ⌃⌥9, and tap Shift five times to return. Drag the dock anywhere on the screen or attach it to an edge, and choose each computer's name, icon and color.

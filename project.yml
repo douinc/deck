@@ -14,6 +14,11 @@ settings:
     SWIFT_VERSION: "5.9"
     ENABLE_USER_SCRIPT_SANDBOXING: false
 
+packages:
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    exactVersion: 2.11.2
+
 targets:
   # ─────────────────────────────────────────────────────────────
   # Mac Menu Bar App
@@ -31,14 +36,37 @@ targets:
       path: MacApp/Info.plist
       properties:
         CFBundleName: Deck
-        CFBundleShortVersionString: "2.5.0"
+        CFBundleShortVersionString: "2.5.1"
+        CFBundleVersion: "$(MARKETING_VERSION)"  # Sparkle compares this one
         LSUIElement: true
+        # Updates: see wiki/Releasing.md. The key belongs to scripts/publish-updates.py
+        SUFeedURL: https://github.com/douinc/deck/releases/latest/download/appcast.xml
+        SUPublicEDKey: YxXBICIdYm8/Xx/dZsgkhE5IMZjzCdk3cHR6bvWdaGs=
+        SUEnableAutomaticChecks: true
+        SUAutomaticallyUpdate: true
         NSBonjourServices:
           - _clickerremote._tcp
           - _clickerremote._udp
         NSLocalNetworkUsageDescription: "Deck needs local network access to connect with your iPhone for presentation control."
         NSBluetoothAlwaysUsageDescription: "Deck uses Bluetooth so your iPhone can connect when Wi-Fi isn't available."
         NSAppleEventsUsageDescription: "Deck needs to send keystrokes to control your presentation software."
+    dependencies:
+      - package: Sparkle
+    postBuildScripts:
+      # Xcode signs the embedded framework but not the programs inside it, and
+      # notarization wants every one signed by DOU
+      - name: Sign Sparkle's helpers
+        basedOnDependencyAnalysis: false
+        script: |
+          [ -n "${EXPANDED_CODE_SIGN_IDENTITY:-}" ] || exit 0
+          sparkle="$TARGET_BUILD_DIR/$FRAMEWORKS_FOLDER_PATH/Sparkle.framework"
+          timestamp=--timestamp=none
+          [ "$CONFIGURATION" = Release ] && timestamp=--timestamp
+          for item in XPCServices/Installer.xpc XPCServices/Downloader.xpc Autoupdate Updater.app; do
+            codesign --force --options runtime $timestamp --preserve-metadata=entitlements \
+              --sign "$EXPANDED_CODE_SIGN_IDENTITY" "$sparkle/Versions/B/$item"
+          done
+          codesign --force --options runtime $timestamp --sign "$EXPANDED_CODE_SIGN_IDENTITY" "$sparkle"
     entitlements:
       path: MacApp/DeckMac.entitlements
       properties:
@@ -49,7 +77,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.dou.clicker-mac
         PRODUCT_NAME: Deck
         MACOSX_DEPLOYMENT_TARGET: "14.0"
-        MARKETING_VERSION: "2.5.0"
+        MARKETING_VERSION: "2.5.1"
         CURRENT_PROJECT_VERSION: "1"
         CODE_SIGN_STYLE: Automatic
         CODE_SIGN_ENTITLEMENTS: MacApp/DeckMac.entitlements
@@ -86,7 +114,7 @@ targets:
         CADisableMinimumFrameDurationOnPhone: true  # Allows 120 Hz, for fresher thumb positions
         ITSAppUsesNonExemptEncryption: false  # Only iOS's own encryption; revisit if Deck adds its own
         CFBundleName: Deck
-        CFBundleShortVersionString: "2.5.0"
+        CFBundleShortVersionString: "2.5.1"
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
@@ -101,7 +129,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.dou.clicker-ios
         PRODUCT_NAME: Deck
         IPHONEOS_DEPLOYMENT_TARGET: "18.0"
-        MARKETING_VERSION: "2.5.0"
+        MARKETING_VERSION: "2.5.1"
         CURRENT_PROJECT_VERSION: "1"
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: HD35YQ72U4
@@ -131,7 +159,7 @@ targets:
       path: LiveActivityWidget/Info.plist
       properties:
         CFBundleDisplayName: Deck
-        CFBundleShortVersionString: "2.5.0"
+        CFBundleShortVersionString: "2.5.1"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
@@ -139,7 +167,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.dou.clicker-ios.LiveActivity
         PRODUCT_NAME: DeckLiveActivity
         IPHONEOS_DEPLOYMENT_TARGET: "18.0"
-        MARKETING_VERSION: "2.5.0"
+        MARKETING_VERSION: "2.5.1"
         CURRENT_PROJECT_VERSION: "1"
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: HD35YQ72U4
@@ -161,7 +189,7 @@ targets:
       path: WatchApp/Info.plist
       properties:
         CFBundleName: Deck
-        CFBundleShortVersionString: "2.5.0"
+        CFBundleShortVersionString: "2.5.1"
         WKApplication: true
         WKCompanionAppBundleIdentifier: com.dou.clicker-ios
         WKSupportsLiveActivityLaunchAttributeTypes: []  # Tapping the iPhone's Live Activity opens the watch app
@@ -178,7 +206,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.dou.clicker-ios.watchkitapp
         PRODUCT_NAME: DeckWatch
         WATCHOS_DEPLOYMENT_TARGET: "10.0"
-        MARKETING_VERSION: "2.5.0"
+        MARKETING_VERSION: "2.5.1"
         CURRENT_PROJECT_VERSION: "1"
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: HD35YQ72U4

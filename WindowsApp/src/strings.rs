@@ -282,4 +282,22 @@ pub static STRINGS: &[(&str, [&str; 7])] = &[
         "Deck für Windows {0}\n\nEmpfänger für die Präsentationsfernbedienung Deck, über Bluetooth LE.\nSmartphones sehen diesen PC als „{1}“.\n\nhttps://github.com/douinc/deck\n© DOU Inc.",
         "Deck para Windows {0}\n\nReceptor do controle de apresentações Deck, por Bluetooth LE.\nOs celulares veem este PC como “{1}”.\n\nhttps://github.com/douinc/deck\n© DOU Inc.",
     ]),
+    ("Restart to Update (v{0})", [
+        "다시 시작하여 업데이트(v{0})",
+        "再起動してアップデート(v{0})",
+        "重新启动以更新 (v{0})",
+        "Reiniciar para actualizar (v{0})",
+        "Redémarrer pour mettre à jour (v{0})",
+        "Zum Aktualisieren neu starten (v{0})",
+        "Reiniciar para Atualizar (v{0})",
+    ]),
+    ("Update Available (v{0})", [
+        "업데이트 있음(v{0})",
+        "アップデートがあります(v{0})",
+        "有可用更新 (v{0})",
+        "Actualización disponible (v{0})",
+        "Mise à jour disponible (v{0})",
+        "Update verfügbar (v{0})",
+        "Atualização Disponível (v{0})",
+    ]),
 ];

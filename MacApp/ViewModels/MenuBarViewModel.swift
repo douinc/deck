@@ -15,7 +15,7 @@ final class MenuBarViewModel: ObservableObject {
     @Published private(set) var isConnected: Bool = false
     @Published private(set) var isListening: Bool = false
     @Published private(set) var hasAccessibilityPermission: Bool = false
-    @Published private(set) var availableUpdate: String?
+    @Published private(set) var update: UpdateService.Update?
     @Published private(set) var localNetworkDenied: Bool = false
 
     /// The name iPhones see for this Mac, quoted in instructions.
@@ -27,7 +27,7 @@ final class MenuBarViewModel: ObservableObject {
     let preferences: PreferencesManager
     let permissionService: PermissionService
     let keystrokeService: KeystrokeService
-    let updateChecker: UpdateChecker
+    let updates: UpdateService
 
     // MARK: - Private Properties
 
@@ -40,13 +40,13 @@ final class MenuBarViewModel: ObservableObject {
         preferences: PreferencesManager = .shared,
         permissionService: PermissionService = .shared,
         keystrokeService: KeystrokeService = .shared,
-        updateChecker: UpdateChecker
+        updates: UpdateService
     ) {
         self.connectionManager = connectionManager
         self.preferences = preferences
         self.permissionService = permissionService
         self.keystrokeService = keystrokeService
-        self.updateChecker = updateChecker
+        self.updates = updates
 
         setupBindings()
         setupCommandHandler()
@@ -94,10 +94,10 @@ final class MenuBarViewModel: ObservableObject {
             .receive(on: DispatchQueue.main)
             .assign(to: &$localNetworkDenied)
 
-        // Available update
-        updateChecker.$availableUpdate
+        // Update
+        updates.$update
             .receive(on: DispatchQueue.main)
-            .assign(to: &$availableUpdate)
+            .assign(to: &$update)
     }
 
     private func setupCommandHandler() {
