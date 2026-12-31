@@ -103,6 +103,7 @@ For Bluetooth connections, turn on Bluetooth on both devices. The Windows adapte
 | | |
 |---|---|
 | **Menu bar app** | No Dock icon. The menu shows whether it is waiting, connected or paused, and the last command it received. |
+| **Control other computers** | Use this Mac's keyboard, mouse and trackpad on another computer that has a Deck USB receiver or runs Deck. Turn on **Control Other Computers** in the menu. See the [guide](wiki/Control-Other-Computers.md). |
 | **One-click fixes** | If Accessibility or Local Network access is missing, the menu says so and opens the right pane in System Settings. |
 | **Setup guide** | Walks through the Accessibility permission and connecting your iPhone, with a QR code for the App Store. Reopen it from the menu any time. |
 | **Launch at login** | Optional, in Settings. |
