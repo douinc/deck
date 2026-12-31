@@ -39,6 +39,7 @@
 "Change slides from your iPhone or Apple Watch" = "Change slides from your iPhone or Apple Watch";
 "Change slides on this Mac by tapping your iPhone." = "Change slides on this Mac by tapping your iPhone.";
 "Change slides on your Mac from anywhere in the room. Works with Keynote, PowerPoint, Google Slides and more." = "Change slides on your Mac from anywhere in the room. Works with Keynote, PowerPoint, Google Slides and more.";
+"Check for Updates…" = "Check for Updates…";
 "Choose how strong taps feel for buttons, keys and pointer gestures. Adjust the tap when the cursor snaps to a button or link separately. These settings leave timer alerts unchanged." = "Choose how strong taps feel for buttons, keys and pointer gestures. Adjust the tap when the cursor snaps to a button or link separately. These settings leave timer alerts unchanged.";
 "Choose the keys in the strip above the iPhone keyboard and their order." = "Choose the keys in the strip above the iPhone keyboard and their order.";
 "Click **Open System Settings** below." = "Click **Open System Settings** below.";
@@ -229,6 +230,7 @@
 "Report an Issue" = "Report an Issue";
 "Reset" = "Reset";
 "Reset timer" = "Reset timer";
+"Restart to Update (v%@)" = "Restart to Update (v%@)";
 "Right click" = "Right click";
 "Tap shift 5 times to return to your Mac" = "Tap shift 5 times to return to your Mac";
 "Turn on Bluetooth to control another computer." = "Turn on Bluetooth to control another computer.";

@@ -14,6 +14,7 @@ mod motion;
 mod protocol;
 mod snap;
 mod strings;
+mod update;
 #[cfg(windows)]
 mod win;
 

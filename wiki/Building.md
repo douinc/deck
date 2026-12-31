@@ -101,7 +101,19 @@ gh release create v2.4.0 ./build/Deck-2.4.0.dmg --title 'Deck v2.4.0' --notes 'R
 just update-tap
 ```
 
-The Mac app checks the latest GitHub release once a day and shows "Update Available" in its menu when the tag is newer than the running version, so tag names must be `v` followed by the version.
+### Automatic updates
+
+Installed copies of Deck for Mac and Windows look at the newest GitHub release once a day. `just publish-updates` adds the two files they read, so a release reaches them only after that step.
+
+| | Mac | Windows |
+|---|---|---|
+| Code | `MacApp/Services/UpdateService.swift` ([Sparkle](https://sparkle-project.org)) | `WindowsApp/src/update.rs`, `src/win/updater.rs` |
+| File in the release | `appcast.xml` | `Deck-windows-update.txt` |
+| Installs | when Deck quits | by swapping `Deck.exe` in place; runs from the next start |
+
+- Tag names must be `v` followed by the version. The version must go up; replacing a release's files reaches nobody.
+- Both are signed with one Ed25519 key, `douinc.deck` in the login keychain of whoever releases. The public half is `SUPublicEDKey` in `project.yml` and `PUBLIC_KEY` in `update.rs`. If the private key is lost, installed copies can't be updated any more.
+- Debug builds of the Mac app and the Microsoft Store package don't update themselves.
 
 ### Building on DOU's Mac
 

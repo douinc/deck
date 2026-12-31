@@ -197,7 +197,9 @@ Deck lives in the menu bar. The icon is dimmed until a phone connects.
 | **Pause Deck / Resume Deck** | Stop or start accepting connections |
 | **Control Other Computers** | Shows a dock for using this Mac's keyboard, mouse and trackpad on another computer. See [[Control-Other-Computers]]. |
 | **Setup Guide…** | Reopens the four-step guide |
-| **Update Available** | Shown when a newer release exists. Opens the download page. |
+| **Restart to Update** | A new version is ready. Deck checks once a day and prepares it in the background, and never restarts on its own. Without this, the new version opens the next time you start Deck. |
+| **Check for Updates…** | Look for a new version now (Mac). |
+| **Update Available** | Deck couldn't install the new version itself, for example because its folder can't be written to. |
 | **Settings…** | Launch at Login, permission status, Show Debug Menu, Reset Onboarding |
 | **Quit Deck** | Quits |
 
@@ -205,7 +207,7 @@ With **Show Debug Menu** on, a Debug submenu adds Test Previous, Test Next, Show
 
 ## Windows app
 
-Open the tray menu to see the connection status, choose **Start Listening** or **Stop Listening**, or turn on **Launch at Login**. Windows accepts typing, shortcuts, pointer movement, clicks and scrolling. Spotlight works on both desktops. Snap to Buttons uses Windows UI Automation to find controls in the active window.
+Open the tray menu to see the connection status, choose **Start Listening** or **Stop Listening**, or turn on **Launch at Login**. **Restart to Update** appears when a new version is ready; without it, the new version opens the next time you start Deck. Windows accepts typing, shortcuts, pointer movement, clicks and scrolling. Spotlight works on both desktops. Snap to Buttons uses Windows UI Automation to find controls in the active window.
 
 ## Subscription
 

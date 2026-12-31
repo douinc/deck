@@ -128,5 +128,8 @@
   "Side": "옆",
   "Open": "열기",
   "Cut": "단면",
-  "Bottom": "아래"
+  "Bottom": "아래",
+  "Deck updates itself": "스스로 업데이트하는 Deck",
+  "Deck for Mac and Windows now updates itself in the background. Install this version once; the next ones arrive on their own.": "Mac용과 Windows용 Deck이 이제 백그라운드에서 스스로 업데이트해요. 이번 버전만 직접 설치하면 다음 버전부터는 자동으로 받아요.",
+  "Deck never restarts during a talk. The new version opens the next time you start Deck, or when you choose Restart to Update in its menu.": "발표 중에 Deck이 다시 시작되는 일은 없어요. 새 버전은 다음에 Deck을 열 때, 또는 메뉴에서 ‘다시 시작하여 업데이트’를 선택하면 열려요."
 }

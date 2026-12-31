@@ -17,7 +17,7 @@ final class AppCoordinator: ObservableObject {
     let permissionService: PermissionService
     let keystrokeService: KeystrokeService
     let connectionManager: MacConnectionManager
-    let updateChecker = UpdateChecker()
+    let updates = UpdateService()
     let remoteControl = RemoteControlService.shared
     private lazy var computerDock = ComputerDockController(service: remoteControl)
 
@@ -29,7 +29,7 @@ final class AppCoordinator: ObservableObject {
             preferences: preferences,
             permissionService: permissionService,
             keystrokeService: keystrokeService,
-            updateChecker: updateChecker
+            updates: updates
         )
     }()
 
@@ -66,11 +66,12 @@ final class AppCoordinator: ObservableObject {
     // MARK: - Lifecycle Methods
 
     /// Called when the app finishes launching
+    @MainActor
     func didFinishLaunching() {
         // Check permission status
         permissionService.checkPermissionStatus()
 
-        updateChecker.checkIfNeeded()
+        updates.start()
 
         // Always become discoverable right away. Discovery must NOT be gated on
         // Accessibility or on finishing onboarding: previously a first-time user

@@ -4,7 +4,7 @@
 use std::cell::RefCell;
 use std::sync::Arc;
 
-use windows::core::{w, PCWSTR};
+use windows::core::{w, HSTRING, PCWSTR};
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, WPARAM};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::Shell::{
@@ -23,6 +23,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 use super::ble::Ble;
 use super::input::{self, Job};
 use super::spotlight::{self, Spotlight};
+use super::updater::{self, Update};
 use super::{autostart, copy_wide, lock, system, wide, BleStatus, Shared, WM_APP_SPOTLIGHT, WM_APP_STATE, WM_APP_TRAY};
 use crate::i18n::{self, tr, trf};
 
@@ -37,6 +38,7 @@ const ID_LOGIN: usize = 101;
 const ID_ABOUT: usize = 102;
 const ID_QUIT: usize = 103;
 const ID_BLUETOOTH_SETTINGS: usize = 104;
+const ID_UPDATE: usize = 105;
 const ID_INFO: usize = 200;
 
 struct App {
@@ -65,7 +67,9 @@ fn with_app<R>(f: impl FnOnce(&mut App) -> R) -> Option<R> {
 pub fn run() {
     system::enable_dpi_awareness();
     i18n::set_language(system::ui_language());
-    let Some(_instance_lock) = system::single_instance() else {
+    let restarted = std::env::args().any(|arg| arg == updater::RESTARTED);
+    let instance_lock = if restarted { system::single_instance_after_restart() } else { system::single_instance() };
+    let Some(_instance_lock) = instance_lock else {
         message_box(tr("Deck is already running. Look for its icon in the notification area of the taskbar."));
         return;
     };
@@ -95,7 +99,10 @@ pub fn run() {
         taskbar_created: unsafe { RegisterWindowMessageW(w!("TaskbarCreated")) },
     };
     APP.with(|cell| *cell.borrow_mut() = Some(app));
-    with_app(|app| app.add_tray_icon());
+    with_app(|app| {
+        app.add_tray_icon();
+        updater::spawn(app.shared.clone());
+    });
 
     unsafe {
         let mut msg = MSG::default();
@@ -287,14 +294,23 @@ fn handle_command(command: usize) {
                 &[VERSION, &name],
             ));
         }
-        ID_QUIT => {
-            if let Some(hwnd) = with_app(|app| app.hwnd) {
-                unsafe {
-                    let _ = DestroyWindow(hwnd);
-                }
-            }
-        }
+        ID_UPDATE => match with_app(|app| lock(&app.shared.update).clone()).flatten() {
+            Some(Update::Ready(_)) if updater::start_new_version() => quit(),
+            Some(_) => unsafe {
+                ShellExecuteW(None, w!("open"), &HSTRING::from(updater::RELEASE_PAGE), None, None, SW_SHOWNORMAL);
+            },
+            None => {}
+        },
+        ID_QUIT => quit(),
         _ => {}
+    }
+}
+
+fn quit() {
+    if let Some(hwnd) = with_app(|app| app.hwnd) {
+        unsafe {
+            let _ = DestroyWindow(hwnd);
+        }
     }
 }
 
@@ -361,6 +377,15 @@ impl App {
         let login = if autostart::is_enabled() { MF_STRING | MF_CHECKED } else { MF_STRING };
         items.push((login, ID_LOGIN, tr("Launch at Login").into()));
         items.push((MF_SEPARATOR, 0, String::new()));
+        match &*lock(&self.shared.update) {
+            Some(Update::Ready(version)) => {
+                items.push((MF_STRING, ID_UPDATE, trf("Restart to Update (v{0})", &[version])));
+            }
+            Some(Update::Available(version)) => {
+                items.push((MF_STRING, ID_UPDATE, trf("Update Available (v{0})", &[version])));
+            }
+            None => {}
+        }
         items.push((MF_STRING, ID_ABOUT, trf("About Deck {0}…", &[VERSION])));
         items.push((MF_STRING, ID_QUIT, tr("Quit Deck").into()));
 

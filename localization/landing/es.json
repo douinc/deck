@@ -128,5 +128,8 @@
   "Side": "Lado",
   "Open": "Abrir",
   "Cut": "Cortar",
-  "Bottom": "Abajo"
+  "Bottom": "Abajo",
+  "Deck updates itself": "Deck se actualiza solo",
+  "Deck for Mac and Windows now updates itself in the background. Install this version once; the next ones arrive on their own.": "Deck para Mac y Windows ahora se actualiza solo en segundo plano. Instala esta versión una vez; las siguientes llegarán solas.",
+  "Deck never restarts during a talk. The new version opens the next time you start Deck, or when you choose Restart to Update in its menu.": "Deck nunca se reinicia durante una charla. La nueva versión se abre la próxima vez que inicies Deck o al elegir Reiniciar para actualizar en su menú."
 }

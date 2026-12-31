@@ -15,9 +15,9 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>2.5.0</string>
+	<string>2.5.1</string>
 	<key>CFBundleVersion</key>
-	<string>1</string>
+	<string>$(MARKETING_VERSION)</string>
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSAppleEventsUsageDescription</key>
@@ -31,5 +31,13 @@
 	</array>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Deck needs local network access to connect with your iPhone for presentation control.</string>
+	<key>SUAutomaticallyUpdate</key>
+	<true/>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>SUFeedURL</key>
+	<string>https://github.com/douinc/deck/releases/latest/download/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>YxXBICIdYm8/Xx/dZsgkhE5IMZjzCdk3cHR6bvWdaGs=</string>
 </dict>
 </plist>

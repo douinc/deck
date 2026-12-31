@@ -39,6 +39,7 @@
 "Change slides from your iPhone or Apple Watch" = "Cambia de diapositiva desde tu iPhone o Apple Watch";
 "Change slides on this Mac by tapping your iPhone." = "Cambia las diapositivas de tu Mac con un toque en tu iPhone.";
 "Change slides on your Mac from anywhere in the room. Works with Keynote, PowerPoint, Google Slides and more." = "Cambia las diapositivas de tu Mac desde cualquier punto de la sala. Funciona con Keynote, PowerPoint, Google Slides y más.";
+"Check for Updates…" = "Buscar actualizaciones…";
 "Choose how strong taps feel for buttons, keys and pointer gestures. Adjust the tap when the cursor snaps to a button or link separately. These settings leave timer alerts unchanged." = "Elige la intensidad de la vibración para botones, teclas y gestos del puntero. La vibración al atraer el cursor a un botón o enlace se ajusta aparte. Estos ajustes no cambian las alertas del temporizador.";
 "Choose the keys in the strip above the iPhone keyboard and their order." = "Elige las teclas de la franja sobre el teclado del iPhone y su orden.";
 "Click **Open System Settings** below." = "Haz clic en **Abrir Ajustes del Sistema** aquí abajo.";
@@ -229,6 +230,7 @@
 "Report an Issue" = "Informar de un problema";
 "Reset" = "Restablecer";
 "Reset timer" = "Poner el temporizador a cero";
+"Restart to Update (v%@)" = "Reiniciar para actualizar (v%@)";
 "Right click" = "Clic derecho";
 "Tap shift 5 times to return to your Mac" = "Pulsa shift 5 veces para volver a tu Mac";
 "Turn on Bluetooth to control another computer." = "Activa el Bluetooth para controlar otro ordenador.";

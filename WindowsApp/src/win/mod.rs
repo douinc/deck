@@ -11,6 +11,7 @@
 //!   one at a time in arrival order, so typing never blocks Bluetooth.
 //! - **Accessibility thread** (`targets`): queries UI Automation independently
 //!   so a slow provider never blocks input or Bluetooth.
+//! - **Update thread** (`updater`): checks for a new version once a day.
 
 pub mod app;
 pub mod autostart;
@@ -20,6 +21,7 @@ pub mod input;
 pub mod spotlight;
 pub mod system;
 mod targets;
+pub mod updater;
 
 use std::sync::atomic::{AtomicIsize, Ordering};
 use std::sync::{Arc, Mutex};
@@ -76,6 +78,7 @@ pub struct Shared {
     pub devices: Mutex<Vec<String>>,
     /// Friendly name of the last slide command applied.
     pub last_command: Mutex<Option<&'static str>>,
+    pub update: Mutex<Option<updater::Update>>,
 }
 
 impl Shared {
@@ -86,6 +89,7 @@ impl Shared {
             status: Mutex::new(BleStatus::Starting),
             devices: Mutex::new(Vec::new()),
             last_command: Mutex::new(None),
+            update: Mutex::new(None),
         })
     }
 

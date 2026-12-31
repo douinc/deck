@@ -537,6 +537,11 @@ film:
 accept-asset group:
     python3 scripts/release-check.py --accept {{ group }}
 
+# Offer the current version to every installed copy of Deck for Mac and Windows. Run it last:
+# the GitHub release needs its DMG and Deck.exe. Needs the "douinc.deck" update key in the keychain.
+publish-updates:
+    python3 scripts/publish-updates.py {{ version }} --upload
+
 # ─────────────────────────────────────────────────────────────────────────────
 # Homebrew Tap
 # ─────────────────────────────────────────────────────────────────────────────

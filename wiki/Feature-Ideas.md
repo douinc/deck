@@ -182,9 +182,6 @@ Sessions use optional MultipeerConnectivity encryption because required encrypti
 ### Automated UI Testing 🟡
 XCUITest suites for onboarding, connection, slide control, timer and settings, run in CI on simulators. These would complement the existing Android and Rust tests.
 
-### In-App Mac Updates 🟡
-The Mac app only links to the release page. Adopt Sparkle or a similar updater.
-
 ### Plugin / Extension System 🔴
 Third-party commands and integrations, such as OBS or Zoom control.
 

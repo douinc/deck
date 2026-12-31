@@ -1,7 +1,7 @@
 //! Process-level setup: display name, single instance, DPI awareness.
 
 use windows::core::{w, PWSTR};
-use windows::Win32::Foundation::{GetLastError, ERROR_ALREADY_EXISTS, HANDLE};
+use windows::Win32::Foundation::{CloseHandle, GetLastError, ERROR_ALREADY_EXISTS, HANDLE};
 use windows::Win32::Globalization::GetUserDefaultUILanguage;
 use windows::Win32::System::SystemInformation::{ComputerNamePhysicalDnsHostname, GetComputerNameExW};
 use windows::Win32::System::Threading::CreateMutexW;
@@ -39,10 +39,23 @@ pub fn single_instance() -> Option<HANDLE> {
     unsafe {
         let handle = CreateMutexW(None, false, w!("Local\\com.dou.deck.windows.receiver")).ok()?;
         if GetLastError() == ERROR_ALREADY_EXISTS {
+            // Or this process would keep the mutex alive itself
+            let _ = CloseHandle(handle);
             return None;
         }
         Some(handle)
     }
+}
+
+/// `single_instance`, giving the version this one replaces time to quit.
+pub fn single_instance_after_restart() -> Option<HANDLE> {
+    for _ in 0..100 {
+        if let Some(handle) = single_instance() {
+            return Some(handle);
+        }
+        std::thread::sleep(std::time::Duration::from_millis(100));
+    }
+    None
 }
 
 /// Per-monitor v2 DPI awareness. The embedded manifest already asks for it;

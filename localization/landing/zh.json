@@ -128,5 +128,8 @@
   "Side": "侧面",
   "Open": "打开",
   "Cut": "剖切",
-  "Bottom": "底部"
+  "Bottom": "底部",
+  "Deck updates itself": "Deck 自动更新",
+  "Deck for Mac and Windows now updates itself in the background. Install this version once; the next ones arrive on their own.": "Mac 版和 Windows 版 Deck 现在会在后台自动更新。只需手动安装这个版本一次，之后的版本会自动送达。",
+  "Deck never restarts during a talk. The new version opens the next time you start Deck, or when you choose Restart to Update in its menu.": "Deck 不会在演讲中途重新启动。新版本会在你下次启动 Deck 时打开，或在菜单中选择“重新启动以更新”时打开。"
 }

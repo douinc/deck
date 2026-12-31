@@ -68,14 +68,16 @@ struct MenuBarView: View {
 
             Divider()
 
-            // Update available
-            if let update = viewModel.availableUpdate {
-                Button("Update Available (v\(update))") {
-                    NSWorkspace.shared.open(URL(string: "https://github.com/douinc/deck/releases/latest")!)
-                }
-
-                Divider()
+            switch viewModel.update {
+            case .ready(let version):
+                Button("Restart to Update (v\(version))") { viewModel.updates.install() }
+            case .available(let version):
+                Button("Update Available (v\(version))") { viewModel.updates.install() }
+            case nil:
+                Button("Check for Updates…") { viewModel.updates.checkForUpdates() }
             }
+
+            Divider()
 
             // Debug menu (conditional)
             if preferences.debugMenuEnabled {
