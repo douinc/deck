@@ -4,7 +4,7 @@ Every Deck remote (iPhone, Android) talks to every Deck receiver (Mac, Windows) 
 
 | Role | Apps |
 |---|---|
-| Remote (sends) | iPhone (`iPhoneApp/`), Android (`AndroidApp/`) |
+| Remote (sends) | iPhone (`iPhoneApp/`), Android (`AndroidApp/`), Mac controlling another computer (`MacApp/RemoteControl/`) |
 | Receiver (acts) | Mac (`MacApp/`), Windows (`WindowsApp/`), [[USB-Receiver]] (`UsbReceiver/`) |
 
 ## Transports
@@ -12,7 +12,7 @@ Every Deck remote (iPhone, Android) talks to every Deck receiver (Mac, Windows) 
 | Transport | Remotes | Receivers |
 |---|---|---|
 | MultipeerConnectivity (Wi-Fi, Apple only) | iPhone | Mac |
-| Bluetooth LE GATT | iPhone, Android | Mac, Windows, USB receiver |
+| Bluetooth LE GATT | iPhone, Android, Mac | Mac, Windows, USB receiver |
 
 Each message is one string. Over MultipeerConnectivity it is one `MCSession` data packet; over Bluetooth it is one GATT write or notification. Nothing is framed, length-prefixed or reassembled.
 

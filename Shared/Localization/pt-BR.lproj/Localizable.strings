@@ -1,20 +1,25 @@
 /* Keys are the English texts in the Swift sources. See Localization in wiki/Contributing.md. */
 
+"%@ didn't answer. Try again." = "%@ não respondeu. Tente novamente.";
+"%@ isn't nearby." = "%@ não está por perto.";
 "**Hold** the big white button and aim your iPhone to move the cursor. Tap it to click." = "**Segure** o botão branco grande e aponte o iPhone para mover o cursor. Toque nele para clicar.";
 "**Hold** the scroll button and slide to scroll. **Double-tap** it to scroll with the whole screen." = "**Segure** o botão de rolagem e deslize para rolar. **Toque duas vezes** nele para rolar usando a tela inteira.";
 "**Touch and hold** any other button to move, resize or hide buttons, or to pick a different main button." = "**Mantenha pressionado** qualquer outro botão para mover, redimensionar ou ocultar botões, ou para escolher outro botão principal.";
 "30 sec" = "30 s";
+"A Deck USB receiver is plugged into this Mac. Plug it into the other computer." = "Há um receptor Deck USB conectado a este Mac. Conecte-o ao outro computador.";
 "A small Deck icon appears at the top-right of your Mac's screen. Click it — it should say it's waiting for your iPhone." = "Um pequeno ícone do Deck aparece no canto superior direito da tela do Mac. Clique nele: deve aparecer que ele está aguardando seu iPhone.";
 "A VPN on either device can hide them from each other." = "Uma VPN em qualquer um dos dispositivos pode impedir que eles se encontrem.";
 "About" = "Sobre";
 "About 1 minute to set up" = "Pronto em cerca de 1 minuto";
 "Add %@" = "Adicionar %@";
+"Add a Computer" = "Adicionar um computador";
 "Advanced" = "Avançado";
 "Aim" = "Apontar";
 "All Set!" = "Tudo Pronto!";
 "Allow" = "Permitir";
 "Allow Deck" = "Permitir o Deck";
 "Allow Deck first to continue" = "Permita o Deck para continuar";
+"Allow Deck in Accessibility settings to control another computer." = "Permita o Deck nos ajustes de Acessibilidade para controlar outro computador.";
 "Allow Deck to change slides" = "Permitir que o Deck passe slides";
 "Allow Local Network on the Mac" = "Permita a Rede Local no Mac";
 "Allowed" = "Permitido";
@@ -55,6 +60,7 @@
 "Connecting to %@…" = "Conectando a %@…";
 "Connection Diagnostics" = "Diagnóstico de Conexão";
 "Continue" = "Continuar";
+"Control Other Computers" = "Controlar outros computadores";
 "Control your presentations with ease" = "Controle suas apresentações com facilidade";
 "Controlling %@" = "Controlando %@";
 "Controls" = "Controles";
@@ -88,8 +94,10 @@
 "Down" = "Para baixo";
 "Download it free from %@." = "Baixe grátis em %@.";
 "Drag each button to where your thumb wants it. Tap one to resize it, or tap − to hide it." = "Arraste cada botão para onde seu polegar alcança melhor. Toque em um para mudar o tamanho ou toque em − para ocultá-lo.";
+"Drag the dock to move it" = "Arraste o dock para movê-lo";
 "Drag to change the order. Keys run left to right in the strip above the keyboard." = "Arraste para mudar a ordem. As teclas aparecem da esquerda para a direita na faixa acima do teclado.";
 "Duration" = "Duração";
+"Edit…" = "Editar…";
 "Elapsed" = "Decorrido";
 "End slideshow" = "Encerrar apresentação";
 "Ends %@" = "Termina: %@";
@@ -115,6 +123,7 @@
 "Have an Apple Watch? Open Deck on it to change slides from your wrist." = "Tem um Apple Watch? Abra o Deck nele para passar slides pelo pulso.";
 "Help" = "Ajuda";
 "Hidden" = "Ocultos";
+"Hide Dock" = "Ocultar dock";
 "Hide keyboard" = "Ocultar teclado";
 "Hide %@" = "Ocultar %@";
 "Hold and point the phone to move the cursor. Tap to click." = "Segure e aponte o celular para mover o cursor. Toque para clicar.";
@@ -150,9 +159,13 @@
 "Look for the Deck icon at the top-right of your Mac's screen. If it's not there, open Deck from Applications." = "Procure o ícone do Deck no canto superior direito da tela do Mac. Se não estiver lá, abra o Deck na pasta Aplicativos.";
 "Look for this at the top of your screen" = "Procure este ícone no topo da tela";
 "Looking for devices…" = "Procurando dispositivos…";
+"Lost %@. You're back on your Mac." = "A conexão com %@ caiu. Você voltou ao seu Mac.";
 "Main button" = "Botão principal";
 "Main Button" = "Botão Principal";
 "Make Main" = "Tornar Principal";
+"Name" = "Nome";
+"No computers found" = "Nenhum computador encontrado";
+"Not nearby" = "Fora de alcance";
 "Open Deck on your computer, or plug in a Deck USB receiver." = "Abra o Deck no computador ou conecte um receptor USB do Deck.";
 "Medium" = "Média";
 "Message" = "Mensagem";
@@ -197,6 +210,7 @@
 "Paused · %lld min" = "Em pausa · %lld min";
 "Permissions" = "Permissões";
 "Pink" = "Rosa";
+"Plug a Deck USB receiver into the other computer, or open Deck there" = "Conecte um receptor Deck USB ao outro computador ou abra o Deck nele";
 "Pointer" = "Ponteiro";
 "Pointer active" = "Ponteiro ativo";
 "Pointer Mode" = "Modo do Ponteiro";
@@ -210,11 +224,14 @@
 "Put your iPhone and Mac on the same Wi-Fi. Hotel or guest Wi-Fi can block devices — turn on Bluetooth on both and Deck connects without Wi-Fi." = "Conecte o iPhone e o Mac à mesma rede Wi-Fi. Redes de hotel ou para visitantes podem bloquear dispositivos. Ative o Bluetooth nos dois e o Deck se conecta sem Wi-Fi.";
 "Put your iPhone on the **same Wi-Fi** as this Mac." = "Conecte o iPhone à **mesma rede Wi-Fi** deste Mac.";
 "Quit Deck" = "Encerrar Deck";
+"Remove from Dock" = "Remover do dock";
 "Reopen Now" = "Reabrir Agora";
 "Report an Issue" = "Relatar um Problema";
 "Reset" = "Redefinir";
 "Reset timer" = "Zerar timer";
 "Right click" = "Clique direito";
+"Tap shift 5 times to return to your Mac" = "Pressione shift 5 vezes para voltar ao seu Mac";
+"Turn on Bluetooth to control another computer." = "Ative o Bluetooth para controlar outro computador.";
 "USB Receivers" = "Receptores USB";
 "Receiver Name" = "Nome do receptor";
 "Icon" = "Ícone";

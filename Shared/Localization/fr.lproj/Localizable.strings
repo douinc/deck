@@ -1,20 +1,25 @@
 /* Keys are the English texts in the Swift sources. See Localization in wiki/Contributing.md. */
 
+"%@ didn't answer. Try again." = "%@ n’a pas répondu. Réessayez.";
+"%@ isn't nearby." = "%@ n’est pas à proximité.";
 "**Hold** the big white button and aim your iPhone to move the cursor. Tap it to click." = "**Maintenez** le grand bouton blanc et pointez votre iPhone pour déplacer le curseur. Touchez-le pour cliquer.";
 "**Hold** the scroll button and slide to scroll. **Double-tap** it to scroll with the whole screen." = "**Maintenez** le bouton de défilement et glissez pour faire défiler. **Touchez-le deux fois** pour faire défiler avec tout l’écran.";
 "**Touch and hold** any other button to move, resize or hide buttons, or to pick a different main button." = "**Maintenez le doigt** sur n’importe quel autre bouton pour déplacer, redimensionner ou masquer des boutons, ou pour choisir un autre bouton principal.";
 "30 sec" = "30 s";
+"A Deck USB receiver is plugged into this Mac. Plug it into the other computer." = "Un récepteur Deck USB est branché sur ce Mac. Branchez-le sur l’autre ordinateur.";
 "A small Deck icon appears at the top-right of your Mac's screen. Click it — it should say it's waiting for your iPhone." = "Une petite icône Deck apparaît en haut à droite de l’écran de votre Mac. Cliquez dessus : elle doit indiquer que Deck attend votre iPhone.";
 "A VPN on either device can hide them from each other." = "Un VPN sur l’un des appareils peut les empêcher de se voir.";
 "About" = "À propos";
 "About 1 minute to set up" = "Environ 1 minute de configuration";
 "Add %@" = "Ajouter « %@ »";
+"Add a Computer" = "Ajouter un ordinateur";
 "Advanced" = "Avancé";
 "Aim" = "Viser";
 "All Set!" = "C’est prêt !";
 "Allow" = "Autoriser";
 "Allow Deck" = "Autoriser Deck";
 "Allow Deck first to continue" = "Autorisez d’abord Deck pour continuer";
+"Allow Deck in Accessibility settings to control another computer." = "Autorisez Deck dans les réglages Accessibilité pour contrôler un autre ordinateur.";
 "Allow Deck to change slides" = "Autoriser Deck à changer de diapositive";
 "Allow Local Network on the Mac" = "Autorisez le réseau local sur le Mac";
 "Allowed" = "Autorisé";
@@ -55,6 +60,7 @@
 "Connecting to %@…" = "Connexion à %@…";
 "Connection Diagnostics" = "Diagnostic de connexion";
 "Continue" = "Continuer";
+"Control Other Computers" = "Contrôler d’autres ordinateurs";
 "Control your presentations with ease" = "Contrôlez vos présentations en toute simplicité";
 "Controlling %@" = "Contrôle de %@";
 "Controls" = "Commandes";
@@ -88,8 +94,10 @@
 "Down" = "Bas";
 "Download it free from %@." = "Téléchargez-le gratuitement sur %@.";
 "Drag each button to where your thumb wants it. Tap one to resize it, or tap − to hide it." = "Faites glisser chaque bouton là où votre pouce le souhaite. Touchez-en un pour changer sa taille, ou touchez − pour le masquer.";
+"Drag the dock to move it" = "Faites glisser le dock pour le déplacer";
 "Drag to change the order. Keys run left to right in the strip above the keyboard." = "Faites glisser pour changer l’ordre. Les touches s’affichent de gauche à droite dans la barre au-dessus du clavier.";
 "Duration" = "Durée";
+"Edit…" = "Modifier…";
 "Elapsed" = "Écoulé";
 "End slideshow" = "Arrêter le diaporama";
 "Ends %@" = "Fin : %@";
@@ -115,6 +123,7 @@
 "Have an Apple Watch? Open Deck on it to change slides from your wrist." = "Vous avez une Apple Watch ? Ouvrez-y Deck pour changer de diapositive depuis votre poignet.";
 "Help" = "Aide";
 "Hidden" = "Masqués";
+"Hide Dock" = "Masquer le dock";
 "Hide keyboard" = "Masquer le clavier";
 "Hide %@" = "Masquer « %@ »";
 "Hold and point the phone to move the cursor. Tap to click." = "Maintenez et pointez le téléphone pour déplacer le curseur. Touchez pour cliquer.";
@@ -150,9 +159,13 @@
 "Look for the Deck icon at the top-right of your Mac's screen. If it's not there, open Deck from Applications." = "Repérez l’icône de Deck en haut à droite de l’écran de votre Mac. Si elle n’y est pas, ouvrez Deck depuis Applications.";
 "Look for this at the top of your screen" = "Repérez cette icône en haut de votre écran";
 "Looking for devices…" = "Recherche d’appareils…";
+"Lost %@. You're back on your Mac." = "Connexion à %@ perdue. Vous êtes de retour sur votre Mac.";
 "Main button" = "Bouton principal";
 "Main Button" = "Bouton principal";
 "Make Main" = "Définir comme principal";
+"Name" = "Nom";
+"No computers found" = "Aucun ordinateur trouvé";
+"Not nearby" = "Pas à proximité";
 "Open Deck on your computer, or plug in a Deck USB receiver." = "Ouvrez Deck sur votre ordinateur ou branchez un récepteur USB Deck.";
 "Medium" = "Moyenne";
 "Message" = "Message";
@@ -197,6 +210,7 @@
 "Paused · %lld min" = "En pause · %lld min";
 "Permissions" = "Autorisations";
 "Pink" = "Rose";
+"Plug a Deck USB receiver into the other computer, or open Deck there" = "Branchez un récepteur Deck USB sur l’autre ordinateur ou ouvrez-y Deck";
 "Pointer" = "Pointeur";
 "Pointer active" = "Pointeur actif";
 "Pointer Mode" = "Mode du pointeur";
@@ -210,11 +224,14 @@
 "Put your iPhone and Mac on the same Wi-Fi. Hotel or guest Wi-Fi can block devices — turn on Bluetooth on both and Deck connects without Wi-Fi." = "Connectez votre iPhone et votre Mac au même réseau Wi-Fi. Le Wi-Fi d’un hôtel ou d’un réseau invité peut bloquer les appareils : activez le Bluetooth sur les deux et Deck se connecte sans Wi-Fi.";
 "Put your iPhone on the **same Wi-Fi** as this Mac." = "Connectez votre iPhone au **même réseau Wi-Fi** que ce Mac.";
 "Quit Deck" = "Quitter Deck";
+"Remove from Dock" = "Retirer du dock";
 "Reopen Now" = "Rouvrir maintenant";
 "Report an Issue" = "Signaler un problème";
 "Reset" = "Réinitialiser";
 "Reset timer" = "Remettre le minuteur à zéro";
 "Right click" = "Clic droit";
+"Tap shift 5 times to return to your Mac" = "Appuyez 5 fois sur shift pour revenir à votre Mac";
+"Turn on Bluetooth to control another computer." = "Activez le Bluetooth pour contrôler un autre ordinateur.";
 "USB Receivers" = "Récepteurs USB";
 "Receiver Name" = "Nom du récepteur";
 "Icon" = "Icône";

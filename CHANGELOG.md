@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.5.0
+
+- Control another computer with your Mac's keyboard and trackpad, through a Deck USB receiver or Deck on that computer. Turn on **Control Other Computers** in the Mac's menu bar for a dock on the edge of the screen: click a computer or press ⌃⌥1 to ⌃⌥9, and tap Shift five times to return. Drag the dock anywhere on the screen or attach it to an edge, and choose each computer's name, icon and color.
+
 ## v2.4.2
 
 - The Apple Watch app has new glass buttons. On watchOS 26 they are Liquid Glass. Only the Next button is colored, also in Wrist Flick mode.

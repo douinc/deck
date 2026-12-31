@@ -1,10 +1,13 @@
+#if !os(watchOS)
 import Foundation
 import CoreBluetooth
 
-/// Bluetooth LE fallback for when MultipeerConnectivity can't reach the Mac
-/// (client-isolated Wi-Fi, Local Network access denied, no Wi-Fi at all).
+/// The remote's side of the Bluetooth LE link. The iPhone uses it when
+/// MultipeerConnectivity can't reach the Mac (client-isolated Wi-Fi, Local
+/// Network access denied, no Wi-Fi at all) and for every other receiver. The
+/// Mac uses it to control another computer (`RemoteControlService`).
 ///
-/// The iPhone is the central: it scans for the Deck service the Mac
+/// The remote is the central: it scans for the Deck service the Mac
 /// advertises, reads the Mac's full name, and — once asked to connect — writes
 /// the same wire strings it would send over MCSession.
 /// All callbacks are delivered on the main queue.
@@ -520,3 +523,4 @@ extension BluetoothCentralTransport: CBPeripheralDelegate {
         fail(entry)
     }
 }
+#endif

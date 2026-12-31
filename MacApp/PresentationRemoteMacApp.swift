@@ -13,7 +13,8 @@ struct DeckMacApp: App {
         MenuBarExtra {
             MenuBarView(
                 viewModel: coordinator.menuBarViewModel,
-                preferences: coordinator.preferences
+                preferences: coordinator.preferences,
+                remoteControl: coordinator.remoteControl
             )
         } label: {
             MenuBarIcon(isConnected: coordinator.menuBarViewModel.isConnected)

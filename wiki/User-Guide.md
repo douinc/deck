@@ -195,6 +195,7 @@ Deck lives in the menu bar. The icon is dimmed until a phone connects.
 | **Fix: Allow Deck in System Settings…** | Shown when Accessibility is off. Opens the permission prompt. |
 | **Fix: Allow Deck on the Local Network…** | Shown when macOS is blocking Local Network access (macOS 15 or later). Opens the pane. |
 | **Pause Deck / Resume Deck** | Stop or start accepting connections |
+| **Control Other Computers** | Shows a dock for using this Mac's keyboard, mouse and trackpad on another computer. See [[Control-Other-Computers]]. |
 | **Setup Guide…** | Reopens the four-step guide |
 | **Update Available** | Shown when a newer release exists. Opens the download page. |
 | **Settings…** | Launch at Login, permission status, Show Debug Menu, Reset Onboarding |

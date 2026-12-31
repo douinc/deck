@@ -14,6 +14,7 @@
 - [[Building]]
 - [[Releasing]]
 - [[USB-Receiver]]
+- [[Control-Other-Computers]]
 - [[Contributing]]
 
 ### Roadmap

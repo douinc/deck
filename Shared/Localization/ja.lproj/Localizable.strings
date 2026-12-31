@@ -1,20 +1,25 @@
 /* Keys are the English texts in the Swift sources. See Localization in wiki/Contributing.md. */
 
+"%@ didn't answer. Try again." = "%@が応答しません。もう一度お試しください。";
+"%@ isn't nearby." = "%@は近くにありません。";
 "**Hold** the big white button and aim your iPhone to move the cursor. Tap it to click." = "大きな白いボタンを**押したまま**iPhoneを向けると、カーソルが動きます。タップするとクリックします。";
 "**Hold** the scroll button and slide to scroll. **Double-tap** it to scroll with the whole screen." = "スクロールボタンを**押したまま**スライドするとスクロールします。**ダブルタップ**すると、画面全体でスクロールできます。";
 "**Touch and hold** any other button to move, resize or hide buttons, or to pick a different main button." = "ほかのボタンを**長押し**すると、ボタンの移動、サイズ変更、非表示や、メインボタンの変更ができます。";
 "30 sec" = "30秒";
+"A Deck USB receiver is plugged into this Mac. Plug it into the other computer." = "Deck USBレシーバーがこのMacに挿さっています。もう一方のコンピュータに挿してください。";
 "A small Deck icon appears at the top-right of your Mac's screen. Click it — it should say it's waiting for your iPhone." = "Macの画面右上に小さなDeckのアイコンが表示されます。クリックして、iPhoneを待っていると表示されることを確認します。";
 "A VPN on either device can hide them from each other." = "どちらかでVPNを使っていると、お互いが見つからないことがあります。";
 "About" = "情報";
 "About 1 minute to set up" = "設定は約1分";
 "Add %@" = "%@を追加";
+"Add a Computer" = "コンピュータを追加";
 "Advanced" = "詳細";
 "Aim" = "モーション";
 "All Set!" = "設定完了";
 "Allow" = "許可";
 "Allow Deck" = "Deckを許可";
 "Allow Deck first to continue" = "続けるには、先にDeckを許可してください";
+"Allow Deck in Accessibility settings to control another computer." = "ほかのコンピュータを操作するには、アクセシビリティ設定でDeckを許可してください。";
 "Allow Deck to change slides" = "Deckにスライドの切り替えを許可";
 "Allow Local Network on the Mac" = "Macでローカルネットワークを許可";
 "Allowed" = "許可済み";
@@ -55,6 +60,7 @@
 "Connecting to %@…" = "%@に接続中…";
 "Connection Diagnostics" = "接続の診断";
 "Continue" = "続ける";
+"Control Other Computers" = "ほかのコンピュータを操作";
 "Control your presentations with ease" = "プレゼンをかんたんに操作";
 "Controlling %@" = "%@を操作中";
 "Controls" = "操作ボタン";
@@ -88,8 +94,10 @@
 "Down" = "下";
 "Download it free from %@." = "%@から無料でダウンロードできます。";
 "Drag each button to where your thumb wants it. Tap one to resize it, or tap − to hide it." = "各ボタンを親指の届きやすい位置にドラッグします。タップするとサイズを変更、−をタップすると非表示にできます。";
+"Drag the dock to move it" = "ドックはドラッグで移動できます";
 "Drag to change the order. Keys run left to right in the strip above the keyboard." = "ドラッグして順番を変更します。キーはキーボードの上のバーに左から順に並びます。";
 "Duration" = "発表時間";
+"Edit…" = "編集…";
 "Elapsed" = "経過時間";
 "End slideshow" = "スライドショーを終了";
 "Ends %@" = "%@に終了";
@@ -115,6 +123,7 @@
 "Have an Apple Watch? Open Deck on it to change slides from your wrist." = "Apple Watchをお持ちなら、Deckを開いて手首からスライドを切り替えられます。";
 "Help" = "ヘルプ";
 "Hidden" = "非表示";
+"Hide Dock" = "ドックを隠す";
 "Hide keyboard" = "キーボードを隠す";
 "Hide %@" = "%@を非表示";
 "Hold and point the phone to move the cursor. Tap to click." = "押したままiPhoneを向けるとカーソルが動きます。タップでクリックします。";
@@ -150,9 +159,13 @@
 "Look for the Deck icon at the top-right of your Mac's screen. If it's not there, open Deck from Applications." = "Macの画面右上にDeckのアイコンがあるか確認してください。ない場合は、「アプリケーション」からDeckを開きます。";
 "Look for this at the top of your screen" = "画面上部にあるこのアイコンが目印です";
 "Looking for devices…" = "デバイスを探しています…";
+"Lost %@. You're back on your Mac." = "%@との接続が切れました。Macの操作に戻りました。";
 "Main button" = "メインボタン";
 "Main Button" = "メインボタン";
 "Make Main" = "メインにする";
+"Name" = "名前";
+"No computers found" = "コンピュータが見つかりません";
+"Not nearby" = "近くにありません";
 "Open Deck on your computer, or plug in a Deck USB receiver." = "パソコンでDeckを開くか、Deck USBレシーバーを差し込んでください。";
 "Medium" = "中";
 "Message" = "メッセージ";
@@ -197,6 +210,7 @@
 "Paused · %lld min" = "一時停止中 · %lld分";
 "Permissions" = "アクセス権";
 "Pink" = "ピンク";
+"Plug a Deck USB receiver into the other computer, or open Deck there" = "もう一方のコンピュータにDeck USBレシーバーを挿すか、Deckを開いてください";
 "Pointer" = "ポインター";
 "Pointer active" = "ポインター使用中";
 "Pointer Mode" = "ポインターモード";
@@ -210,11 +224,14 @@
 "Put your iPhone and Mac on the same Wi-Fi. Hotel or guest Wi-Fi can block devices — turn on Bluetooth on both and Deck connects without Wi-Fi." = "iPhoneとMacを同じWi-Fiに接続してください。ホテルやゲスト用のWi-Fiではデバイス間の通信がブロックされることがあります。両方のBluetoothをオンにすると、Wi-Fiなしで接続できます。";
 "Put your iPhone on the **same Wi-Fi** as this Mac." = "iPhoneをこのMacと**同じWi-Fi**に接続します。";
 "Quit Deck" = "Deckを終了";
+"Remove from Dock" = "ドックから削除";
 "Reopen Now" = "今すぐ開き直す";
 "Report an Issue" = "問題を報告";
 "Reset" = "リセット";
 "Reset timer" = "タイマーをリセット";
 "Right click" = "右クリック";
+"Tap shift 5 times to return to your Mac" = "shiftを5回押してMacに戻る";
+"Turn on Bluetooth to control another computer." = "ほかのコンピュータを操作するには、Bluetoothをオンにしてください。";
 "USB Receivers" = "USBレシーバー";
 "Receiver Name" = "レシーバーの名前";
 "Icon" = "アイコン";

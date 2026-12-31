@@ -1,20 +1,25 @@
 /* Keys are the English texts in the Swift sources. See Localization in wiki/Contributing.md. */
 
+"%@ didn't answer. Try again." = "%@에서 응답이 없어요. 다시 시도하세요.";
+"%@ isn't nearby." = "%@이(가) 근처에 없어요.";
 "**Hold** the big white button and aim your iPhone to move the cursor. Tap it to click." = "큰 흰색 버튼을 **누른 채** iPhone을 움직여 커서를 옮기세요. 탭하면 클릭해요.";
 "**Hold** the scroll button and slide to scroll. **Double-tap** it to scroll with the whole screen." = "스크롤 버튼을 **누른 채** 밀어 스크롤하세요. **두 번 탭**하면 화면 전체로 스크롤할 수 있어요.";
 "**Touch and hold** any other button to move, resize or hide buttons, or to pick a different main button." = "다른 버튼을 **길게 누르면** 버튼을 옮기거나 크기를 바꾸거나 숨길 수 있어요. 메인 버튼도 바꿀 수 있어요.";
 "30 sec" = "30초";
+"A Deck USB receiver is plugged into this Mac. Plug it into the other computer." = "Deck USB 수신기가 이 Mac에 꽂혀 있어요. 다른 컴퓨터에 꽂으세요.";
 "A small Deck icon appears at the top-right of your Mac's screen. Click it — it should say it's waiting for your iPhone." = "Mac 화면 오른쪽 위에 작은 Deck 아이콘이 나타나요. 클릭하면 iPhone을 기다리는 중이라고 표시돼요.";
 "A VPN on either device can hide them from each other." = "어느 한쪽이라도 VPN을 쓰면 서로 찾지 못할 수 있어요.";
 "About" = "정보";
 "About 1 minute to set up" = "설정은 약 1분";
 "Add %@" = "%@ 추가";
+"Add a Computer" = "컴퓨터 추가";
 "Advanced" = "고급";
 "Aim" = "조준";
 "All Set!" = "준비 완료!";
 "Allow" = "허용";
 "Allow Deck" = "Deck 허용";
 "Allow Deck first to continue" = "계속하려면 먼저 Deck을 허용하세요";
+"Allow Deck in Accessibility settings to control another computer." = "다른 컴퓨터를 제어하려면 손쉬운 사용 설정에서 Deck을 허용하세요.";
 "Allow Deck to change slides" = "Deck의 슬라이드 제어 허용";
 "Allow Local Network on the Mac" = "Mac에서 로컬 네트워크 허용";
 "Allowed" = "허용됨";
@@ -55,6 +60,7 @@
 "Connecting to %@…" = "%@에 연결 중…";
 "Connection Diagnostics" = "연결 진단";
 "Continue" = "계속";
+"Control Other Computers" = "다른 컴퓨터 제어";
 "Control your presentations with ease" = "프레젠테이션을 손쉽게 제어하세요";
 "Controlling %@" = "%@ 제어 중";
 "Controls" = "컨트롤";
@@ -88,8 +94,10 @@
 "Down" = "아래";
 "Download it free from %@." = "%@에서 무료로 다운로드하세요.";
 "Drag each button to where your thumb wants it. Tap one to resize it, or tap − to hide it." = "엄지가 닿기 편한 곳으로 버튼을 드래그하세요. 탭하면 크기를 바꾸고, −를 탭하면 숨길 수 있어요.";
+"Drag the dock to move it" = "독을 드래그해서 옮길 수 있어요";
 "Drag to change the order. Keys run left to right in the strip above the keyboard." = "드래그해 순서를 바꾸세요. 키는 키보드 위 막대에 왼쪽부터 차례로 표시돼요.";
 "Duration" = "발표 시간";
+"Edit…" = "편집…";
 "Elapsed" = "경과 시간";
 "End slideshow" = "슬라이드쇼 종료";
 "Ends %@" = "%@ 종료";
@@ -115,6 +123,7 @@
 "Have an Apple Watch? Open Deck on it to change slides from your wrist." = "Apple Watch가 있나요? 시계에서 Deck을 열면 손목에서 슬라이드를 넘길 수 있어요.";
 "Help" = "도움말";
 "Hidden" = "숨김";
+"Hide Dock" = "독 숨기기";
 "Hide keyboard" = "키보드 숨기기";
 "Hide %@" = "%@ 숨기기";
 "Hold and point the phone to move the cursor. Tap to click." = "누른 채 휴대폰을 움직여 커서를 옮기세요. 탭하면 클릭해요.";
@@ -150,9 +159,13 @@
 "Look for the Deck icon at the top-right of your Mac's screen. If it's not there, open Deck from Applications." = "Mac 화면 오른쪽 위에서 Deck 아이콘을 찾으세요. 없으면 응용 프로그램에서 Deck을 여세요.";
 "Look for this at the top of your screen" = "화면 맨 위에서 이 아이콘을 찾으세요";
 "Looking for devices…" = "디바이스를 찾는 중…";
+"Lost %@. You're back on your Mac." = "%@ 연결이 끊겼어요. 다시 Mac을 제어하고 있어요.";
 "Main button" = "메인 버튼";
 "Main Button" = "메인 버튼";
 "Make Main" = "메인으로 지정";
+"Name" = "이름";
+"No computers found" = "찾은 컴퓨터가 없어요";
+"Not nearby" = "근처에 없음";
 "Open Deck on your computer, or plug in a Deck USB receiver." = "컴퓨터에서 Deck을 열거나 Deck USB 수신기를 꽂으세요.";
 "Medium" = "보통";
 "Message" = "메시지";
@@ -197,6 +210,7 @@
 "Paused · %lld min" = "일시 정지됨 · %lld분";
 "Permissions" = "권한";
 "Pink" = "분홍색";
+"Plug a Deck USB receiver into the other computer, or open Deck there" = "다른 컴퓨터에 Deck USB 수신기를 꽂거나 Deck을 여세요";
 "Pointer" = "포인터";
 "Pointer active" = "포인터 사용 중";
 "Pointer Mode" = "포인터 모드";
@@ -210,11 +224,14 @@
 "Put your iPhone and Mac on the same Wi-Fi. Hotel or guest Wi-Fi can block devices — turn on Bluetooth on both and Deck connects without Wi-Fi." = "iPhone과 Mac을 같은 Wi-Fi에 연결하세요. 호텔이나 게스트 Wi-Fi는 기기 간 연결을 차단할 수 있어요. 두 기기에서 Bluetooth를 켜면 Wi-Fi 없이도 연결돼요.";
 "Put your iPhone on the **same Wi-Fi** as this Mac." = "iPhone을 이 Mac과 **같은 Wi-Fi**에 연결하세요.";
 "Quit Deck" = "Deck 종료";
+"Remove from Dock" = "독에서 제거";
 "Reopen Now" = "지금 다시 열기";
 "Report an Issue" = "문제 신고";
 "Reset" = "재설정";
 "Reset timer" = "타이머 재설정";
 "Right click" = "오른쪽 클릭";
+"Tap shift 5 times to return to your Mac" = "shift를 5번 눌러 Mac으로 돌아오기";
+"Turn on Bluetooth to control another computer." = "다른 컴퓨터를 제어하려면 Bluetooth를 켜세요.";
 "USB Receivers" = "USB 수신기";
 "Receiver Name" = "수신기 이름";
 "Icon" = "아이콘";
