@@ -29,6 +29,15 @@ No soldering, battery or other parts.
 
 Seeed publishes the design files: [KiCad project](https://files.seeedstudio.com/wiki/XIAO-BLE/Seeed-Studio-XIAO-nRF52840V1.1-KiCad-Project-260105.zip), [STEP model](https://files.seeedstudio.com/wiki/XIAO-BLE/seeed-studio-xiao-nrf52840-3d-model.zip), and [board documentation](https://wiki.seeedstudio.com/XIAO_BLE/). Those are Seeed's work under Seeed's terms, and this repository doesn't include them.
 
+## Update
+
+Plug the receiver into a computer with Deck 2.6.0 or later. Deck shows its firmware version and can update it in about ten seconds:
+
+- **Mac:** **Settings → USB Receivers**. The menu bar menu also says when a plugged-in receiver has an update.
+- **Windows:** the tray menu.
+
+Deck carries the firmware it installs (`UsbReceiver/firmware/deck-usb.bin`). If an update is interrupted, the receiver waits for firmware and can be updated again from the same place. A new board works too: press its reset button twice quickly, and Deck offers to install the firmware, so the tools below are only needed to change it. Firmware before 1.1.0 always shows as 1.0.0 and doesn't tell its name.
+
 ## Build and flash
 
 Needs `arduino-cli`, `uv` and `just` on an Apple silicon Mac.
@@ -39,6 +48,8 @@ just test-usb       # protocol and key map tests, on this machine
 just flash-usb      # build and flash the connected board
 just monitor-usb    # detected host, Bluetooth connections and their interval, queue
 ```
+
+The firmware has its own version, in `protocol.h`. Raise it with every change, run `just firmware` and commit the result: that is the copy the desktop apps install. `just release-check` reports it if you forget.
 
 If flashing can't reach the board, open the case, double-tap the reset button and run `just flash-usb` again.
 
@@ -85,6 +96,8 @@ If flashing can't reach the board, open the case, double-tap the reset button an
 
 - `protocol.h` parses the wire strings and `keymap.h` turns them into HID keys. Both are plain C++ and tested on the host. `UsbReceiver.ino` holds USB, Bluetooth and the LED.
 - **Host detection.** Apple systems first ask for the 2-byte header of each USB string; Windows and Linux ask for all of it. The firmware uses this to pick the Mac or the Windows key mapping. The linker flag in `just build-usb` (`--wrap=tud_descriptor_string_cb`) provides the hook, so a build from the Arduino IDE fails to link.
+- **Version and name.** The version is the USB device version (`bcdDevice`, 1.1.0 is `0x0110`), and the keyboard interface is named `Deck USB XXXX`, so a desktop app can read both without opening the device.
+- **Updating.** `MacApp/UsbReceivers/` and `WindowsApp/src/receiver.rs`, `src/win/usb.rs` open the serial port at 1200 baud, which restarts the board into its bootloader, and send the image with Nordic's serial DFU protocol, like `adafruit-nrfutil`.
 - The Bluetooth task answers keepalives and queues everything else; `loop()` types. A full queue slows the Bluetooth link down rather than losing text.
 - **Latency.** The phone decides the Bluetooth connection interval. The firmware asks for 15 ms, the fastest iOS allows, and asks again every 5 seconds, up to 6 times, while the link is slower. `just monitor-usb` shows the interval in use. While a phone is connected the board advertises only every 417.5 ms and reserves 5 ms per connection event, so the radio is free for commands. Moves that queued up behind a key press are merged into one report.
 

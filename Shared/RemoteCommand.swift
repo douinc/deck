@@ -61,10 +61,16 @@ enum SnapStrength: String, CaseIterable, Identifiable {
 enum PointerMessage: Equatable {
     /// Receiver → remote notification, never sent as a pointer command.
     static let snapped = "ptr:snapped"
+    /// Receiver → remote answer to every `release`: this receiver can drag.
+    /// Those up to 2.5.0 stay silent.
+    static let canDrag = "ptr:candrag"
 
     case move(dx: Double, dy: Double)   // Relative cursor motion in points (y grows downward)
     case click                          // Left click at the current cursor position
     case rightClick                     // Right click there; receivers up to 2.4.0 ignore it
+    case press                          // Left button down, for a drag. Moves until `release` drag.
+    case hold                           // Still down: re-sent as a heartbeat, or the receiver lets go
+    case release                        // Left button up. Harmless when it isn't down.
     case scroll(dx: Double, dy: Double) // Move the content under the cursor by this many points (y grows downward)
     case spotlight(Bool)                // Dim the Mac's screen around the cursor; re-sent as a heartbeat while on
     case snap(Bool)                     // Pull the cursor toward nearby clickable elements; sent as each hold begins
@@ -80,6 +86,12 @@ enum PointerMessage: Equatable {
             return "\(Self.prefix)click"
         case .rightClick:
             return "\(Self.prefix)rclick"
+        case .press:
+            return "\(Self.prefix)down"
+        case .hold:
+            return "\(Self.prefix)hold"
+        case .release:
+            return "\(Self.prefix)up"
         case .scroll(let dx, let dy):
             return String(format: "\(Self.prefix)sc:%.1f,%.1f", dx, dy)
         case .spotlight(let on):
@@ -100,6 +112,18 @@ enum PointerMessage: Equatable {
         }
         if body == "rclick" {
             self = .rightClick
+            return
+        }
+        if body == "down" {
+            self = .press
+            return
+        }
+        if body == "hold" {
+            self = .hold
+            return
+        }
+        if body == "up" {
+            self = .release
             return
         }
         if body == "spot:1" || body == "spot:0" {

@@ -23,6 +23,8 @@ pub const HELLO_PREFIX: &str = "hello:";
 pub const KEEPALIVE_ACK: &str = "keepalive_ack";
 /// Optional receiver notification sent only to the originating remote.
 pub const POINTER_SNAPPED: &str = "ptr:snapped";
+/// Answers every `ptr:up`: tells the remote this receiver can drag.
+pub const POINTER_CAN_DRAG: &str = "ptr:candrag";
 /// A remote unheard from for this long is dropped from the connected list.
 pub const STALE_TIMEOUT_SECS: u64 = 15;
 /// Cap on `kbd:e:` backspaces, so one message can't wipe a document.
@@ -72,6 +74,12 @@ pub enum PointerMessage {
     Click,
     /// Right click at the cursor.
     RightClick,
+    /// Primary button down, for a drag.
+    Press,
+    /// Still down; re-sent every 0.5 s while dragging.
+    Hold,
+    /// Primary button up. Harmless when it isn't down.
+    Release,
     /// Move the content under the cursor by (dx, dy) points, y down (natural).
     Scroll { dx: f64, dy: f64 },
     /// Spotlight on/off; "on" is re-sent every 0.5 s while held.
@@ -260,6 +268,9 @@ fn parse_pointer(body: &str) -> Option<PointerMessage> {
     match body {
         "click" => return Some(PointerMessage::Click),
         "rclick" => return Some(PointerMessage::RightClick),
+        "down" => return Some(PointerMessage::Press),
+        "hold" => return Some(PointerMessage::Hold),
+        "up" => return Some(PointerMessage::Release),
         "spot:1" => return Some(PointerMessage::Spotlight(true)),
         "spot:0" => return Some(PointerMessage::Spotlight(false)),
         "snap:1" => return Some(PointerMessage::Snap(true)),
@@ -400,6 +411,9 @@ mod tests {
         assert_eq!(ptr("ptr:sc:0.0,-4.2"), Some(PointerMessage::Scroll { dx: 0.0, dy: -4.2 }));
         assert_eq!(ptr("ptr:click"), Some(PointerMessage::Click));
         assert_eq!(ptr("ptr:rclick"), Some(PointerMessage::RightClick));
+        assert_eq!(ptr("ptr:down"), Some(PointerMessage::Press));
+        assert_eq!(ptr("ptr:hold"), Some(PointerMessage::Hold));
+        assert_eq!(ptr("ptr:up"), Some(PointerMessage::Release));
         assert_eq!(ptr("ptr:spot:1"), Some(PointerMessage::Spotlight(true)));
         assert_eq!(ptr("ptr:spot:0"), Some(PointerMessage::Spotlight(false)));
         assert_eq!(ptr("ptr:snap:1"), Some(PointerMessage::Snap(true)));

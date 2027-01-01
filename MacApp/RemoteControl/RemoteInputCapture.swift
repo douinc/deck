@@ -6,7 +6,8 @@ final class RemoteInputCapture {
 
     enum Input {
         case key(KeyboardMessage)
-        case click(PointerMessage)
+        /// A click, or the start, heartbeat or end of a drag
+        case button(PointerMessage)
         case move(dx: Double, dy: Double)
         case scroll(dx: Double, dy: Double)
         case modifiers(KeyboardMessage.Modifiers)
@@ -43,6 +44,18 @@ final class RemoteInputCapture {
     private var tapTimer: Timer?
     private var drainTimer: Timer?
     private var cursorHidden = false
+
+    /// Set once the receiver says it can drag. Others only get whole clicks.
+    var canDrag = false
+    /// The left button is down and it isn't decided yet: a click or a drag.
+    /// Holds the motion so far, so the drag starts where the button went down.
+    private var undecided: CGPoint?
+    private var isDragging = false
+    private var dragTimer: Timer?
+    /// How far the mouse moves, or how long the button is held, to make a drag
+    private static let dragDistance: CGFloat = 3
+    private static let dragDelay: TimeInterval = 0.4
+    private static let dragHeartbeat: TimeInterval = 0.5
     /// Where an app that posts mouse events last put the cursor
     private var postedLocation = CGPoint.zero
 
@@ -71,6 +84,7 @@ final class RemoteInputCapture {
 
     func stop() {
         guard isActive else { return }
+        leftButtonUp(cancelled: true)
         isActive = false
         resetTaps()
         CGAssociateMouseAndMouseCursorPosition(1)
@@ -169,13 +183,15 @@ final class RemoteInputCapture {
             return false   // Otherwise the Mac would think a modifier is still down
         case .mouseMoved, .leftMouseDragged, .rightMouseDragged, .otherMouseDragged:
             let motion = motion(of: event)
-            if motion != .zero { onInput?(.move(dx: motion.x, dy: motion.y)) }
+            if motion != .zero { moved(motion) }
         case .leftMouseDown:
             resetTaps()
-            onInput?(.click(.click))
+            leftButtonDown()
+        case .leftMouseUp:
+            leftButtonUp()
         case .rightMouseDown:
             resetTaps()
-            onInput?(.click(.rightClick))
+            onInput?(.button(.rightClick))
         case .scrollWheel:
             let dx = event.getDoubleValueField(.scrollWheelEventPointDeltaAxis2)
             let dy = event.getDoubleValueField(.scrollWheelEventPointDeltaAxis1)
@@ -184,6 +200,59 @@ final class RemoteInputCapture {
             break
         }
         return true
+    }
+
+    // MARK: - Click or drag
+
+    private func leftButtonDown() {
+        guard canDrag else {
+            onInput?(.button(.click))
+            return
+        }
+        undecided = .zero
+        // Held still: also a drag, for things that react to a long press
+        startDragTimer(Self.dragDelay, repeats: false) { $0.startDrag() }
+    }
+
+    private func moved(_ motion: CGPoint) {
+        if let sum = undecided {
+            let sum = CGPoint(x: sum.x + motion.x, y: sum.y + motion.y)
+            undecided = sum
+            if hypot(sum.x, sum.y) > Self.dragDistance { startDrag() }
+        } else {
+            onInput?(.move(dx: motion.x, dy: motion.y))
+        }
+    }
+
+    private func startDrag() {
+        guard let motion = undecided else { return }
+        undecided = nil
+        isDragging = true
+        onInput?(.button(.press))
+        if motion != .zero { onInput?(.move(dx: motion.x, dy: motion.y)) }
+        startDragTimer(Self.dragHeartbeat, repeats: true) { $0.onInput?(.button(.hold)) }
+    }
+
+    /// - Parameter cancelled: control is ending, so an undecided press is dropped
+    private func leftButtonUp(cancelled: Bool = false) {
+        dragTimer?.invalidate()
+        dragTimer = nil
+        if isDragging {
+            isDragging = false
+            onInput?(.button(.release))
+        } else if let motion = undecided, !cancelled {
+            undecided = nil
+            onInput?(.button(.click))
+            if motion != .zero { onInput?(.move(dx: motion.x, dy: motion.y)) }
+        }
+        undecided = nil
+    }
+
+    private func startDragTimer(_ interval: TimeInterval, repeats: Bool, _ action: @escaping (RemoteInputCapture) -> Void) {
+        dragTimer?.invalidate()
+        let timer = Timer(timeInterval: interval, repeats: repeats) { [weak self] _ in self.map(action) }
+        RunLoop.main.add(timer, forMode: .common)
+        dragTimer = timer
     }
 
     /// How far the mouse moved. Screen sharing and KVM apps post events with

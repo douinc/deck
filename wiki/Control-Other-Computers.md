@@ -30,7 +30,8 @@ Control returns to the Mac by itself if the connection drops, the Mac sleeps or 
 
 ## Limits
 
-- The protocol has whole key presses and clicks only: no dragging, no holding a key down in games, no F1 to F12.
+- Dragging needs Deck 2.6.0 on the other computer, or a USB receiver with firmware 1.1.0 ([update it](USB-Receiver#update)). Older ones get whole clicks. Only the left button drags.
+- The protocol has whole key presses only: no holding a key down in games, no F1 to F12.
 - Keys are sent as the characters of the Mac's Latin layout. Through a USB receiver, the other computer's own input source composes Korean and Japanese; ⌃Space switches it on a Mac, but there is no 한/영 key for Windows yet. A Mac or Windows PC running Deck gets Latin letters only.
 - A USB receiver plugged into this same Mac blocks control of all USB receivers, because its key presses would be captured and sent again without end.
 - The link is not encrypted, like every Deck connection. Don't type passwords through it.

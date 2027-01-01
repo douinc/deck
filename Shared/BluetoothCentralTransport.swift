@@ -25,6 +25,8 @@ final class BluetoothCentralTransport: NSObject {
     /// The Mac acknowledged something, proving the link works in both directions.
     var onAlive: (() -> Void)?
     var onSnap: (() -> Void)?
+    /// The receiver answered a `release`: it understands drags.
+    var onCanDrag: (() -> Void)?
     /// Human-readable state for the diagnostics screen.
     var onStateChanged: ((String) -> Void)?
 
@@ -254,6 +256,8 @@ final class BluetoothCentralTransport: NSObject {
         guard let sessionID, let entry = entries[sessionID], entry.isReady,
               let command = entry.command,
               let data = wireString.data(using: .utf8) else { return false }
+        // Motion comes first, so a click or a drop lands where the cursor ended up
+        flushMove(force: true)
         entry.peripheral.writeValue(data, for: command, type: .withResponse)
         return true
     }
@@ -280,12 +284,14 @@ final class BluetoothCentralTransport: NSObject {
         flushMove()
     }
 
-    private func flushMove() {
+    /// - Parameter force: send even if the transmit queue is full, with response.
+    private func flushMove(force: Bool = false) {
         guard let sessionID, let entry = entries[sessionID], entry.isReady,
               let command = entry.command else { return }
         let limit = entry.peripheral.maximumWriteValueLength(for: .withoutResponse)
 
-        if pendingDX != 0 || pendingDY != 0, entry.peripheral.canSendWriteWithoutResponse {
+        if pendingDX != 0 || pendingDY != 0, force || entry.peripheral.canSendWriteWithoutResponse {
+            let type: CBCharacteristicWriteType = entry.peripheral.canSendWriteWithoutResponse ? .withoutResponse : .withResponse
             var wire = PointerMessage.move(dx: pendingDX, dy: pendingDY).wireString
             if wire.utf8.count > limit {
                 // Smallest possible MTU: whole points still fit.
@@ -294,11 +300,12 @@ final class BluetoothCentralTransport: NSObject {
             pendingDX = 0
             pendingDY = 0
             if let data = wire.data(using: .utf8), data.count <= limit {
-                entry.peripheral.writeValue(data, for: command, type: .withoutResponse)
+                entry.peripheral.writeValue(data, for: command, type: type)
             }
         }
 
-        if pendingScrollDX != 0 || pendingScrollDY != 0, entry.peripheral.canSendWriteWithoutResponse {
+        if pendingScrollDX != 0 || pendingScrollDY != 0, force || entry.peripheral.canSendWriteWithoutResponse {
+            let type: CBCharacteristicWriteType = entry.peripheral.canSendWriteWithoutResponse ? .withoutResponse : .withResponse
             var wire = PointerMessage.scroll(dx: pendingScrollDX, dy: pendingScrollDY).wireString
             if wire.utf8.count > limit {
                 wire = String(format: "ptr:sc:%.0f,%.0f", pendingScrollDX, pendingScrollDY)
@@ -306,7 +313,7 @@ final class BluetoothCentralTransport: NSObject {
             pendingScrollDX = 0
             pendingScrollDY = 0
             if let data = wire.data(using: .utf8), data.count <= limit {
-                entry.peripheral.writeValue(data, for: command, type: .withoutResponse)
+                entry.peripheral.writeValue(data, for: command, type: type)
             }
         }
     }
@@ -474,6 +481,7 @@ extension BluetoothCentralTransport: CBPeripheralDelegate {
             guard error == nil, peripheral.identifier == sessionID else { return }
             onAlive?()
             if characteristic.value == Data(PointerMessage.snapped.utf8) { onSnap?() }
+            if characteristic.value == Data(PointerMessage.canDrag.utf8) { onCanDrag?() }
             return
         }
 

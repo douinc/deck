@@ -17,6 +17,13 @@
 
 using namespace deck;
 
+#define TEXT_(x) #x
+#define TEXT(x) TEXT_(x)
+// The desktop apps find the version of the firmware they carry by this text.
+static const char kVersionText[] =
+    "DECK-USB-FIRMWARE " TEXT(DECK_FIRMWARE_MAJOR) "." TEXT(DECK_FIRMWARE_MINOR) "." TEXT(DECK_FIRMWARE_PATCH);
+static_assert(DECK_FIRMWARE_MINOR <= 9 && DECK_FIRMWARE_PATCH <= 9, "USB has one digit for each");
+
 // MARK: - USB
 
 enum { REPORT_KEYBOARD = 1, REPORT_MOUSE };
@@ -109,6 +116,20 @@ static const uint32_t kTypingHoldMs = 3;
 static Accumulator motion;
 static Accumulator scrolling;
 
+// The left button during a drag. Every mouse report repeats the buttons.
+static bool dragging = false;
+static uint32_t dragHeardAt = 0;
+
+static void setDragging(bool on) {
+  if (on) dragHeardAt = millis();
+  if (on == dragging) return;
+  MouseReport report = {};
+  report.buttons = on ? 1 : 0;
+  const bool sent = sendReport(REPORT_MOUSE, &report, sizeof(report));
+  // If letting go didn't get through, stay in the drag: its timeout tries again
+  dragging = on ? sent : !sent && TinyUSBDevice.mounted();
+}
+
 static void act(const Message &m) {
   switch (m.kind) {
     case Kind::Next: case Kind::Previous: case Kind::Start: case Kind::End: case Kind::Black:
@@ -117,6 +138,7 @@ static void act(const Message &m) {
 
     case Kind::Move: {
       MouseReport report = {};
+      report.buttons = dragging ? 1 : 0;
       int16_t x, y;
       motion.add(m.dx, m.dy, x, y);
       report.x = x;
@@ -124,7 +146,17 @@ static void act(const Message &m) {
       if (x || y) sendReport(REPORT_MOUSE, &report, sizeof(report));
       break;
     }
+    case Kind::Press:
+      setDragging(true);
+      break;
+    case Kind::Hold:
+      if (dragging) dragHeardAt = millis();
+      break;
+    case Kind::Release:
+      setDragging(false);
+      break;
     case Kind::Click: case Kind::RightClick: {
+      setDragging(false);
       MouseReport report = {};
       report.buttons = m.kind == Kind::RightClick ? 2 : 1;
       sendReport(REPORT_MOUSE, &report, sizeof(report));
@@ -139,6 +171,7 @@ static void act(const Message &m) {
       scrollNotches(m.dx, m.dy, host(), wheel, pan);
       scrolling.add(pan, wheel, stepPan, stepWheel);
       MouseReport report = {};
+      report.buttons = dragging ? 1 : 0;
       report.wheel = constrain(stepWheel, -127, 127);
       report.pan = constrain(stepPan, -127, 127);
       if (report.wheel || report.pan) sendReport(REPORT_MOUSE, &report, sizeof(report));
@@ -246,7 +279,9 @@ static void onWrite(uint16_t conn, BLECharacteristic *, uint8_t *data, uint16_t 
   remotes[conn].lastHeard = millis();
   remotes[conn].active = true;
 
-  if (parse(reinterpret_cast<char *>(data), len).kind == Kind::Keepalive) {
+  const Kind kind = parse(reinterpret_cast<char *>(data), len).kind;
+  if (kind == Kind::Release && ack.notifyEnabled(conn)) ack.notify(conn, kCanDrag, strlen(kCanDrag));
+  if (kind == Kind::Keepalive) {
     if (ack.notifyEnabled(conn)) ack.notify(conn, kKeepaliveAck, strlen(kKeepaliveAck));
     return;
   }
@@ -272,6 +307,9 @@ static void onDisconnect(uint16_t conn, uint8_t) {
   advertise();
 }
 
+// The remote lists receivers by this name, so two boards need two names.
+static char name[16];
+
 static void startBluetooth() {
   Bluefruit.autoConnLed(false);
   // Full-size packets, but only 5 ms of radio time reserved per connection
@@ -289,10 +327,6 @@ static void startBluetooth() {
   Bluefruit.setEventCallback(onBluetoothEvent);
   Bluefruit.Periph.setConnectCallback(onConnect);
   Bluefruit.Periph.setDisconnectCallback(onDisconnect);
-
-  // The remote lists receivers by this name, so two boards need two names.
-  char name[16];
-  snprintf(name, sizeof(name), "Deck USB %04X", static_cast<unsigned>(NRF_FICR->DEVICEADDR[0] & 0xFFFF));
 
   service.begin();
   command.setProperties(CHR_PROPS_WRITE | CHR_PROPS_WRITE_WO_RESP);
@@ -359,6 +393,7 @@ static void logStatus() {
   if (millis() - last < 2000) return;
   last = millis();
   if (!Serial) return;
+  Serial.println(kVersionText);
   Serial.printf("host=%s bluetooth=%u queued=%u\n", host() == Host::Apple ? "apple" : "pc",
                 static_cast<unsigned>(Bluefruit.connected()), static_cast<unsigned>(uxQueueMessagesWaiting(packets)));
   for (uint16_t conn = 0; conn < BLE_MAX_CONNECTION; conn++) {
@@ -380,6 +415,10 @@ void setup() {
 
   TinyUSBDevice.setManufacturerDescriptor("DOU Inc.");
   TinyUSBDevice.setProductDescriptor("Deck USB Receiver");
+  TinyUSBDevice.setDeviceVersion(DECK_FIRMWARE_MAJOR << 8 | DECK_FIRMWARE_MINOR << 4 | DECK_FIRMWARE_PATCH);
+  // Also the keyboard's USB name, so a computer can tell which receiver this is
+  snprintf(name, sizeof(name), "Deck USB %04X", static_cast<unsigned>(NRF_FICR->DEVICEADDR[0] & 0xFFFF));
+  hid.setStringDescriptor(name);
   hid.setPollInterval(1);
   hid.setReportDescriptor(kReportDescriptor, sizeof(kReportDescriptor));
   hid.begin();
@@ -402,6 +441,9 @@ void loop() {
     while (xQueuePeek(packets, &next, 0) == pdTRUE && mergeMotion(message, parse(next.data, next.len)))
       xQueueReceive(packets, &next, 0);
     act(message);
+  } else if (dragging && millis() - dragHeardAt > kDragTimeoutMs) {
+    // Only with an empty queue: a heartbeat may still be waiting in it
+    setDragging(false);
   }
 
   // Moved to another computer without losing power (a KVM switch): look again.

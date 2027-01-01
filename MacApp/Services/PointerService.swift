@@ -23,6 +23,12 @@ final class PointerService {
     private var motion = SnapMotion()
     private var feedback = SnapFeedback()
     private var lastMove = Date.distantPast
+    private var isDragging = false
+    private var dragTimer: Timer?
+    private let dragTimeout: TimeInterval = 2.0
+    private var clickCount: Int64 = 1
+    private var lastClickTime: TimeInterval = 0
+    private var lastClickLocation = CGPoint.zero
     // After a pause the cursor may have been moved by the Mac's own mouse
     private let freePositionLifetime: TimeInterval = 1.0
 
@@ -50,10 +56,21 @@ final class PointerService {
             move(dx: dx, dy: dy, onSnap: onSnap)
         case .click:
             stopSnap()
+            endDrag()
             click(.left)
+            snapService.invalidate()
+        case .press:
+            stopSnap()
+            startDrag()
+        case .hold:
+            if isDragging { keepDragging() }
+        case .release:
+            guard isDragging else { break }
+            endDrag()
             snapService.invalidate()
         case .rightClick:
             stopSnap()
+            endDrag()
             click(.right)
             snapService.invalidate()
         case .scroll(let dx, let dy):
@@ -80,7 +97,7 @@ final class PointerService {
     }
 
     private func move(dx: Double, dy: Double, onSnap: () -> Void) {
-        if snapService.isEnabled {
+        if snapService.isEnabled, !isDragging {
             moveSnapped(dx: dx, dy: dy, onSnap: onSnap)
             return
         }
@@ -172,11 +189,12 @@ final class PointerService {
 
     private func postMove(to target: CGPoint, from current: CGPoint) {
         let source = CGEventSource(stateID: .hidSystemState)
-        let event = CGEvent(mouseEventSource: source, mouseType: .mouseMoved,
+        let event = CGEvent(mouseEventSource: source, mouseType: isDragging ? .leftMouseDragged : .mouseMoved,
                             mouseCursorPosition: target, mouseButton: .left)
         // Some apps read the deltas rather than the absolute position
         event?.setIntegerValueField(.mouseEventDeltaX, value: Int64(target.x - current.x))
         event?.setIntegerValueField(.mouseEventDeltaY, value: Int64(target.y - current.y))
+        if isDragging { event?.setIntegerValueField(.mouseEventClickState, value: clickCount) }
         event?.post(tap: .cghidEventTap)
     }
 
@@ -200,18 +218,70 @@ final class PointerService {
         event?.post(tap: .cghidEventTap)
     }
 
+    // MARK: - Dragging
+
+    private func startDrag() {
+        guard !isDragging else { return keepDragging() }
+        countClick()
+        postLeftButton(down: true)
+        isDragging = true
+        keepDragging()
+    }
+
+    private func endDrag() {
+        guard isDragging else { return }
+        dragTimer?.invalidate()
+        dragTimer = nil
+        isDragging = false
+        postLeftButton(down: false)
+    }
+
+    /// A remote that disappears mid-drag must not leave the button down.
+    private func keepDragging() {
+        dragTimer?.invalidate()
+        let timer = Timer(timeInterval: dragTimeout, repeats: false) { [weak self] _ in self?.endDrag() }
+        RunLoop.main.add(timer, forMode: .common)
+        dragTimer = timer
+    }
+
+    private func postLeftButton(down: Bool) {
+        let event = CGEvent(mouseEventSource: CGEventSource(stateID: .hidSystemState),
+                            mouseType: down ? .leftMouseDown : .leftMouseUp,
+                            mouseCursorPosition: cursorLocation, mouseButton: .left)
+        event?.setIntegerValueField(.mouseEventClickState, value: clickCount)
+        event?.post(tap: .cghidEventTap)
+    }
+
+    /// macOS doesn't count posted clicks itself: without this, two quick
+    /// clicks never make a double click.
+    private func countClick() {
+        let location = cursorLocation
+        let now = CACurrentMediaTime()
+        let isNext = now - lastClickTime < NSEvent.doubleClickInterval
+            && hypot(location.x - lastClickLocation.x, location.y - lastClickLocation.y) < 5
+        clickCount = isNext ? clickCount + 1 : 1
+        lastClickTime = now
+        lastClickLocation = location
+    }
+
     private func click(_ button: CGMouseButton) {
-        let isRight = button == .right
+        if button == .left {
+            countClick()
+            postLeftButton(down: true)
+            usleep(10000) // 10ms
+            postLeftButton(down: false)
+            return
+        }
         let location = cursorLocation
         let source = CGEventSource(stateID: .hidSystemState)
 
-        let down = CGEvent(mouseEventSource: source, mouseType: isRight ? .rightMouseDown : .leftMouseDown,
+        let down = CGEvent(mouseEventSource: source, mouseType: .rightMouseDown,
                            mouseCursorPosition: location, mouseButton: button)
         down?.post(tap: .cghidEventTap)
 
         usleep(10000) // 10ms
 
-        let up = CGEvent(mouseEventSource: source, mouseType: isRight ? .rightMouseUp : .leftMouseUp,
+        let up = CGEvent(mouseEventSource: source, mouseType: .rightMouseUp,
                          mouseCursorPosition: location, mouseButton: button)
         up?.post(tap: .cghidEventTap)
     }

@@ -14,7 +14,8 @@ struct DeckMacApp: App {
             MenuBarView(
                 viewModel: coordinator.menuBarViewModel,
                 preferences: coordinator.preferences,
-                remoteControl: coordinator.remoteControl
+                remoteControl: coordinator.remoteControl,
+                usbReceivers: .shared
             )
         } label: {
             MenuBarIcon(isConnected: coordinator.menuBarViewModel.isConnected)
@@ -150,6 +151,8 @@ struct SettingsView: View {
             Section("General") {
                 Toggle("Launch at Login", isOn: $preferences.launchAtLogin)
             }
+
+            UsbReceiversSection(service: .shared)
 
             Section("Permissions") {
                 HStack {

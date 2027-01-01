@@ -1,6 +1,5 @@
 import AppKit
 import Combine
-import IOKit
 
 /// Controls another computer with this Mac's keyboard and trackpad, through
 /// any Deck receiver in Bluetooth range: a USB receiver, or a Mac or Windows PC
@@ -185,7 +184,7 @@ final class RemoteControlService: ObservableObject {
     private func connect(to computer: RemoteComputer) {
         let receiver = computer.receiver
         // Its own key presses would come back in and be sent again, forever
-        if nearby[receiver] == .usb || receiver.hasPrefix("Deck USB "), Self.receiverIsPluggedInHere() {
+        if nearby[receiver] == .usb || receiver.hasPrefix("Deck USB "), Self.isPluggedInHere(receiver) {
             return fail(.pluggedInHere)
         }
         guard AXIsProcessTrusted() else {
@@ -269,7 +268,7 @@ final class RemoteControlService: ObservableObject {
         switch input {
         case .key(let message):
             for part in message.split(maxBytes: transport.maximumMessageLength) { sendConfirmed(part.wireString) }
-        case .click(let message):
+        case .button(let message):
             sendConfirmed(message.wireString)
         case .move(let dx, let dy):
             transport.sendMove(dx: dx, dy: dy)
@@ -307,6 +306,7 @@ final class RemoteControlService: ObservableObject {
                 self.confirmed += 1
             }
         }
+        transport.onCanDrag = { [weak self] in self?.capture.canDrag = true }
         transport.onConnected = { [weak self] receiver in self?.connected(receiver) }
         transport.onConnectionEnded = { [weak self] receiver, _ in self?.connectionEnded(receiver) }
         return transport
@@ -314,6 +314,10 @@ final class RemoteControlService: ObservableObject {
 
     private func connected(_ receiver: String) {
         linked = receiver
+        // A receiver that can drag answers this. It also lets go of a button
+        // an earlier connection may have left down.
+        capture.canDrag = false
+        transport.send(PointerMessage.release.wireString)
         lastAlive = Date()
         startKeepalive()
         guard phase == .connecting(receiver) else { return }
@@ -359,18 +363,9 @@ final class RemoteControlService: ObservableObject {
         }
     }
 
-    /// True if any Deck USB receiver is in one of this Mac's own ports. It
-    /// can't be matched to a Bluetooth name, so one here blocks them all.
-    private static func receiverIsPluggedInHere() -> Bool {
-        var iterator: io_iterator_t = 0
-        guard IOServiceGetMatchingServices(kIOMainPortDefault, IOServiceMatching("IOUSBHostDevice"), &iterator) == KERN_SUCCESS
-        else { return false }
-        defer { IOObjectRelease(iterator) }
-        while case let device = IOIteratorNext(iterator), device != 0 {
-            defer { IOObjectRelease(device) }
-            let name = IORegistryEntryCreateCFProperty(device, "USB Product Name" as CFString, nil, 0)?.takeRetainedValue()
-            if name as? String == "Deck USB Receiver" { return true }
-        }
-        return false
+    /// True if `receiver` is, or may be, in one of this Mac's own ports: its
+    /// keys would come straight back. Old firmware doesn't say which one it is.
+    private static func isPluggedInHere(_ receiver: String) -> Bool {
+        UsbReceiver.connected().contains { $0.firmware != .missing && ($0.name == nil || $0.name == receiver) }
     }
 }

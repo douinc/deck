@@ -103,6 +103,7 @@
 "End slideshow" = "Terminar presentación";
 "Ends %@" = "Termina: %@";
 "Find **Deck** in the list and turn its switch **on**." = "Busca **Deck** en la lista y **activa** su interruptor.";
+"Firmware %@" = "Firmware %@";
 "Fix in System Settings…" = "Solucionar en Ajustes del Sistema…";
 "Fix: Allow Deck in System Settings…" = "Solución: permitir Deck en Ajustes del Sistema…";
 "Fix: Allow Deck on the Local Network…" = "Solución: permitir Deck en la red local…";
@@ -137,6 +138,7 @@
 "If asked to find devices on your network, tap **Allow**." = "Si te pide buscar dispositivos en tu red, toca **Permitir**.";
 "If your Mac asks to let Deck find devices on your network, click Allow." = "Si tu Mac pregunta si Deck puede buscar dispositivos en tu red, haz clic en Permitir.";
 "In the Bar" = "En la barra";
+"Install %@" = "Instalar %@";
 "Install Deck on your Mac" = "Instala Deck en tu Mac";
 "Interval" = "Intervalo";
 "Invert Crown" = "Invertir corona";
@@ -212,6 +214,7 @@
 "Permissions" = "Permisos";
 "Pink" = "Rosa";
 "Plug a Deck USB receiver into the other computer, or open Deck there" = "Conecta un receptor Deck USB al otro ordenador o abre Deck en él";
+"Plug a Deck USB receiver into this Mac to see its firmware version and update it." = "Conecta un receptor Deck USB a este Mac para ver la versión de su firmware y actualizarlo.";
 "Pointer" = "Puntero";
 "Pointer active" = "Puntero activo";
 "Pointer Mode" = "Modo del puntero";
@@ -233,7 +236,13 @@
 "Restart to Update (v%@)" = "Reiniciar para actualizar (v%@)";
 "Right click" = "Clic derecho";
 "Tap shift 5 times to return to your Mac" = "Pulsa shift 5 veces para volver a tu Mac";
+"The update didn't finish. Try again. If that doesn't help, unplug the receiver and plug it in first." = "La actualización no terminó. Inténtalo de nuevo. Si no funciona, desconecta antes el receptor y vuelve a conectarlo.";
+"The update didn't start, and the receiver works as before. Unplug it, plug it in and try again." = "La actualización no empezó y el receptor funciona como antes. Desconéctalo, vuelve a conectarlo e inténtalo de nuevo.";
 "Turn on Bluetooth to control another computer." = "Activa el Bluetooth para controlar otro ordenador.";
+"Up to date" = "Actualizado";
+"Update Deck USB Receiver…" = "Actualizar receptor Deck USB…";
+"Update to %@" = "Actualizar a %@";
+"Updating… Keep the receiver plugged in." = "Actualizando… No desconectes el receptor.";
 "USB Receivers" = "Receptores USB";
 "Receiver Name" = "Nombre del receptor";
 "Icon" = "Icono";
@@ -330,6 +339,7 @@
 "Version %@" = "Versión %@";
 "View on GitHub" = "Ver en GitHub";
 "Wait 3 seconds between flicks so you don’t skip slides by accident." = "Espera 3 segundos entre giros para no saltarte diapositivas sin querer.";
+"Waiting for firmware" = "Esperando el firmware";
 "Waiting for your iPhone…" = "Esperando a tu iPhone…";
 "We found these devices nearby." = "Encontramos estos dispositivos cerca.";
 "We'll guide you through each step" = "Te guiamos en cada paso";

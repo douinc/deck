@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.6.0
+
+- Drag with the mouse while your Mac controls another computer: move windows and files, select text, or press and hold. Deck on the other computer needs this version, and a Deck USB receiver needs firmware 1.1.0. Without it, clicks work as before.
+- Update Deck USB receivers from Deck for Mac or Windows. Plug one in to see its firmware version and update it in about ten seconds: on Mac in Settings → **USB Receivers**, on Windows in the tray menu.
+- Two quick clicks sent to a Mac now count as a double click.
+
 ## v2.5.1
 
 - Deck for Mac and Windows now updates itself. It checks once a day and prepares the new version in the background. Deck never restarts on its own: the new version opens the next time you start Deck, or right away with **Restart to Update** in its menu.

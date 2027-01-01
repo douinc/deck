@@ -84,6 +84,7 @@ final class AppCoordinator: ObservableObject {
         startListening()
 
         remoteControl.start()
+        UsbReceiverService.shared.start()
         computerDock.start()
 
         // Watch for Accessibility being turned on — from the setup guide, the

@@ -103,6 +103,7 @@
 "End slideshow" = "End slideshow";
 "Ends %@" = "Ends %@";
 "Find **Deck** in the list and turn its switch **on**." = "Find **Deck** in the list and turn its switch **on**.";
+"Firmware %@" = "Firmware %@";
 "Fix in System Settings…" = "Fix in System Settings…";
 "Fix: Allow Deck in System Settings…" = "Fix: Allow Deck in System Settings…";
 "Fix: Allow Deck on the Local Network…" = "Fix: Allow Deck on the Local Network…";
@@ -137,6 +138,7 @@
 "If asked to find devices on your network, tap **Allow**." = "If asked to find devices on your network, tap **Allow**.";
 "If your Mac asks to let Deck find devices on your network, click Allow." = "If your Mac asks to let Deck find devices on your network, click Allow.";
 "In the Bar" = "In the Bar";
+"Install %@" = "Install %@";
 "Install Deck on your Mac" = "Install Deck on your Mac";
 "Interval" = "Interval";
 "Invert Crown" = "Invert Crown";
@@ -212,6 +214,7 @@
 "Permissions" = "Permissions";
 "Pink" = "Pink";
 "Plug a Deck USB receiver into the other computer, or open Deck there" = "Plug a Deck USB receiver into the other computer, or open Deck there";
+"Plug a Deck USB receiver into this Mac to see its firmware version and update it." = "Plug a Deck USB receiver into this Mac to see its firmware version and update it.";
 "Pointer" = "Pointer";
 "Pointer active" = "Pointer active";
 "Pointer Mode" = "Pointer Mode";
@@ -233,7 +236,13 @@
 "Restart to Update (v%@)" = "Restart to Update (v%@)";
 "Right click" = "Right click";
 "Tap shift 5 times to return to your Mac" = "Tap shift 5 times to return to your Mac";
+"The update didn't finish. Try again. If that doesn't help, unplug the receiver and plug it in first." = "The update didn't finish. Try again. If that doesn't help, unplug the receiver and plug it in first.";
+"The update didn't start, and the receiver works as before. Unplug it, plug it in and try again." = "The update didn't start, and the receiver works as before. Unplug it, plug it in and try again.";
 "Turn on Bluetooth to control another computer." = "Turn on Bluetooth to control another computer.";
+"Up to date" = "Up to date";
+"Update Deck USB Receiver…" = "Update Deck USB Receiver…";
+"Update to %@" = "Update to %@";
+"Updating… Keep the receiver plugged in." = "Updating… Keep the receiver plugged in.";
 "USB Receivers" = "USB Receivers";
 "Receiver Name" = "Receiver Name";
 "Icon" = "Icon";
@@ -330,6 +339,7 @@
 "Version %@" = "Version %@";
 "View on GitHub" = "View on GitHub";
 "Wait 3 seconds between flicks so you don’t skip slides by accident." = "Wait 3 seconds between flicks so you don’t skip slides by accident.";
+"Waiting for firmware" = "Waiting for firmware";
 "Waiting for your iPhone…" = "Waiting for your iPhone…";
 "We found these devices nearby." = "We found these devices nearby.";
 "We'll guide you through each step" = "We'll guide you through each step";

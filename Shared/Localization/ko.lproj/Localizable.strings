@@ -103,6 +103,7 @@
 "End slideshow" = "슬라이드쇼 종료";
 "Ends %@" = "%@ 종료";
 "Find **Deck** in the list and turn its switch **on**." = "목록에서 **Deck**을 찾아 스위치를 **켜세요**.";
+"Firmware %@" = "펌웨어 %@";
 "Fix in System Settings…" = "시스템 설정에서 해결…";
 "Fix: Allow Deck in System Settings…" = "해결: 시스템 설정에서 Deck 허용…";
 "Fix: Allow Deck on the Local Network…" = "해결: 로컬 네트워크에서 Deck 허용…";
@@ -137,6 +138,7 @@
 "If asked to find devices on your network, tap **Allow**." = "네트워크의 기기를 찾도록 허용할지 물으면 **허용**을 탭하세요.";
 "If your Mac asks to let Deck find devices on your network, click Allow." = "Mac에서 Deck이 네트워크의 기기를 찾도록 허용할지 물으면 ‘허용’을 클릭하세요.";
 "In the Bar" = "막대에 표시";
+"Install %@" = "%@ 설치";
 "Install Deck on your Mac" = "Mac에 Deck 설치하기";
 "Interval" = "간격";
 "Invert Crown" = "크라운 반전";
@@ -212,6 +214,7 @@
 "Permissions" = "권한";
 "Pink" = "분홍색";
 "Plug a Deck USB receiver into the other computer, or open Deck there" = "다른 컴퓨터에 Deck USB 수신기를 꽂거나 Deck을 여세요";
+"Plug a Deck USB receiver into this Mac to see its firmware version and update it." = "Deck USB 수신기를 이 Mac에 꽂으면 펌웨어 버전을 확인하고 업데이트할 수 있어요.";
 "Pointer" = "포인터";
 "Pointer active" = "포인터 사용 중";
 "Pointer Mode" = "포인터 모드";
@@ -233,7 +236,13 @@
 "Restart to Update (v%@)" = "다시 시작하여 업데이트(v%@)";
 "Right click" = "오른쪽 클릭";
 "Tap shift 5 times to return to your Mac" = "shift를 5번 눌러 Mac으로 돌아오기";
+"The update didn't finish. Try again. If that doesn't help, unplug the receiver and plug it in first." = "업데이트를 마치지 못했어요. 다시 시도하세요. 그래도 안 되면 수신기를 뽑았다가 다시 꽂고 시도하세요.";
+"The update didn't start, and the receiver works as before. Unplug it, plug it in and try again." = "업데이트를 시작하지 못했어요. 수신기는 이전처럼 작동해요. 뽑았다가 다시 꽂고 시도하세요.";
 "Turn on Bluetooth to control another computer." = "다른 컴퓨터를 제어하려면 Bluetooth를 켜세요.";
+"Up to date" = "최신 버전";
+"Update Deck USB Receiver…" = "Deck USB 수신기 업데이트…";
+"Update to %@" = "%@(으)로 업데이트";
+"Updating… Keep the receiver plugged in." = "업데이트 중… 수신기를 뽑지 마세요.";
 "USB Receivers" = "USB 수신기";
 "Receiver Name" = "수신기 이름";
 "Icon" = "아이콘";
@@ -330,6 +339,7 @@
 "Version %@" = "버전 %@";
 "View on GitHub" = "GitHub에서 보기";
 "Wait 3 seconds between flicks so you don’t skip slides by accident." = "실수로 슬라이드를 건너뛰지 않도록 한 번 튕긴 뒤 3초 동안 기다려요.";
+"Waiting for firmware" = "펌웨어를 기다리는 중";
 "Waiting for your iPhone…" = "iPhone을 기다리는 중…";
 "We found these devices nearby." = "가까이 있는 디바이스를 찾았어요.";
 "We'll guide you through each step" = "단계마다 안내해 드려요";

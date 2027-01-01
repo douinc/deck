@@ -60,6 +60,9 @@ pub fn spawn(shared: Arc<Shared>, spotlight: SpotlightLink, rx: Receiver<Job>, f
         .expect("spawn input thread")
 }
 
+/// Without `ptr:hold` for this long, a drag's remote is gone: let go.
+const DRAG_TIMEOUT: Duration = Duration::from_secs(2);
+
 const FRAME: Duration = Duration::from_millis(16);
 
 struct Animation {
@@ -82,6 +85,8 @@ struct Worker {
     ime: ImeGuard,
     pointer: Accumulator,
     scroll: Accumulator,
+    /// The primary button is down for a drag; when its remote last said so.
+    drag: Option<Instant>,
 }
 
 impl Worker {
@@ -97,6 +102,7 @@ impl Worker {
             ime: ImeGuard::default(),
             pointer: Accumulator::default(),
             scroll: Accumulator::default(),
+            drag: None,
         }
     }
 
@@ -114,6 +120,15 @@ impl Worker {
                     Err(RecvTimeoutError::Timeout) => continue,
                     Err(RecvTimeoutError::Disconnected) => break,
                 }
+            } else if let Some(heard) = self.drag {
+                match rx.recv_timeout(DRAG_TIMEOUT.saturating_sub(heard.elapsed())) {
+                    Ok(job) => job,
+                    Err(RecvTimeoutError::Timeout) => {
+                        self.end_drag();
+                        continue;
+                    }
+                    Err(RecvTimeoutError::Disconnected) => break,
+                }
             } else if let Ok(job) = rx.recv() {
                 job
             } else {
@@ -124,11 +139,13 @@ impl Worker {
                 Job::AllDisconnected => {
                     self.owner = None;
                     self.stop_motion();
+                    self.end_drag();
                     self.ime.release();
                 }
                 Job::Quit => break,
             }
         }
+        self.end_drag();
         self.ime.release();
         self.spotlight.set(false);
     }
@@ -164,10 +181,24 @@ impl Worker {
             PointerMessage::Move { dx, dy } => self.move_by(dx, dy),
             PointerMessage::Click => {
                 self.stop_motion();
+                self.end_drag();
                 click(false);
             }
+            PointerMessage::Press => {
+                self.stop_motion();
+                if self.drag.replace(Instant::now()).is_none() {
+                    button(false, true);
+                }
+            }
+            PointerMessage::Hold => {
+                if let Some(heard) = &mut self.drag {
+                    *heard = Instant::now();
+                }
+            }
+            PointerMessage::Release => self.end_drag(),
             PointerMessage::RightClick => {
                 self.stop_motion();
+                self.end_drag();
                 click(true);
             }
             PointerMessage::Scroll { dx, dy } => {
@@ -186,6 +217,12 @@ impl Worker {
         }
     }
 
+    fn end_drag(&mut self) {
+        if self.drag.take().is_some() {
+            button(false, false);
+        }
+    }
+
     /// Moves by (dx, dy) points. Points are DIPs, so they are scaled by the
     /// DPI of the display under the cursor; this process is per-monitor
     /// aware, so cursor coordinates are physical pixels.
@@ -197,7 +234,8 @@ impl Worker {
             return;
         }
         let here = (current.x, current.y);
-        if self.owner.is_none() {
+        // Snapping would pull what is being dragged off its path.
+        if self.owner.is_none() || self.drag.is_some() {
             let wanted = (current.x.saturating_add(step_x), current.y.saturating_add(step_y));
             move_to(clamp_to_monitors(wanted, here));
             return;
@@ -486,13 +524,22 @@ fn move_to((x, y): (i32, i32)) {
     }
 }
 
-/// A primary or secondary click at the cursor. `SendInput` buttons are
-/// physical, so with swapped buttons the primary one is the right button.
+/// A primary or secondary click at the cursor.
 fn click(secondary: bool) {
-    let swapped = unsafe { GetSystemMetrics(SM_SWAPBUTTON) } != 0;
-    let (down, up) =
-        if swapped != secondary { (MOUSEEVENTF_RIGHTDOWN, MOUSEEVENTF_RIGHTUP) } else { (MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_LEFTUP) };
-    send(&[mouse(0, 0, 0, down)]);
+    button(secondary, true);
     thread::sleep(CLICK_HOLD);
-    send(&[mouse(0, 0, 0, up)]);
+    button(secondary, false);
+}
+
+/// Presses or releases a button at the cursor. `SendInput` buttons are
+/// physical, so with swapped buttons the primary one is the right button.
+fn button(secondary: bool, down: bool) {
+    let swapped = unsafe { GetSystemMetrics(SM_SWAPBUTTON) } != 0;
+    let flags = match (swapped != secondary, down) {
+        (true, true) => MOUSEEVENTF_RIGHTDOWN,
+        (true, false) => MOUSEEVENTF_RIGHTUP,
+        (false, true) => MOUSEEVENTF_LEFTDOWN,
+        (false, false) => MOUSEEVENTF_LEFTUP,
+    };
+    send(&[mouse(0, 0, 0, flags)]);
 }
