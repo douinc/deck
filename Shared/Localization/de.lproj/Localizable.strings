@@ -103,6 +103,7 @@
 "End slideshow" = "Präsentation beenden";
 "Ends %@" = "Ende: %@";
 "Find **Deck** in the list and turn its switch **on**." = "Suche **Deck** in der Liste und schalte es **ein**.";
+"Firmware %@" = "Firmware %@";
 "Fix in System Settings…" = "In den Systemeinstellungen beheben…";
 "Fix: Allow Deck in System Settings…" = "Beheben: Deck in den Systemeinstellungen erlauben…";
 "Fix: Allow Deck on the Local Network…" = "Beheben: Deck im lokalen Netzwerk erlauben…";
@@ -137,6 +138,7 @@
 "If asked to find devices on your network, tap **Allow**." = "Wenn du gefragt wirst, ob Geräte in deinem Netzwerk gesucht werden dürfen, tippe auf **Erlauben**.";
 "If your Mac asks to let Deck find devices on your network, click Allow." = "Wenn dein Mac fragt, ob Deck Geräte in deinem Netzwerk suchen darf, klicke auf „Erlauben“.";
 "In the Bar" = "In der Leiste";
+"Install %@" = "%@ installieren";
 "Install Deck on your Mac" = "Installiere Deck auf deinem Mac";
 "Interval" = "Intervall";
 "Invert Crown" = "Krone umkehren";
@@ -212,6 +214,7 @@
 "Permissions" = "Berechtigungen";
 "Pink" = "Pink";
 "Plug a Deck USB receiver into the other computer, or open Deck there" = "Stecke einen Deck-USB-Empfänger in den anderen Computer oder öffne dort Deck";
+"Plug a Deck USB receiver into this Mac to see its firmware version and update it." = "Schließe einen Deck USB-Empfänger an diesen Mac an, um seine Firmware-Version zu sehen und ihn zu aktualisieren.";
 "Pointer" = "Zeiger";
 "Pointer active" = "Zeiger aktiv";
 "Pointer Mode" = "Zeigermodus";
@@ -233,7 +236,13 @@
 "Restart to Update (v%@)" = "Zum Aktualisieren neu starten (v%@)";
 "Right click" = "Rechtsklick";
 "Tap shift 5 times to return to your Mac" = "5-mal shift drücken, um zum Mac zurückzukehren";
+"The update didn't finish. Try again. If that doesn't help, unplug the receiver and plug it in first." = "Das Update wurde nicht abgeschlossen. Versuch es erneut. Wenn das nicht hilft, zieh den Empfänger vorher ab und schließ ihn wieder an.";
+"The update didn't start, and the receiver works as before. Unplug it, plug it in and try again." = "Das Update wurde nicht gestartet, der Empfänger funktioniert wie zuvor. Zieh ihn ab, schließ ihn wieder an und versuch es erneut.";
 "Turn on Bluetooth to control another computer." = "Schalte Bluetooth ein, um einen anderen Computer zu steuern.";
+"Up to date" = "Aktuell";
+"Update Deck USB Receiver…" = "Deck USB-Empfänger aktualisieren …";
+"Update to %@" = "Auf %@ aktualisieren";
+"Updating… Keep the receiver plugged in." = "Wird aktualisiert … Lass den Empfänger angeschlossen.";
 "USB Receivers" = "USB-Empfänger";
 "Receiver Name" = "Name des Empfängers";
 "Icon" = "Symbol";
@@ -330,6 +339,7 @@
 "Version %@" = "Version %@";
 "View on GitHub" = "Auf GitHub ansehen";
 "Wait 3 seconds between flicks so you don’t skip slides by accident." = "Wartet 3 Sekunden zwischen zwei Drehungen, damit du nicht versehentlich Folien überspringst.";
+"Waiting for firmware" = "Wartet auf Firmware";
 "Waiting for your iPhone…" = "Warten auf dein iPhone…";
 "We found these devices nearby." = "Diese Geräte wurden in der Nähe gefunden.";
 "We'll guide you through each step" = "Wir führen dich durch jeden Schritt";

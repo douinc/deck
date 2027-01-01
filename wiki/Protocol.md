@@ -84,6 +84,10 @@ An unknown string is ignored. That is how old receivers stay compatible with new
 | `ptr:m:<dx>,<dy>` | Move the cursor by (dx, dy) points, y down. One decimal place, e.g. `ptr:m:3.5,-1.0`. If one decimal doesn't fit the packet, send whole numbers. |
 | `ptr:click` | Left click at the cursor |
 | `ptr:rclick` | Right (secondary) click at the cursor. Receivers up to 2.4.0 ignore it. |
+| `ptr:down` | Left button down, for a drag: `ptr:m:` moves drag until `ptr:up`. Receivers up to 2.5.0 ignore this and the next two. |
+| `ptr:hold` | The button is still down. The remote sends it every 0.5 s during a drag; the receiver lets go on its own after 2 s without it. Ignored when the button is up. |
+| `ptr:up` | Left button up. Harmless when it is already up. The receiver answers the sender with `ptr:candrag`. |
+| `ptr:candrag` | Receiver → originating remote only, on the same path as `ptr:snapped`. A remote sends `ptr:up` after connecting and uses drags only if this comes back; otherwise it sends `ptr:click`. |
 | `ptr:sc:<dx>,<dy>` | Scroll so the content under the cursor moves by (dx, dy) points, y down (natural scrolling: positive dy moves content down) |
 | `ptr:spot:1` / `ptr:spot:0` | Spotlight on/off (Mac and Windows): dim every display except a circle around the cursor. While held the remote re-sends `ptr:spot:1` every 0.5 s; the receiver lifts the spotlight on its own after 2 s without any pointer traffic. |
 | `ptr:snap:1` / `ptr:snap:0` | Snap to buttons (Mac and Windows). Windows support starts in 2.3.2. Sent as each hold begins. Receivers that can't find clickable elements ignore it. |

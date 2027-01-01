@@ -103,6 +103,7 @@
 "End slideshow" = "スライドショーを終了";
 "Ends %@" = "%@に終了";
 "Find **Deck** in the list and turn its switch **on**." = "リストで「**Deck**」を見つけ、スイッチを**オン**にします。";
+"Firmware %@" = "ファームウェア %@";
 "Fix in System Settings…" = "システム設定で解決…";
 "Fix: Allow Deck in System Settings…" = "解決: システム設定でDeckを許可…";
 "Fix: Allow Deck on the Local Network…" = "解決: ローカルネットワークでDeckを許可…";
@@ -137,6 +138,7 @@
 "If asked to find devices on your network, tap **Allow**." = "ネットワーク上のデバイスの検索について確認されたら、「**許可**」をタップします。";
 "If your Mac asks to let Deck find devices on your network, click Allow." = "ネットワーク上のデバイスの検索をDeckに許可するか確認されたら、「許可」をクリックします。";
 "In the Bar" = "バーに表示";
+"Install %@" = "%@をインストール";
 "Install Deck on your Mac" = "MacにDeckをインストール";
 "Interval" = "間隔";
 "Invert Crown" = "Crownを反転";
@@ -212,6 +214,7 @@
 "Permissions" = "アクセス権";
 "Pink" = "ピンク";
 "Plug a Deck USB receiver into the other computer, or open Deck there" = "もう一方のコンピュータにDeck USBレシーバーを挿すか、Deckを開いてください";
+"Plug a Deck USB receiver into this Mac to see its firmware version and update it." = "Deck USBレシーバーをこのMacに接続すると、ファームウェアのバージョンを確認してアップデートできます。";
 "Pointer" = "ポインター";
 "Pointer active" = "ポインター使用中";
 "Pointer Mode" = "ポインターモード";
@@ -233,7 +236,13 @@
 "Restart to Update (v%@)" = "再起動してアップデート(v%@)";
 "Right click" = "右クリック";
 "Tap shift 5 times to return to your Mac" = "shiftを5回押してMacに戻る";
+"The update didn't finish. Try again. If that doesn't help, unplug the receiver and plug it in first." = "アップデートを完了できませんでした。もう一度お試しください。うまくいかない場合は、レシーバーを抜いて接続し直してからお試しください。";
+"The update didn't start, and the receiver works as before. Unplug it, plug it in and try again." = "アップデートを開始できませんでした。レシーバーはこれまでどおり使えます。一度抜いて接続し直してから、もう一度お試しください。";
 "Turn on Bluetooth to control another computer." = "ほかのコンピュータを操作するには、Bluetoothをオンにしてください。";
+"Up to date" = "最新です";
+"Update Deck USB Receiver…" = "Deck USBレシーバーをアップデート…";
+"Update to %@" = "%@にアップデート";
+"Updating… Keep the receiver plugged in." = "アップデート中…レシーバーを抜かないでください。";
 "USB Receivers" = "USBレシーバー";
 "Receiver Name" = "レシーバーの名前";
 "Icon" = "アイコン";
@@ -330,6 +339,7 @@
 "Version %@" = "バージョン%@";
 "View on GitHub" = "GitHubで見る";
 "Wait 3 seconds between flicks so you don’t skip slides by accident." = "フリックの間隔を3秒空けて、スライドの飛ばしすぎを防ぎます。";
+"Waiting for firmware" = "ファームウェアを待っています";
 "Waiting for your iPhone…" = "iPhoneを待っています…";
 "We found these devices nearby." = "近くにあるデバイスです。";
 "We'll guide you through each step" = "手順を1つずつご案内します";

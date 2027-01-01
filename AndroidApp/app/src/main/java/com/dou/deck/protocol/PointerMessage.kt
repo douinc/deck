@@ -25,6 +25,12 @@ sealed class PointerMessage {
     data object Click : PointerMessage()
     /** Right click at the cursor. Receivers up to 2.4.0 ignore it. */
     data object RightClick : PointerMessage()
+    /** Left button down, for a drag. Receivers up to 2.5.0 ignore this and the next two. */
+    data object Press : PointerMessage()
+    /** Still down: re-sent as a heartbeat, or the receiver lets go. */
+    data object Hold : PointerMessage()
+    /** Left button up. */
+    data object Release : PointerMessage()
     /** Move the content under the cursor by this many points, y grows downward. */
     data class Scroll(val dx: Double, val dy: Double) : PointerMessage()
     /** Dim the receiver's screens around the cursor; re-sent as a heartbeat while on. */
@@ -39,6 +45,9 @@ sealed class PointerMessage {
             is Move -> "${PREFIX}m:${format1(dx)},${format1(dy)}"
             Click -> "${PREFIX}click"
             RightClick -> "${PREFIX}rclick"
+            Press -> "${PREFIX}down"
+            Hold -> "${PREFIX}hold"
+            Release -> "${PREFIX}up"
             is Scroll -> "${PREFIX}sc:${format1(dx)},${format1(dy)}"
             is Spotlight -> "${PREFIX}spot:${if (on) 1 else 0}"
             is Snap -> "${PREFIX}snap:${if (on) 1 else 0}"
@@ -76,6 +85,9 @@ sealed class PointerMessage {
             when (body) {
                 "click" -> return Click
                 "rclick" -> return RightClick
+                "down" -> return Press
+                "hold" -> return Hold
+                "up" -> return Release
                 "spot:1" -> return Spotlight(true)
                 "spot:0" -> return Spotlight(false)
                 "snap:1" -> return Snap(true)

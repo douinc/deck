@@ -13,12 +13,21 @@
 namespace deck {
 
 static const char *const kKeepaliveAck = "keepalive_ack";
+// The firmware's own version: raise it with every change here, then run `just firmware`.
+// The computer sees it as the USB device version, so each part is at most 9.
+// Everything before 1.1.0 reports 1.0.0.
+#define DECK_FIRMWARE_MAJOR 1
+#define DECK_FIRMWARE_MINOR 1
+#define DECK_FIRMWARE_PATCH 0
+
+static const char *const kCanDrag = "ptr:candrag";  // Answers every ptr:up
+static const uint32_t kDragTimeoutMs = 2000;    // Without ptr:hold for this long, let go
 static const uint32_t kStaleTimeoutMs = 15000;  // A remote silent this long is dropped
 static const uint32_t kMaxDelete = 500;         // One message can't wipe a document
 
 enum class Kind : uint8_t {
   None, Next, Previous, Start, End, Black, Keepalive, Hello,
-  Move, Click, RightClick, Scroll,
+  Move, Click, RightClick, Press, Hold, Release, Scroll,
   // Valid messages a USB mouse and keyboard has no way to act on
   // (spotlight, snap, keyboard session).
   Unsupported,
@@ -153,6 +162,9 @@ inline Message parse(const char *data, size_t len) {
   else if (s.take("hello:")) m.kind = s.n ? Kind::Hello : Kind::None;
   else if (s.is("ptr:click")) m.kind = Kind::Click;
   else if (s.is("ptr:rclick")) m.kind = Kind::RightClick;
+  else if (s.is("ptr:down")) m.kind = Kind::Press;
+  else if (s.is("ptr:hold")) m.kind = Kind::Hold;
+  else if (s.is("ptr:up")) m.kind = Kind::Release;
   else if (s.take("ptr:m:")) m.kind = parsePair(s, m) ? Kind::Move : Kind::None;
   else if (s.take("ptr:sc:")) m.kind = parsePair(s, m) ? Kind::Scroll : Kind::None;
   else if (s.starts("ptr:")) m.kind = Kind::Unsupported;

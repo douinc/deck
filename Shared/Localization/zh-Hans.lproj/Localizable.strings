@@ -103,6 +103,7 @@
 "End slideshow" = "结束放映";
 "Ends %@" = "%@ 结束";
 "Find **Deck** in the list and turn its switch **on**." = "在列表中找到 **Deck**，**打开**它的开关。";
+"Firmware %@" = "固件 %@";
 "Fix in System Settings…" = "在“系统设置”中解决…";
 "Fix: Allow Deck in System Settings…" = "解决：在“系统设置”中允许 Deck…";
 "Fix: Allow Deck on the Local Network…" = "解决：允许 Deck 访问本地网络…";
@@ -137,6 +138,7 @@
 "If asked to find devices on your network, tap **Allow**." = "如果询问是否查找网络上的设备，请轻点**允许**。";
 "If your Mac asks to let Deck find devices on your network, click Allow." = "如果 Mac 询问是否让 Deck 查找网络上的设备，请点按“允许”。";
 "In the Bar" = "键盘栏中";
+"Install %@" = "安装 %@";
 "Install Deck on your Mac" = "在 Mac 上安装 Deck";
 "Interval" = "间隔";
 "Invert Crown" = "反转表冠";
@@ -212,6 +214,7 @@
 "Permissions" = "权限";
 "Pink" = "粉色";
 "Plug a Deck USB receiver into the other computer, or open Deck there" = "将 Deck USB 接收器插入另一台电脑，或在那台电脑上打开 Deck";
+"Plug a Deck USB receiver into this Mac to see its firmware version and update it." = "将 Deck USB 接收器插入这台 Mac，即可查看并更新其固件版本。";
 "Pointer" = "指针";
 "Pointer active" = "指针已启用";
 "Pointer Mode" = "指针模式";
@@ -233,7 +236,13 @@
 "Restart to Update (v%@)" = "重新启动以更新 (v%@)";
 "Right click" = "右键点按";
 "Tap shift 5 times to return to your Mac" = "连按 5 次 shift 返回 Mac";
+"The update didn't finish. Try again. If that doesn't help, unplug the receiver and plug it in first." = "更新未完成，请重试。如果仍然不行，请先拔下接收器再重新插入。";
+"The update didn't start, and the receiver works as before. Unplug it, plug it in and try again." = "更新未能开始，接收器仍可照常使用。请拔下后重新插入，然后重试。";
 "Turn on Bluetooth to control another computer." = "要控制其他电脑，请打开蓝牙。";
+"Up to date" = "已是最新";
+"Update Deck USB Receiver…" = "更新 Deck USB 接收器…";
+"Update to %@" = "更新到 %@";
+"Updating… Keep the receiver plugged in." = "正在更新…请勿拔下接收器。";
 "USB Receivers" = "USB 接收器";
 "Receiver Name" = "接收器名称";
 "Icon" = "图标";
@@ -330,6 +339,7 @@
 "Version %@" = "版本 %@";
 "View on GitHub" = "在 GitHub 上查看";
 "Wait 3 seconds between flicks so you don’t skip slides by accident." = "两次甩腕之间间隔 3 秒，避免不小心跳页。";
+"Waiting for firmware" = "正在等待固件";
 "Waiting for your iPhone…" = "正在等待你的 iPhone…";
 "We found these devices nearby." = "已找到附近的这些设备。";
 "We'll guide you through each step" = "我们会一步步引导你";

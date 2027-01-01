@@ -24,8 +24,10 @@ use super::ble::Ble;
 use super::input::{self, Job};
 use super::spotlight::{self, Spotlight};
 use super::updater::{self, Update};
-use super::{autostart, copy_wide, lock, system, wide, BleStatus, Shared, WM_APP_SPOTLIGHT, WM_APP_STATE, WM_APP_TRAY};
+use super::usb::{self, Receiver};
+use super::{autostart, copy_wide, lock, system, wide, BleStatus, Shared, WM_APP_RECEIVER, WM_APP_SPOTLIGHT, WM_APP_STATE, WM_APP_TRAY};
 use crate::i18n::{self, tr, trf};
+use crate::receiver::Firmware;
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 const CLASS_NAME: PCWSTR = w!("DeckReceiverWindow");
@@ -40,6 +42,8 @@ const ID_QUIT: usize = 103;
 const ID_BLUETOOTH_SETTINGS: usize = 104;
 const ID_UPDATE: usize = 105;
 const ID_INFO: usize = 200;
+/// Updates `App::receivers[id - ID_RECEIVER]`.
+const ID_RECEIVER: usize = 300;
 
 struct App {
     shared: Arc<Shared>,
@@ -51,6 +55,8 @@ struct App {
     input_thread: Option<std::thread::JoinHandle<()>>,
     listening: bool,
     taskbar_created: u32,
+    /// As listed in the menu that was last shown.
+    receivers: Vec<Receiver>,
 }
 
 thread_local! {
@@ -97,6 +103,7 @@ pub fn run() {
         input_thread: Some(input_thread),
         listening: true,
         taskbar_created: unsafe { RegisterWindowMessageW(w!("TaskbarCreated")) },
+        receivers: Vec::new(),
     };
     APP.with(|cell| *cell.borrow_mut() = Some(app));
     with_app(|app| {
@@ -196,6 +203,18 @@ unsafe extern "system" fn window_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lpar
         }
         super::WM_APP_HALO => {
             with_app(|app| app.spotlight.halo.update(wparam.0 as u8));
+            LRESULT(0)
+        }
+        WM_APP_RECEIVER => {
+            message_box(match usb::Outcome::from_wparam(wparam.0) {
+                usb::Outcome::Updated => tr("The Deck USB receiver is up to date."),
+                usb::Outcome::NotStarted => tr(
+                    "The update didn't start, and the receiver works as before. Unplug it, plug it in and try again.",
+                ),
+                usb::Outcome::Interrupted => tr(
+                    "The update didn't finish. Try again. If that doesn't help, unplug the receiver and plug it in first.",
+                ),
+            });
             LRESULT(0)
         }
         WM_APP_SPOTLIGHT => {
@@ -302,6 +321,13 @@ fn handle_command(command: usize) {
             None => {}
         },
         ID_QUIT => quit(),
+        id if id >= ID_RECEIVER => {
+            with_app(|app| {
+                if let Some(receiver) = app.receivers.get(id - ID_RECEIVER) {
+                    usb::update(app.shared.clone(), receiver.clone());
+                }
+            });
+        }
         _ => {}
     }
 }
@@ -327,10 +353,11 @@ impl App {
         status.summary()
     }
 
-    fn build_menu(&self) -> Option<HMENU> {
+    fn build_menu(&mut self) -> Option<HMENU> {
         let status = lock(&self.shared.status).clone();
         let devices = lock(&self.shared.devices).clone();
         let last = *lock(&self.shared.last_command);
+        self.receivers = usb::connected();
         let name = &self.shared.display_name;
 
         let mut items: Vec<(MENU_ITEM_FLAGS, usize, String)> = Vec::new();
@@ -377,6 +404,23 @@ impl App {
         let login = if autostart::is_enabled() { MF_STRING | MF_CHECKED } else { MF_STRING };
         items.push((login, ID_LOGIN, tr("Launch at Login").into()));
         items.push((MF_SEPARATOR, 0, String::new()));
+        if let Some(percent) = *lock(&self.shared.receiver_update) {
+            items.push(info(trf("Updating Deck USB… {0}%. Keep it plugged in.", &[&percent.to_string()])));
+            items.push((MF_SEPARATOR, 0, String::new()));
+        } else if let Some(firmware) = Firmware::bundled().filter(|_| !self.receivers.is_empty()) {
+            for (index, receiver) in self.receivers.iter().enumerate() {
+                let name = receiver.name.as_deref().unwrap_or("Deck USB");
+                items.push(info(match receiver.version {
+                    Some(version) => trf("{0}: firmware {1}", &[name, &version.to_string()]),
+                    None => trf("{0}: waiting for firmware", &[name]),
+                }));
+                if receiver.version.is_none_or(|version| version < firmware.version) {
+                    let text = trf("Update {0} to {1}", &[name, &firmware.version.to_string()]);
+                    items.push((MF_STRING, ID_RECEIVER + index, text));
+                }
+            }
+            items.push((MF_SEPARATOR, 0, String::new()));
+        }
         match &*lock(&self.shared.update) {
             Some(Update::Ready(version)) => {
                 items.push((MF_STRING, ID_UPDATE, trf("Restart to Update (v{0})", &[version])));

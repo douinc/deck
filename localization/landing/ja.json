@@ -131,5 +131,9 @@
   "Bottom": "底",
   "Deck updates itself": "自動でアップデート",
   "Deck for Mac and Windows now updates itself in the background. Install this version once; the next ones arrive on their own.": "MacとWindowsのDeckが、バックグラウンドで自動的にアップデートされるようになりました。このバージョンを一度インストールすれば、次からは自動で届きます。",
-  "Deck never restarts during a talk. The new version opens the next time you start Deck, or when you choose Restart to Update in its menu.": "発表中にDeckが再起動することはありません。新しいバージョンは、次にDeckを起動したとき、またはメニューで「再起動してアップデート」を選んだときに開きます。"
+  "Deck never restarts during a talk. The new version opens the next time you start Deck, or when you choose Restart to Update in its menu.": "発表中にDeckが再起動することはありません。新しいバージョンは、次にDeckを起動したとき、またはメニューで「再起動してアップデート」を選んだときに開きます。",
+  "Drag, drop, update": "ドラッグも、アップデートも",
+  "Drag with your Mac’s mouse or trackpad on the computer you control: move windows and files, or select text.": "Macのマウスやトラックパッドで、操作中のコンピュータをドラッグできます。ウインドウやファイルの移動、テキストの選択に。",
+  "See the firmware version of a Deck USB receiver and update it from Deck for Mac or Windows. Plug it in and choose Update.": "Deck USBレシーバーのファームウェアを、MacまたはWindowsのDeckで確認してアップデートできます。接続して「アップデート」を選ぶだけです。",
+  "Dragging needs Deck 2.6.0 on the other computer, or a Deck USB receiver with firmware 1.1.0.": "ドラッグには、相手のコンピュータにDeck 2.6.0、またはファームウェア1.1.0のDeck USBレシーバーが必要です。"
 }

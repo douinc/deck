@@ -457,6 +457,13 @@ build-usb:
         --build-property 'tools.nrfutil.cmd={{ usb_tools }}/bin/adafruit-nrfutil' \
         --build-property 'compiler.c.elf.extra_flags=-Wl,--wrap=tud_descriptor_string_cb' UsbReceiver
 
+# Build the firmware the desktop apps carry. Commit the result; raise the version in protocol.h first.
+firmware: build-usb
+    mkdir -p UsbReceiver/firmware
+    unzip -p build/usb-receiver/UsbReceiver.ino.zip UsbReceiver.ino.bin > UsbReceiver/firmware/deck-usb.bin
+    python3 scripts/release-check.py --accept firmware
+    @strings -a UsbReceiver/firmware/deck-usb.bin | grep DECK-USB-FIRMWARE
+
 # Build and flash the USB receiver on the connected board
 flash-usb: build-usb
     #!/usr/bin/env bash

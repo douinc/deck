@@ -131,5 +131,9 @@
   "Bottom": "Unten",
   "Deck updates itself": "Deck aktualisiert sich selbst",
   "Deck for Mac and Windows now updates itself in the background. Install this version once; the next ones arrive on their own.": "Deck für Mac und Windows aktualisiert sich jetzt selbst im Hintergrund. Installiere diese Version einmal; die nächsten kommen von allein.",
-  "Deck never restarts during a talk. The new version opens the next time you start Deck, or when you choose Restart to Update in its menu.": "Deck startet nie während eines Vortrags neu. Die neue Version öffnet sich beim nächsten Start von Deck oder wenn du im Menü „Zum Aktualisieren neu starten“ wählst."
+  "Deck never restarts during a talk. The new version opens the next time you start Deck, or when you choose Restart to Update in its menu.": "Deck startet nie während eines Vortrags neu. Die neue Version öffnet sich beim nächsten Start von Deck oder wenn du im Menü „Zum Aktualisieren neu starten“ wählst.",
+  "Drag, drop, update": "Ziehen, ablegen, aktualisieren",
+  "Drag with your Mac’s mouse or trackpad on the computer you control: move windows and files, or select text.": "Ziehe mit Maus oder Trackpad des Mac auf dem Computer, den du steuerst: Verschiebe Fenster und Dateien oder markiere Text.",
+  "See the firmware version of a Deck USB receiver and update it from Deck for Mac or Windows. Plug it in and choose Update.": "Sieh dir die Firmware-Version eines Deck USB-Empfängers an und aktualisiere ihn mit Deck für Mac oder Windows. Schließ ihn an und wähle „Aktualisieren“.",
+  "Dragging needs Deck 2.6.0 on the other computer, or a Deck USB receiver with firmware 1.1.0.": "Zum Ziehen braucht der andere Computer Deck 2.6.0 oder einen Deck USB-Empfänger mit Firmware 1.1.0."
 }

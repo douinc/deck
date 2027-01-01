@@ -131,5 +131,9 @@
   "Bottom": "아래",
   "Deck updates itself": "스스로 업데이트하는 Deck",
   "Deck for Mac and Windows now updates itself in the background. Install this version once; the next ones arrive on their own.": "Mac용과 Windows용 Deck이 이제 백그라운드에서 스스로 업데이트해요. 이번 버전만 직접 설치하면 다음 버전부터는 자동으로 받아요.",
-  "Deck never restarts during a talk. The new version opens the next time you start Deck, or when you choose Restart to Update in its menu.": "발표 중에 Deck이 다시 시작되는 일은 없어요. 새 버전은 다음에 Deck을 열 때, 또는 메뉴에서 ‘다시 시작하여 업데이트’를 선택하면 열려요."
+  "Deck never restarts during a talk. The new version opens the next time you start Deck, or when you choose Restart to Update in its menu.": "발표 중에 Deck이 다시 시작되는 일은 없어요. 새 버전은 다음에 Deck을 열 때, 또는 메뉴에서 ‘다시 시작하여 업데이트’를 선택하면 열려요.",
+  "Drag, drop, update": "끌어서 놓고, 업데이트까지",
+  "Drag with your Mac’s mouse or trackpad on the computer you control: move windows and files, or select text.": "Mac의 마우스나 트랙패드로 제어 중인 컴퓨터에서 드래그하세요. 창과 파일을 옮기거나 텍스트를 선택할 수 있어요.",
+  "See the firmware version of a Deck USB receiver and update it from Deck for Mac or Windows. Plug it in and choose Update.": "Mac용 또는 Windows용 Deck에서 Deck USB 수신기의 펌웨어 버전을 확인하고 업데이트하세요. 수신기를 꽂고 업데이트를 선택하면 돼요.",
+  "Dragging needs Deck 2.6.0 on the other computer, or a Deck USB receiver with firmware 1.1.0.": "드래그하려면 상대 컴퓨터에 Deck 2.6.0이 있거나 Deck USB 수신기의 펌웨어가 1.1.0이어야 해요."
 }

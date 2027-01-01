@@ -29,6 +29,8 @@ GROUPS = {
     "panels": ("Store panels and preview videos", "just panels", PANELS),
     "film": ("YouTube film", "just film", [
         *PANELS, "marketing/remote-keyboard/youtube.*", "marketing/appstore/captures/logo.png"]),
+    "firmware": ("USB receiver firmware in the desktop apps", "raise the version in UsbReceiver/protocol.h, then just firmware", [
+        "UsbReceiver/*.h", "UsbReceiver/*.ino", "UsbReceiver/firmware/*"]),
     "watch": ("Apple Watch pictures", "just capture-watch, update the product photos, then just accept-asset watch", [
         "WatchApp/*.swift", "marketing/appstore/captures/watch.png",
         "marketing/remote-keyboard/captures/watch-product.png", "public/web/watch-product.webp"]),

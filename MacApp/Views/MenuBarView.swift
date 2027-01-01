@@ -6,6 +6,7 @@ struct MenuBarView: View {
     @ObservedObject var viewModel: MenuBarViewModel
     @ObservedObject var preferences: PreferencesManager
     @ObservedObject var remoteControl: RemoteControlService
+    @ObservedObject var usbReceivers: UsbReceiverService
     @State private var showDebugWindow = false
 
     var body: some View {
@@ -61,6 +62,12 @@ struct MenuBarView: View {
             }
 
             Toggle("Control Other Computers", isOn: $remoteControl.isEnabled)
+
+            if usbReceivers.hasUpdate {
+                SettingsLink {
+                    Text("Update Deck USB Receiver…")
+                }
+            }
 
             Button("Setup Guide…") {
                 AppCoordinator.shared.showSetupGuide()

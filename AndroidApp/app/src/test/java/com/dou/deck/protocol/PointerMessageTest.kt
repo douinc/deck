@@ -53,6 +53,7 @@ class PointerMessageTest {
     @Test fun roundTrips() {
         val messages = listOf(
             PointerMessage.Move(3.5, -1.0), PointerMessage.Scroll(0.0, 12.5), PointerMessage.Click, PointerMessage.RightClick,
+            PointerMessage.Press, PointerMessage.Hold, PointerMessage.Release,
             PointerMessage.Spotlight(true), PointerMessage.Snap(false),
             PointerMessage.Strength(SnapStrength.MEDIUM)
         )

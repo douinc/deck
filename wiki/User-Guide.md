@@ -196,18 +196,19 @@ Deck lives in the menu bar. The icon is dimmed until a phone connects.
 | **Fix: Allow Deck on the Local Network…** | Shown when macOS is blocking Local Network access (macOS 15 or later). Opens the pane. |
 | **Pause Deck / Resume Deck** | Stop or start accepting connections |
 | **Control Other Computers** | Shows a dock for using this Mac's keyboard, mouse and trackpad on another computer. See [[Control-Other-Computers]]. |
+| **Update Deck USB Receiver…** | Shown when a [[USB-Receiver]] in one of this Mac's ports has older firmware. Opens Settings, where you update it. |
 | **Setup Guide…** | Reopens the four-step guide |
 | **Restart to Update** | A new version is ready. Deck checks once a day and prepares it in the background, and never restarts on its own. Without this, the new version opens the next time you start Deck. |
 | **Check for Updates…** | Look for a new version now (Mac). |
 | **Update Available** | Deck couldn't install the new version itself, for example because its folder can't be written to. |
-| **Settings…** | Launch at Login, permission status, Show Debug Menu, Reset Onboarding |
+| **Settings…** | Launch at Login, firmware of plugged-in USB receivers, permission status, Show Debug Menu, Reset Onboarding |
 | **Quit Deck** | Quits |
 
 With **Show Debug Menu** on, a Debug submenu adds Test Previous, Test Next, Show Debug Info, Copy Debug Info and Restart App.
 
 ## Windows app
 
-Open the tray menu to see the connection status, choose **Start Listening** or **Stop Listening**, or turn on **Launch at Login**. **Restart to Update** appears when a new version is ready; without it, the new version opens the next time you start Deck. Windows accepts typing, shortcuts, pointer movement, clicks and scrolling. Spotlight works on both desktops. Snap to Buttons uses Windows UI Automation to find controls in the active window.
+Open the tray menu to see the connection status, choose **Start Listening** or **Stop Listening**, or turn on **Launch at Login**. **Restart to Update** appears when a new version is ready; without it, the new version opens the next time you start Deck. A [[USB-Receiver]] in one of the PC's ports is listed with its firmware version, and **Update** when there is a newer one. Windows accepts typing, shortcuts, pointer movement, clicks and scrolling. Spotlight works on both desktops. Snap to Buttons uses Windows UI Automation to find controls in the active window.
 
 ## Subscription
 

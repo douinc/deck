@@ -12,6 +12,7 @@ mod i18n;
 mod keymap;
 mod motion;
 mod protocol;
+mod receiver;
 mod snap;
 mod strings;
 mod update;

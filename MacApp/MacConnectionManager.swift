@@ -371,6 +371,7 @@ extension MacConnectionManager: MCSessionDelegate {
         // Pointer messages arrive at up to 60Hz while the pointer button is
         // held, so they skip the per-command logging below.
         if let pointer = PointerMessage(wireString: commandString) {
+            if pointer == .release { reply(PointerMessage.canDrag) }
             DispatchQueue.main.async {
                 self.onPointerReceived?(pointer) { reply(PointerMessage.snapped) }
             }

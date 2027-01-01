@@ -22,6 +22,7 @@ pub mod spotlight;
 pub mod system;
 mod targets;
 pub mod updater;
+pub mod usb;
 
 use std::sync::atomic::{AtomicIsize, Ordering};
 use std::sync::{Arc, Mutex};
@@ -39,6 +40,9 @@ pub const WM_APP_SPOTLIGHT: u32 = WM_APP + 2;
 pub const WM_APP_TRAY: u32 = WM_APP + 3;
 /// Ring opacity (0–255) around the current cursor.
 pub const WM_APP_HALO: u32 = WM_APP + 4;
+
+/// A USB receiver's update ended (wParam: `usb::Outcome`).
+pub const WM_APP_RECEIVER: u32 = WM_APP + 5;
 
 /// Bluetooth state as shown in the tray menu.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -79,6 +83,8 @@ pub struct Shared {
     /// Friendly name of the last slide command applied.
     pub last_command: Mutex<Option<&'static str>>,
     pub update: Mutex<Option<updater::Update>>,
+    /// Percent done while a USB receiver is being updated.
+    pub receiver_update: Mutex<Option<u8>>,
 }
 
 impl Shared {
@@ -90,6 +96,7 @@ impl Shared {
             devices: Mutex::new(Vec::new()),
             last_command: Mutex::new(None),
             update: Mutex::new(None),
+            receiver_update: Mutex::new(None),
         })
     }
 

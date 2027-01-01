@@ -44,7 +44,7 @@ use windows::Storage::Streams::{DataReader, DataWriter, IBuffer};
 
 use super::input::Job;
 use super::{lock, BleStatus, Shared};
-use crate::protocol::{self, uuids, Message, HELLO_PREFIX, KEEPALIVE_ACK, STALE_TIMEOUT_SECS};
+use crate::protocol::{self, uuids, Message, PointerMessage, HELLO_PREFIX, KEEPALIVE_ACK, STALE_TIMEOUT_SECS};
 
 /// How often the Bluetooth thread checks the adapter and prunes stale remotes.
 const TICK: Duration = Duration::from_secs(3);
@@ -194,6 +194,9 @@ impl Link {
             Some(Message::Keepalive) => self.notify(device, KEEPALIVE_ACK),
             Some(Message::KeepaliveAck) | Some(Message::Hello(_)) | None => {}
             Some(message) => {
+                if message == Message::Pointer(PointerMessage::Release) {
+                    self.notify(device, protocol::POINTER_CAN_DRAG);
+                }
                 let _ = self.input.send(Job::Apply(message, device.to_owned()));
             }
         }

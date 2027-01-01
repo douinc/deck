@@ -3,9 +3,9 @@
 ## Project Overview
 
 Deck has two phone remotes, two desktop receivers and an Apple Watch companion.
-- Mac App (`Deck` v2.5.1): Menu bar app that receives commands and sends keystrokes to presentation software
-- iPhone App (`Deck` v2.5.1): Arc remote with slide, pointer, scroll, keyboard and timer controls
-- Apple Watch App (`DeckWatch` v2.5.1): Companion watch app with tap, double tap, wrist flick and Digital Crown controls
+- Mac App (`Deck` v2.6.0): Menu bar app that receives commands and sends keystrokes to presentation software
+- iPhone App (`Deck` v2.6.0): Arc remote with slide, pointer, scroll, keyboard and timer controls
+- Apple Watch App (`DeckWatch` v2.6.0): Companion watch app with tap, double tap, wrist flick and Digital Crown controls
 - Android App (`Deck`, `AndroidApp/`): Remote control, Kotlin + Jetpack Compose, Bluetooth LE only
 - Windows App (`Deck.exe`, `WindowsApp/`): Tray app receiver, Rust (`windows` crate), Bluetooth LE only
 - USB Receiver (`UsbReceiver/`): Seeed XIAO nRF52840 firmware (Arduino, C++), a Bluetooth LE receiver that acts as a USB keyboard and mouse, with an open-source printed case in `UsbReceiver/case/` (`just case-usb` rebuilds it, and the landing page's 3D model `public/web/deck-case.json`, from `build.py`; never edit the STLs, 3MF or JSON by hand). See `wiki/USB-Receiver.md`
@@ -86,7 +86,7 @@ The notarized DMG is created at `./build/Deck-{version}.dmg`.
 Create GitHub release and update Homebrew tap:
 ```bash
 # Create the release (the asset MUST be named Deck-{version}.dmg to match the cask URL)
-gh release create v2.5.1 ./build/Deck-2.5.1.dmg --title 'Deck v2.5.1' --notes 'Release notes'
+gh release create v2.6.0 ./build/Deck-2.6.0.dmg --title 'Deck v2.6.0' --notes 'Release notes'
 
 # Refresh the deck cask in the shared douinc tap (auto-calculates SHA256)
 just update-tap
@@ -147,6 +147,9 @@ brew trust douinc/tap
 
 ### Controlling another computer (Mac as remote)
 - `MacApp/RemoteControl/`: a dock on the screen's edge sends the Mac's keyboard and trackpad to any receiver over Bluetooth LE. See `wiki/Control-Other-Computers.md`
+
+### USB receiver firmware in the desktop apps
+- The firmware has its own version (`UsbReceiver/protocol.h`). After any firmware change, raise it, run `just firmware` and commit `UsbReceiver/firmware/deck-usb.bin`: the Mac (`MacApp/UsbReceivers/`) and Windows (`WindowsApp/src/receiver.rs`, `win/usb.rs`) apps install that copy on plugged-in receivers
 
 ### Remote keyboard (iPhone→Mac)
 - The iPhone's system keyboard types on the Mac: `iPhoneApp/KeyboardController.swift` diffs a hidden text field and sends `KeyboardMessage` (`kbd:` strings in `Shared/RemoteCommand.swift`): "backspace N, type this", special keys and shortcuts with any of ⌃ ⌥ ⇧ ⌘ (a ⌘-only message keeps the 2.2.0 wire form)
